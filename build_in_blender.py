@@ -8,7 +8,7 @@ asset_json=json.dumps(assets,separators=(',',':'))
 (ROOT/'mesh_assets.json').write_text(asset_json,encoding='utf-8')
 template=(ROOT/'avian_anatomy_studio.template.html').read_text(encoding='utf-8')
 assert template.count('__AVIAN_MESH_LIBRARY__')==1
-app=template.replace('__AVIAN_MESH_LIBRARY__',asset_json)
+app=template.replace('__AVIAN_MESH_LIBRARY__',asset_json).replace('__AVIAN_ASSET_SOURCE__','Embedded mesh library')
 (ROOT/'avian_anatomy_studio.html').write_text(app,encoding='utf-8')
 # Clear the active scene. Prefer running this script in a fresh Blender process.
 bpy.ops.object.select_all(action='SELECT'); bpy.ops.object.delete(use_global=False)
