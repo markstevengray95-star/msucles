@@ -102,9 +102,9 @@
     <div id="bloodLegend" class="absolute right-6 top-[52%] glass-panel p-4 rounded-xl w-72 pointer-events-none transition-opacity duration-300 opacity-0 z-40 border-r-4 border-r-red-500">
         <h3 class="text-xs font-bold text-red-400 mb-2 uppercase tracking-wider border-b border-slate-600/50 pb-1">Avian Blood Flow</h3>
         <div class="space-y-2 text-[10px] text-slate-300 leading-tight">
-            <div class="flex items-center gap-2"><span class="w-8 h-1.5 rounded bg-red-600"></span><span><strong class="text-white">Arterial supply:</strong> oxygenated systemic blood travels from the heart toward the flight muscles and wing.</span></div>
+            <div class="flex items-center gap-2"><span class="w-8 h-1.5 rounded bg-red-600"></span><span><strong class="text-white">Systemic arterial supply:</strong> oxygenated blood travels from the heart toward the flight muscles and wing.</span></div>
             <div class="flex items-center gap-2"><span class="w-8 h-1.5 rounded bg-fuchsia-500"></span><span><strong class="text-white">Capillary bed:</strong> oxygen exchange occurs through dense microvessels inside active muscle.</span></div>
-            <div class="flex items-center gap-2"><span class="w-8 h-1.5 rounded bg-blue-600"></span><span><strong class="text-white">Venous return:</strong> lower-oxygen blood returns toward the heart. Blue is a display convention; real venous blood is dark red.</span></div>
+            <div class="flex items-center gap-2"><span class="w-8 h-1.5 rounded bg-blue-600"></span><span><strong class="text-white">Systemic venous return:</strong> lower-oxygen blood returns toward the heart. Blue is a display convention; real venous blood is dark red.</span></div>
             <p class="text-slate-400 pt-1 border-t border-slate-700/50">Follow the pale moving cells: artery → capillary → vein. Blue indicates lower oxygen, not actual blood colour. Vessels and cells are enlarged for teaching. Enable the pulmonary circuit to see right heart → lungs → left heart. Red/blue represents oxygen content, not artery/vein identity. Mature feather vanes are not supplied by blood.</p>
         </div>
     </div>
@@ -516,6 +516,7 @@
             "Left Atrium": {type:"Heart chamber",detail:"Receives oxygenated blood returning from the lungs through pulmonary veins."},
             "Left Ventricle": {type:"Heart chamber",detail:"Thick muscular ventricle pumping oxygenated blood into the systemic circulation."},
             "Avian Lung": {type:"Respiratory organ",detail:"Rigid lungs exchange gases across air and blood capillaries. Air sacs ventilate the lungs but are not the main gas-exchange surfaces."},
+            "Atrioventricular Flow": {type:"Flow within the heart",detail:"Blood passes from an atrium to its corresponding ventricle during ventricular filling. This schematic does not simulate valve timing."},
             "Pulmonary Artery": {type:"Pulmonary vessel",detail:"Carries lower-oxygen blood from the right ventricle toward the lungs."},
             "Pulmonary Vein": {type:"Pulmonary vessel",detail:"Returns oxygenated blood from the lungs to the left atrium."},
             "Pulmonary Exchange": {type:"Gas exchange",detail:"Blood gains oxygen and loses carbon dioxide at the lung gas-exchange surface. Colour change is schematic."},
@@ -2125,7 +2126,8 @@
                     const c=new THREE.Mesh(cellGeo,mat);vascular.add(c);c.renderOrder=6;c.scale.set(r*1.55,r*.68,r*.48);
                     const nucleus=new THREE.Mesh(nucleusGeo,nucleusMat);nucleus.scale.set(.38,.46,.24);nucleus.position.z=.94;c.add(nucleus);drops.push(c);
                 }
-                const record={anchors,r,kind,steps,sides,positions,geo,tube,drops,pulmonary};vessels.push(record);if(kind==='cap')capillaryVessels.push(record);return record;
+                const arterial=name==='Wing Artery'||name==='Pulmonary Artery';
+                const record={anchors,r,kind,steps,sides,positions,geo,tube,drops,pulmonary,arterial};vessels.push(record);if(kind==='cap')capillaryVessels.push(record);return record;
             }
             // Main arterial path and return meet capillary loops at the wrist and along the wing.
             // Chamber positions in heart-local coordinates. Right heart is positive X in this model.
@@ -2138,8 +2140,8 @@
             const chamberSpecs=[[RA,'Right Atrium',V(.20,.15,.17),chamberBlue],[RV,'Right Ventricle',V(.20,.25,.19),chamberBlue],[LA,'Left Atrium',V(.20,.15,.17),chamberRed],[LV,'Left Ventricle',V(.23,.30,.23),chamberRed]];
             const chamberMeshes=chamberSpecs.map(([a,n,sc,mat])=>oval(chambers,n,V(0,0),sc,mat,null));
             const lungMat=localMat({color:0xbd777c,roughness:.78,transparent:true,opacity:.58,depthWrite:false});
-            flow('Pulmonary Artery',[RA,RV],.037,'vein',3,true);
-            flow('Pulmonary Vein',[LA,LV],.037,'artery',3,true);
+            flow('Atrioventricular Flow',[RA,RV],.037,'vein',3,true);
+            flow('Atrioventricular Flow',[LA,LV],.037,'artery',3,true);
             for(const side of [-1,1]){
                 const lung=oval(pulmonaryGroup,'Avian Lung',V(side*.92,.75,-.76),V(.40,.88,.36),lungMat,null);
                 const inlet=anchor(lung,0,-.65,.82),outlet=anchor(lung,0,.70,.82);
@@ -2185,7 +2187,7 @@
             const tmp=V(0,0),axis=V(1,0,0);
             function updateFlow(f,time,demand){
                 const points=f.anchors.map(pt);const curve=new THREE.CatmullRomCurve3(points);const frames=curve.computeFrenetFrames(f.steps,false);
-                const pulse=f.kind==='artery'?1+.07*Math.sin(time*12):1;
+                const pulse=f.arterial?1+.07*Math.sin(time*12):1;
                 for(let i=0;i<=f.steps;i++){
                     const p=curve.getPointAt(i/f.steps);
                     for(let j=0;j<=f.sides;j++){
@@ -2195,9 +2197,9 @@
                     }
                 }
                 f.geo.attributes.position.needsUpdate=true;f.geo.computeVertexNormals();f.geo.computeBoundingSphere();
-                const velocity=f.kind==='cap'||f.kind==='lungcap'?.12:f.kind==='artery'? .9:.56;
+                const velocity=(f.kind==='cap'||f.kind==='lungcap')?.12:f.arterial?.9:.56;
                 const len=Math.max(.12,curve.getLength());
-                const phase=time*velocity*(1+.50*demand)/len;
+                const phase=time*velocity/len; // constant illustrative rate prevents demand changes reversing particles
                 f.drops.forEach((c,i)=>{const t=((i/f.drops.length+phase)%1+1)%1;c.position.copy(curve.getPointAt(t));c.quaternion.setFromUnitVectors(axis,curve.getTangentAt(t).normalize());if(f.kind==='cap')c.material.color.copy(cellAr).lerp(cellVe,t);else if(f.kind==='lungcap')c.material.color.copy(cellVe).lerp(cellAr,t);});
             }
             function refreshVisuals(targetName){
