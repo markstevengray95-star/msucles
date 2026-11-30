@@ -1,0 +1,2591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Photoreal Joint Dissection | AQA Science</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <style>
+        body { margin: 0; overflow: hidden; background-color: #071018; font-family: 'Inter', sans-serif; touch-action: none; }
+        #canvas-container { width: 100vw; height: 100vh; position: absolute; top: 0; left: 0; z-index: 1; 
+            background: radial-gradient(circle at 52% 42%, #182737 0%, #0b1620 46%, #050a10 100%);
+        }
+        
+        #global-ui { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 10; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+        .ui-hidden { opacity: 0; pointer-events: none !important; }
+        .pointer-events-auto { pointer-events: auto; }
+        
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.05); }
+        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.4); }
+
+        #zenBtn { position: absolute; top: 1.5rem; right: 1.5rem; z-index: 50; transition: transform 0.2s; }
+        #zenBtn:hover { transform: scale(1.1); }
+        
+        #utilityBtns { position: absolute; top: 1.5rem; right: 5rem; z-index: 50; display: flex; gap: 0.5rem; }
+        .util-btn { transition: transform 0.2s; }
+        .util-btn:hover { transform: scale(1.1); }
+        
+        input[type=range] { -webkit-appearance: none; background: transparent; width: 100%; }
+        input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; height: 16px; width: 16px; border-radius: 50%; background: #3b82f6; cursor: pointer; margin-top: -6px; box-shadow: 0 0 10px rgba(59, 130, 246, 0.8); }
+        input[type=range]::-webkit-slider-runnable-track { width: 100%; height: 4px; cursor: pointer; background: #334155; border-radius: 2px; }
+        
+        .layer-checkbox:checked + div { background-color: #3b82f6; border-color: #3b82f6; }
+        .layer-checkbox:checked + div svg { opacity: 1; }
+        
+        #tooltip { position: absolute; background: rgba(15, 23, 42, 0.95); color: #60a5fa; font-weight: bold; padding: 6px 12px; border-radius: 8px; font-size: 13px; pointer-events: none; opacity: 0; transition: opacity 0.1s; z-index: 100; border: 1px solid #3b82f6; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5); transform: translate(-50%, -150%); white-space: nowrap; backdrop-filter: blur(4px); }
+        #tooltip span { display: block; color: #cbd5e1; font-size: 11px; font-weight: normal; margin-top: 2px; }
+        
+        #inspectorPanel, #dissectionPanel { transition: opacity 0.3s ease; opacity: 0; pointer-events: none; }
+        #inspectorPanel.active, #dissectionPanel.active { opacity: 1; pointer-events: auto; }
+        
+        .glass-panel { background: rgba(15, 23, 42, 0.75); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); }
+        
+        #quizBanner { transition: all 0.3s ease; transform: translateY(-100%); }
+        #quizBanner.active { transform: translateY(0); }
+        .flash-green { animation: flashGreen 0.5s ease; }
+        .flash-red { animation: flashRed 0.5s ease; }
+        @keyframes flashGreen { 0% { background-color: rgba(34, 197, 94, 0.5); } 100% { background-color: transparent; } }
+        @keyframes flashRed { 0% { background-color: rgba(239, 68, 68, 0.5); } 100% { background-color: transparent; } }
+        
+        .z-line { transition: right 0.1s linear, left 0.1s linear; }
+    </style>
+</head>
+<body class="text-slate-100">
+
+    <div id="canvas-container"></div>
+    <div id="tooltip"></div>
+
+    <div id="fiberLegend" class="absolute left-6 top-1/4 glass-panel p-4 rounded-xl w-64 pointer-events-none transition-opacity duration-300 opacity-0 z-40">
+        <h3 class="text-xs font-bold text-pink-400 mb-2 uppercase tracking-wider border-b border-slate-600/50 pb-1 flex justify-between items-center">
+            <span>Fiber Type Anatomy</span>
+            <button id="minFiberBtn" class="pointer-events-auto text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 rounded w-5 h-5 flex items-center justify-center transition-colors text-xs border border-slate-600" title="Minimize">-</button>
+        </h3>
+        <div id="fiberLegendContent" class="space-y-3">
+            <div>
+                <div class="flex items-center gap-2 mb-1"><span class="w-3 h-3 rounded bg-[#7f1d1d] shadow-[0_0_5px_rgba(127,29,29,0.8)]"></span><span class="text-xs font-bold text-white">Slow-Twitch (Type I)</span></div>
+                <p class="text-[10px] text-slate-300 leading-tight">High myoglobin (dark red), dense capillary network, many mitochondria. Aerobic respiration for high fatigue resistance.</p>
+            </div>
+            <div>
+                <div class="flex items-center gap-2 mb-1"><span class="w-3 h-3 rounded bg-[#fecdd3] shadow-[0_0_5px_rgba(254,205,211,0.8)]"></span><span class="text-xs font-bold text-white">Fast-Twitch (Type II)</span></div>
+                <p class="text-[10px] text-slate-300 leading-tight">High phosphocreatine/glycogen, thicker myosin filaments, low myoglobin (pale). Anaerobic bursts with rapid fatigue.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Thermal Cam Legend Overlay -->
+    <div id="thermalLegend" class="absolute right-6 top-1/4 glass-panel p-4 rounded-xl w-64 pointer-events-none transition-opacity duration-300 opacity-0 z-40 border-r-4 border-r-orange-500">
+        <h3 class="text-xs font-bold text-orange-400 mb-2 uppercase tracking-wider border-b border-slate-600/50 pb-1 flex justify-between items-center">
+            <span class="flex items-center gap-1">Thermogenesis <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z"></path></svg></span>
+            <button id="minThermalBtn" class="pointer-events-auto text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 rounded w-5 h-5 flex items-center justify-center transition-colors text-xs border border-slate-600" title="Minimize">-</button>
+        </h3>
+        <div id="thermalLegendContent" class="space-y-3">
+            <div>
+                <div class="flex items-center gap-2 mb-1">
+                    <span class="w-full h-2 rounded bg-gradient-to-r from-[#1a0525] via-[#be123c] to-[#ffaa00]"></span>
+                </div>
+                <p class="text-[10px] text-slate-300 leading-tight"><strong class="text-white">Active Muscle (Orange/White):</strong> High heat generated by ATP hydrolysis and the friction of actin-myosin cross-bridge cycling during contraction.</p>
+            </div>
+            <div>
+                <p class="text-[10px] text-slate-300 leading-tight"><strong class="text-blue-300">Avascular Tissue (Dark Blue):</strong> Bones, ligaments, and cartilage have low metabolic rates and extremely poor blood supply, so they remain cool.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Blood Flow Legend Overlay -->
+    <div id="bloodLegend" class="absolute right-6 top-[52%] glass-panel p-4 rounded-xl w-72 pointer-events-none transition-opacity duration-300 opacity-0 z-40 border-r-4 border-r-red-500">
+        <h3 class="text-xs font-bold text-red-400 mb-2 uppercase tracking-wider border-b border-slate-600/50 pb-1">Avian Blood Flow</h3>
+        <div class="space-y-2 text-[10px] text-slate-300 leading-tight">
+            <div class="flex items-center gap-2"><span class="w-8 h-1.5 rounded bg-red-600"></span><span><strong class="text-white">Arterial supply:</strong> oxygenated systemic blood travels from the heart toward the flight muscles and wing.</span></div>
+            <div class="flex items-center gap-2"><span class="w-8 h-1.5 rounded bg-fuchsia-500"></span><span><strong class="text-white">Capillary bed:</strong> oxygen exchange occurs through dense microvessels inside active muscle.</span></div>
+            <div class="flex items-center gap-2"><span class="w-8 h-1.5 rounded bg-blue-600"></span><span><strong class="text-white">Venous return:</strong> lower-oxygen blood returns toward the heart. Blue is a display convention; real venous blood is dark red.</span></div>
+            <p class="text-slate-400 pt-1 border-t border-slate-700/50">Follow the pale moving cells: artery → capillary → vein. Blue indicates lower oxygen, not actual blood colour. Vessels and cells are enlarged for teaching; systemic circuit only. Feather vanes are not supplied by blood.</p>
+        </div>
+    </div>
+
+    <!-- Quiz Mode Banner -->
+    <div id="quizBanner" class="absolute top-0 left-0 w-full z-40 flex justify-center pt-6 pointer-events-none">
+        <div class="glass-panel border-blue-500 border-2 px-8 py-4 rounded-full shadow-[0_0_20px_rgba(59,130,246,0.5)] flex items-center gap-4 text-center pointer-events-auto">
+            <div class="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center font-bold text-lg animate-pulse">?</div>
+            <div>
+                <p class="text-xs text-blue-300 font-bold tracking-widest uppercase">AQA Knowledge Check</p>
+                <p id="quizPrompt" class="text-lg font-medium text-white">Find the structure that...</p>
+            </div>
+            <button id="endQuizBtn" class="ml-4 text-xs bg-slate-700 hover:bg-red-600 px-3 py-1.5 rounded transition-colors">End Quiz</button>
+        </div>
+    </div>
+
+    <!-- Utility Buttons -->
+    <div id="utilityBtns">
+        <div class="glass-panel flex items-center rounded-full overflow-hidden mr-2 pointer-events-auto border border-slate-600/50">
+            <button id="camFrontBtn" class="text-[10px] font-bold text-slate-300 hover:text-white hover:bg-slate-700 px-3 py-2 transition-colors border-r border-slate-600/50" title="Anterior View">FRONT</button>
+            <button id="camSideBtn" class="text-[10px] font-bold text-slate-300 hover:text-white hover:bg-slate-700 px-3 py-2 transition-colors border-r border-slate-600/50" title="Lateral View">SIDE</button>
+            <button id="camTopBtn" class="text-[10px] font-bold text-slate-300 hover:text-white hover:bg-slate-700 px-3 py-2 transition-colors" title="Superior View">TOP</button>
+        </div>
+        <button id="showOverviewBtn" class="glass-panel util-btn hover:bg-slate-700 text-white p-3 rounded-full pointer-events-auto hidden" title="Show General Overview">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+        </button>
+        <button id="screenshotBtn" class="glass-panel util-btn hover:bg-slate-700 text-white p-3 rounded-full pointer-events-auto" title="Take Screenshot">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+        </button>
+        <button id="quizBtn" class="glass-panel util-btn bg-blue-600/50 hover:bg-blue-600 text-white px-4 py-2 rounded-full pointer-events-auto flex items-center gap-2 font-bold text-sm shadow-[0_0_15px_rgba(37,99,235,0.5)] border-blue-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            Start Quiz
+        </button>
+        <button id="autoRotateBtn" class="glass-panel util-btn hover:bg-slate-700 text-white p-3 rounded-full pointer-events-auto" title="Toggle Auto-Rotate Showcase">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+        </button>
+        <button id="resetCamBtn" class="glass-panel util-btn hover:bg-slate-700 text-white p-3 rounded-full pointer-events-auto" title="Reset Camera">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+        </button>
+        <button id="fullscreenBtn" class="glass-panel util-btn hover:bg-slate-700 text-white p-3 rounded-full pointer-events-auto" title="Toggle Fullscreen">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path></svg>
+        </button>
+    </div>
+
+    <button id="zenBtn" class="glass-panel hover:bg-slate-700 text-white p-3 rounded-full pointer-events-auto" title="Zen Mode (Hide UI)">
+        <svg id="eyeIconOpen" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+        <svg id="eyeIconClosed" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path></svg>
+    </button>
+
+    <div id="global-ui" class="p-4 md:p-6">
+        <header class="flex flex-col md:flex-row justify-between items-start gap-4 pointer-events-auto w-full pr-16">
+            <div class="glass-panel p-4 rounded-2xl flex-shrink-0">
+                <h1 class="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-emerald-400 mb-1 flex items-center gap-2 drop-shadow-md">
+                    Photoreal Biomechanics
+                </h1>
+                <p class="text-sm text-slate-300">AQA Synovial, Pathology & Muscle Explorer</p>
+            </div>
+        </header>
+
+        <!-- Movable Dissection Panel -->
+        <aside id="dissectionPanel" class="glass-panel rounded-2xl pointer-events-auto flex flex-col absolute z-50 w-[300px] md:w-[350px] shadow-2xl active" style="top: 6rem; left: 1.5rem;">
+            <div id="dissectionHeader" class="p-3 border-b border-slate-700/50 flex justify-between items-center bg-blue-900/40 cursor-grab active:cursor-grabbing rounded-t-2xl" style="touch-action: none;">
+                <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                    <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
+                    Environment Controls
+                </h3>
+                <div class="flex items-center gap-2">
+                    <div class="text-[9px] text-emerald-400 animate-pulse font-bold bg-emerald-900/30 px-2 py-1 rounded">
+                        Drag to Move
+                    </div>
+                    <button id="minDissectionBtn" class="text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 rounded w-6 h-6 flex items-center justify-center transition-colors text-xs border border-slate-600" title="Minimize Controls">-</button>
+                </div>
+            </div>
+            
+            <div id="dissectionContent" class="p-4 flex flex-col gap-3">
+                <!-- Speed, Explode & Hypertrophy -->
+                <div class="grid grid-cols-3 gap-3 pb-2 border-b border-slate-700/50">
+                    <div>
+                        <div class="flex justify-between text-[10px] mb-1"><span class="text-slate-300">Speed</span><span id="speedVal" class="text-blue-400">1.00x</span></div>
+                        <input type="range" id="speedSlider" min="0.05" max="3" step="0.05" value="1">
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-[10px] mb-1">
+                            <span class="text-slate-300">Intact</span>
+                            <button id="autoExplodeBtn" class="bg-slate-700 hover:bg-slate-600 rounded px-1.5 py-0.5 transition-colors" title="Auto Animate Dissection">
+                                <svg class="w-3 h-3 text-blue-400" fill="currentColor" viewBox="0 0 20 20"><path d="M4 4l12 6-12 6z"></path></svg>
+                            </button>
+                            <span class="text-blue-400 font-bold">Explode</span>
+                        </div>
+                        <input type="range" id="explodeSlider" min="0" max="1" step="0.01" value="0">
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-[10px] mb-1"><span class="text-slate-300">Hypertrophy</span><span id="trainingLabel" class="text-blue-400 font-bold">Avg</span></div>
+                        <input type="range" id="trainingSlider" min="0.5" max="1.5" step="0.1" value="1">
+                    </div>
+                </div>
+
+                <!-- Timeline Scrubber -->
+                <div class="flex flex-col gap-1 pb-2 border-b border-slate-700/50">
+                    <div class="flex justify-between items-center text-[10px]">
+                        <button id="playPauseBtn" class="text-blue-400 font-bold hover:text-blue-300 transition-colors">⏸ Pause</button>
+                        <span class="text-slate-400">Timeline Scrubber</span>
+                    </div>
+                    <input type="range" id="timelineScrubber" min="0" max="100" step="0.1" value="0">
+                </div>
+
+                <!-- Cross Section Depth Control -->
+                <div id="sliceControl" class="flex flex-col gap-1 pb-2 border-b border-slate-700/50 hidden">
+                    <div class="flex justify-between items-center text-[10px]">
+                        <span class="text-slate-400">Slice Depth Tracker</span>
+                        <span id="sliceVal" class="text-purple-400 font-bold">Center (0mm)</span>
+                    </div>
+                    <input type="range" id="sliceSlider" min="-3" max="3" step="0.1" value="0">
+                </div>
+
+                <!-- Basic Layer Toggles -->
+                <div class="flex gap-2.5 flex-wrap">
+                    <label class="flex items-center gap-1.5 cursor-pointer group">
+                        <input type="checkbox" id="toggleBones" class="hidden layer-checkbox" checked>
+                        <div class="w-3.5 h-3.5 border border-slate-500 rounded flex items-center justify-center"><svg class="w-2.5 h-2.5 text-white opacity-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg></div>
+                        <span class="text-[10px] text-slate-300">Bones</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer group">
+                        <input type="checkbox" id="toggleConn" class="hidden layer-checkbox" checked>
+                        <div class="w-3.5 h-3.5 border border-slate-500 rounded flex items-center justify-center"><svg class="w-2.5 h-2.5 text-white opacity-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg></div>
+                        <span class="text-[10px] text-slate-300">Ligaments</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer group">
+                        <input type="checkbox" id="toggleMuscles" class="hidden layer-checkbox" checked>
+                        <div class="w-3.5 h-3.5 border border-slate-500 rounded flex items-center justify-center"><svg class="w-2.5 h-2.5 text-white opacity-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg></div>
+                        <span class="text-[10px] text-slate-300">Muscles</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer group">
+                        <input type="checkbox" id="toggleSynovial" class="hidden layer-checkbox">
+                        <div class="w-3.5 h-3.5 border border-slate-500 rounded flex items-center justify-center"><svg class="w-2.5 h-2.5 text-white opacity-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg></div>
+                        <span class="text-[10px] text-blue-300 font-semibold">Synovial Fluid</span>
+                    </label>
+                </div>
+
+                <div id="avianVisualControls" class="hidden border-t border-slate-700/50 pt-2">
+                    <div class="flex flex-wrap items-center gap-3 text-[11px]">
+                        <label class="flex items-center gap-1.5 cursor-pointer"><input id="avianFeathers" type="checkbox" checked class="accent-amber-500"> Feather layer</label>
+                        <label class="flex items-center gap-1.5 cursor-pointer"><input id="avianVascularFocus" type="checkbox" checked class="accent-rose-500"> Clear blood view</label>
+                        <button id="avianFit" class="rounded bg-slate-700 px-2 py-1 hover:bg-slate-600">Fit wing</button>
+                    </div>
+                    <div id="avianPhase" class="mt-2 text-[10px] text-amber-200 font-semibold">Flight cycle</div>
+                </div>
+                <!-- Advanced Analytics Toggles -->
+                <div class="mt-1 pt-2 border-t border-slate-700/50 flex gap-2.5 flex-wrap">
+                    <label class="flex items-center gap-1.5 cursor-pointer group">
+                        <input type="checkbox" id="toggleXray" class="hidden layer-checkbox">
+                        <div class="w-3.5 h-3.5 border border-slate-500 rounded flex items-center justify-center"><svg class="w-2.5 h-2.5 text-white opacity-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg></div>
+                        <span class="text-[10px] text-emerald-400 font-bold tracking-widest">X-RAY</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer group">
+                        <input type="checkbox" id="toggleSlice" class="hidden layer-checkbox">
+                        <div class="w-3.5 h-3.5 border border-slate-500 rounded flex items-center justify-center"><svg class="w-2.5 h-2.5 text-white opacity-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg></div>
+                        <span class="text-[10px] text-purple-400 font-bold uppercase tracking-wider">Cross-Section</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer group">
+                        <input type="checkbox" id="toggleVectors" class="hidden layer-checkbox">
+                        <div class="w-3.5 h-3.5 border border-slate-500 rounded flex items-center justify-center"><svg class="w-2.5 h-2.5 text-white opacity-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg></div>
+                        <span class="text-[10px] text-yellow-400 font-semibold">Force Vectors</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer group">
+                        <input type="checkbox" id="toggleFibers" class="hidden layer-checkbox">
+                        <div class="w-3.5 h-3.5 border border-slate-500 rounded flex items-center justify-center"><svg class="w-2.5 h-2.5 text-white opacity-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg></div>
+                        <span class="text-[10px] text-pink-400 font-semibold">Fiber Types</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer group">
+                        <input type="checkbox" id="toggleNerve" class="hidden layer-checkbox">
+                        <div class="w-3.5 h-3.5 border border-slate-500 rounded flex items-center justify-center"><svg class="w-2.5 h-2.5 text-white opacity-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg></div>
+                        <span class="text-[10px] text-yellow-300 font-bold tracking-widest uppercase">Nerve / Ca²⁺ Pulse</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer group">
+                        <input type="checkbox" id="toggleBlood" class="hidden layer-checkbox">
+                        <div class="w-3.5 h-3.5 border border-slate-500 rounded flex items-center justify-center"><svg class="w-2.5 h-2.5 text-white opacity-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg></div>
+                        <span class="text-[10px] text-red-500 font-bold uppercase tracking-wider">Blood Flow (O₂)</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer group">
+                        <input type="checkbox" id="toggleCapillaries" class="hidden layer-checkbox">
+                        <div class="w-3.5 h-3.5 border border-slate-500 rounded flex items-center justify-center"><svg class="w-2.5 h-2.5 text-white opacity-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg></div>
+                        <span class="text-[10px] text-rose-400 font-semibold">Capillary Network</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer group">
+                        <input type="checkbox" id="toggleLevers" class="hidden layer-checkbox">
+                        <div class="w-3.5 h-3.5 border border-slate-500 rounded flex items-center justify-center"><svg class="w-2.5 h-2.5 text-white opacity-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg></div>
+                        <span class="text-[10px] text-orange-400 font-semibold">Lever Mechanics (F-E-L)</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer group">
+                        <input type="checkbox" id="toggleCoM" class="hidden layer-checkbox">
+                        <div class="w-3.5 h-3.5 border border-slate-500 rounded flex items-center justify-center"><svg class="w-2.5 h-2.5 text-white opacity-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg></div>
+                        <span class="text-[10px] text-cyan-400 font-semibold">Center of Mass</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer group">
+                        <input type="checkbox" id="toggleStrain" class="hidden layer-checkbox">
+                        <div class="w-3.5 h-3.5 border border-slate-500 rounded flex items-center justify-center"><svg class="w-2.5 h-2.5 text-white opacity-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg></div>
+                        <span class="text-[10px] text-red-400 font-semibold">Ligament Strain</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer group">
+                        <input type="checkbox" id="toggleThermal" class="hidden layer-checkbox">
+                        <div class="w-3.5 h-3.5 border border-slate-500 rounded flex items-center justify-center"><svg class="w-2.5 h-2.5 text-white opacity-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg></div>
+                        <span class="text-[10px] text-orange-500 font-bold uppercase">Thermal Cam</span>
+                    </label>
+                </div>
+
+                <!-- Pathology & Physiology Options -->
+                <div class="mt-1 pt-3 border-t border-slate-700/50">
+                    <div class="flex justify-between items-center mb-2">
+                        <h3 class="text-[10px] font-bold text-red-400 uppercase tracking-wider">Respiration Mode</h3>
+                    </div>
+                    <div class="flex gap-1 mb-3">
+                        <button id="respAuto" class="text-[10px] bg-blue-600 text-white px-2 py-1 rounded flex-1 transition-colors">Auto ATP</button>
+                        <button id="respAerobic" class="text-[10px] bg-slate-700 hover:bg-slate-600 text-white px-2 py-1 rounded flex-1 transition-colors">Aerobic (O₂)</button>
+                        <button id="respAnaerobic" class="text-[10px] bg-slate-700 hover:bg-slate-600 text-white px-2 py-1 rounded flex-1 transition-colors">Anaerobic</button>
+                    </div>
+                    
+                    <h3 class="text-[10px] font-bold text-red-400 uppercase tracking-wider mb-2 border-t border-slate-700/50 pt-2">Pathology Simulator</h3>
+                    <div class="flex gap-2">
+                        <button id="btnPathNone" class="text-xs bg-blue-600 text-white px-2 py-1 rounded flex-1">Healthy</button>
+                        <button id="btnPathOsteo" class="text-[10px] bg-slate-700 hover:bg-slate-600 text-white px-2 py-1 rounded flex-1 transition-colors">Osteoarthritis</button>
+                        <button id="btnPathACL" class="text-[10px] bg-slate-700 hover:bg-slate-600 text-white px-2 py-1 rounded flex-1 transition-colors">ACL Tear</button>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Sidebar Info -->
+        <div class="flex-1 flex flex-col w-full md:w-[32rem] my-4 pointer-events-none relative z-20 overflow-hidden">
+            
+            <aside id="defaultPanel" class="glass-panel rounded-2xl pointer-events-auto flex flex-col overflow-hidden transition-all duration-300 mt-auto mb-16">
+                <div class="flex justify-between items-center bg-slate-800/80 p-3 border-b border-slate-700/50">
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider ml-1">General Overview</span>
+                    <div class="flex gap-2">
+                        <button id="minOverviewBtn" class="text-xs bg-slate-700 hover:bg-slate-600 text-white px-3 py-1.5 rounded-lg transition-colors border border-slate-600">Minimize</button>
+                        <button id="hideOverviewBtn" class="text-xs bg-red-600/80 hover:bg-red-500 text-white px-3 py-1.5 rounded-lg transition-colors border border-red-500">Hide</button>
+                    </div>
+                </div>
+
+                <div class="flex overflow-x-auto border-b border-slate-700/50 bg-slate-800/50 custom-scrollbar">
+                    <button class="px-4 py-3 text-sm font-semibold whitespace-nowrap hover:bg-slate-700/50 transition-colors tab-btn active-tab text-blue-400" data-model="mammal">Mammal Biped</button>
+                    <button class="px-4 py-3 text-sm font-semibold whitespace-nowrap hover:bg-slate-700/50 transition-colors tab-btn text-slate-400 border-l border-slate-700/50" data-model="insect">Insect Jump</button>
+                    <button class="px-4 py-3 text-sm font-semibold whitespace-nowrap hover:bg-slate-700/50 transition-colors tab-btn text-slate-400 border-l border-slate-700/50" data-model="bird">Avian Flight</button>
+                    <button class="px-4 py-3 text-sm font-semibold whitespace-nowrap hover:bg-slate-700/50 transition-colors tab-btn text-slate-400 border-l border-slate-700/50" data-model="snake">Snake Spine</button>
+                    <button class="px-4 py-3 text-sm font-semibold whitespace-nowrap hover:bg-slate-700/50 transition-colors tab-btn text-slate-400 border-l border-slate-700/50" data-model="fish">Fish Thrust</button>
+                </div>
+                <div id="infoContent" class="p-6 overflow-y-auto max-h-[30vh] custom-scrollbar transition-all duration-300">
+                    <!-- Injected -->
+                </div>
+            </aside>
+        </div>
+        
+        <!-- Movable Inspector Panel -->
+        <aside id="inspectorPanel" class="glass-panel rounded-2xl pointer-events-auto flex flex-col overflow-hidden absolute z-50 w-[24rem] shadow-2xl" style="top: 25%; right: 2rem;">
+            <div id="inspectorHeader" class="p-4 border-b border-slate-700/50 flex justify-between items-center bg-blue-900/40 cursor-grab active:cursor-grabbing" style="touch-action: none;">
+                <h3 class="text-sm font-bold text-blue-400 uppercase tracking-wider flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    Tissue Inspector
+                </h3>
+                <button id="closeInspector" class="text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 rounded p-1 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div class="p-5">
+                <h2 id="inspectName" class="text-2xl font-bold text-white mb-1">Tissue Name</h2>
+                <p id="inspectType" class="text-xs text-emerald-400 uppercase font-bold tracking-widest mb-3">Classification</p>
+                <div class="bg-slate-800/80 p-4 rounded-xl border border-slate-600 shadow-inner">
+                    <p id="inspectDetail" class="text-sm text-slate-200 leading-relaxed">Detailed biological and mechanical function based on AQA curriculum...</p>
+                </div>
+                <!-- Isolate Button -->
+                <button id="isolateBtn" class="mt-3 w-full text-xs bg-blue-600/30 hover:bg-blue-600/60 text-blue-300 border border-blue-500/50 py-2 rounded-lg transition-colors font-bold uppercase tracking-wider shadow-[0_0_10px_rgba(59,130,246,0.2)]">Isolate Tissue</button>
+            </div>
+        </aside>
+
+        <!-- Consolidated Draggable Telemetry Dashboard -->
+        <aside id="telemetryDashboard" class="glass-panel rounded-2xl pointer-events-auto flex flex-col absolute z-50 w-[300px] shadow-2xl active" style="bottom: 5rem; right: 1.5rem;">
+            <div id="telemetryHeader" class="p-3 border-b border-slate-700/50 flex justify-between items-center bg-emerald-900/40 cursor-grab active:cursor-grabbing rounded-t-2xl" style="touch-action: none;">
+                <h3 class="text-xs font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-2">
+                    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                    Live Telemetry
+                </h3>
+                <button id="minTelemetryBtn" class="text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 rounded w-6 h-6 flex items-center justify-center transition-colors text-xs border border-slate-600" title="Minimize Controls">-</button>
+            </div>
+            
+            <div id="telemetryContent" class="p-4 flex flex-col gap-4">
+                <!-- Row 1: pH and Angle -->
+                <div class="flex gap-3">
+                    <div class="flex-1 bg-slate-800/50 p-2 rounded-xl border border-slate-700 flex flex-col items-center">
+                        <span class="text-[10px] font-bold text-orange-400 tracking-wider mb-1 uppercase">Tissue pH</span>
+                        <div class="flex items-baseline gap-1 text-white">
+                            <span id="phValue" class="text-xl font-bold tabular-nums">7.4</span>
+                        </div>
+                        <span id="fatigueLabel" class="text-[9px] text-slate-400 mt-1">AEROBIC</span>
+                    </div>
+                    <div class="flex-1 bg-slate-800/50 p-2 rounded-xl border border-slate-700 flex flex-col items-center">
+                        <span class="text-[10px] font-bold text-emerald-400 tracking-wider mb-1 uppercase">Joint Angle</span>
+                        <div class="flex items-baseline gap-1 text-white">
+                            <span id="angleValue" class="text-xl font-bold tabular-nums">0.0</span>
+                            <span class="text-sm text-slate-400 mb-1">°</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Row 2: ATP & Lactic -->
+                <div class="flex flex-col gap-2">
+                    <div class="flex justify-between items-center w-full">
+                        <span class="text-[10px] font-bold text-yellow-400 tracking-wider">ATP DEMAND</span>
+                        <span id="atpLevelText" class="text-[10px] font-bold text-white">REST</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden shadow-inner border border-slate-700">
+                        <div id="atpBar" class="h-full bg-gradient-to-r from-green-400 via-yellow-400 to-red-600 w-0 transition-all duration-75 ease-out"></div>
+                    </div>
+                    <div class="flex justify-between items-center w-full mt-1">
+                        <span class="text-[10px] font-bold text-lime-400 tracking-wider">LACTIC ACID</span>
+                        <span id="lacticLevelText" class="text-[10px] font-bold text-white">0.0 mM</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden shadow-inner border border-slate-700">
+                        <div id="lacticBar" class="h-full bg-gradient-to-r from-lime-400 to-yellow-500 w-0 transition-all duration-75 ease-out"></div>
+                    </div>
+                </div>
+
+                <!-- Row 3: Live EMG -->
+                <div class="flex flex-col items-center">
+                    <span class="text-[10px] font-bold text-blue-400 tracking-wider mb-1 uppercase self-start">Live EMG Trace</span>
+                    <canvas id="emgCanvas" width="260" height="40" class="w-full h-[40px] bg-slate-900 rounded border border-slate-700"></canvas>
+                </div>
+
+                <!-- Row 4: Sarcomere -->
+                <div class="border-t border-slate-700/50 pt-3">
+                    <h3 class="text-[10px] font-bold text-slate-300 mb-2 uppercase tracking-wider flex justify-between">
+                        <span>Sarcomere Micro-View</span>
+                        <span class="text-red-400">AQA 3.6.1</span>
+                    </h3>
+                    <div class="relative w-full h-8 bg-slate-900 rounded border border-slate-700 overflow-hidden flex items-center justify-center shadow-inner mt-1">
+                        <div class="absolute w-1/2 h-4 bg-red-600 rounded-sm z-10 flex flex-col justify-between py-0.5">
+                            <div class="w-full border-t border-red-400/50"></div>
+                            <div class="w-full border-t border-red-400/50"></div>
+                        </div>
+                        <div id="zLineLeft" class="absolute left-2 h-full w-1 bg-blue-400 z-20 z-line shadow-[0_0_5px_rgba(96,165,250,0.8)]">
+                            <div class="absolute top-1/2 left-full w-[4.5rem] h-1.5 bg-blue-300 -translate-y-1/2"></div>
+                        </div>
+                        <div id="zLineRight" class="absolute right-2 h-full w-1 bg-blue-400 z-20 z-line shadow-[0_0_5px_rgba(96,165,250,0.8)]">
+                            <div class="absolute top-1/2 right-full w-[4.5rem] h-1.5 bg-blue-300 -translate-y-1/2"></div>
+                        </div>
+                    </div>
+                    <div class="flex justify-between mt-1 text-[9px] text-slate-400 font-bold uppercase">
+                        <span>Z-Line</span>
+                        <span>H-Zone</span>
+                        <span>Z-Line</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <footer class="glass-panel p-4 rounded-xl text-xs text-slate-300 pointer-events-auto flex flex-col md:flex-row gap-4 mt-auto">
+            <div class="space-y-1 md:w-1/2">
+                <p><strong class="text-emerald-400">GCSE Focus (4.5.3) / PE (3.1.1):</strong> Synovial joints & lever systems. Toggle Lever Mechanics to visualize Fulcrum (Yellow), Effort (Green), and Load (Blue).</p>
+                <p class="text-slate-400"><strong>New Tools:</strong> Use Quick Views (Front/Side/Top) to navigate. Toggle Center of Mass to track stability dynamics.</p>
+            </div>
+            <div class="space-y-1 md:w-1/2 md:border-l md:border-slate-600/50 md:pl-4">
+                <p><strong class="text-purple-400">A-Level Focus (3.6.1.1):</strong> Toggle Fiber Types. Slow-twitch (aerobic/myoglobin) turns deep red. Fast-twitch (anaerobic/explosive) turns pale.</p>
+                <p class="text-slate-400"><em>Sources: AQA Biology Spec (3.6.1.1, 3.4.4) & AQA GCSE PE (3.1.1). Fact-checked: July 2026.</em></p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        const anatomyDB = {
+            "Femur": { type: "Bone (Incompressible Lever)", detail: "Provides a rigid lever arm. Required because muscles can only pull (via sliding filaments)." },
+            "Tibia": { type: "Bone (Incompressible Lever)", detail: "The main weight-bearing bone. The quadriceps tendon attaches to its front (tibial tuberosity) to extend the knee." },
+            "Patella (Kneecap)": { type: "Sesamoid Bone (Pulley)", detail: "Crucial for mechanical advantage. By holding the quadriceps tendon further away from the knee's axis of rotation, it multiplies the rotational force (torque)." },
+            "Articular Cartilage": { type: "Connective Tissue (Hyaline)", detail: "A smooth, slippery tissue covering the bone ends. Absorbs shock and reduces friction. Degrades in Osteoarthritis." },
+            "Cruciate Ligament": { type: "Elastic Connective Tissue", detail: "Ligaments attach bone to bone. They stabilize the joint. An ACL tear allows the tibia to slip anteriorly (forward)." },
+            "Collateral Ligament": { type: "Elastic Connective Tissue", detail: "Restricts side-to-side movement, ensuring the hinge joint only moves in its intended primary plane to prevent dislocation." },
+            "Synovial Capsule": { type: "Connective Tissue Membrane", detail: "Encloses the joint cavity. Its inner layer secretes synovial fluid to lubricate the joint and nourish the avascular cartilage." },
+            "Metatarsals": { type: "Bone (Lever)", detail: "Foot bones forming a plantigrade base for bipedal movement." },
+            "Calcaneus": { type: "Bone (Lever Extension)", detail: "The heel bone. Extends backward to provide a long lever arm for the Achilles tendon, amplifying calf power." },
+            "Quadriceps (Extensor)": { type: "Skeletal Muscle (Mixed Fibers)", detail: "Extends the knee. A mix of fast and slow twitch fibers. During contraction, actin filaments slide over myosin filaments, shortening the sarcomere and bulging the muscle." },
+            "Hamstrings (Flexor)": { type: "Skeletal Muscle (Antagonist Pair)", detail: "Flexes the knee. Because quads can only pull straight, hamstrings are required to pull it back. They work as an antagonistic pair." },
+            "Gastrocnemius (Calf)": { type: "Skeletal Muscle (Fast-Twitch Dominant)", detail: "Crosses two joints: flexes knee, extends ankle. High density of Type II fibers for explosive sprint push-off, generating rapid anaerobic ATP." },
+            "Tendon (Origin)": { type: "Inelastic Connective Tissue", detail: "Tendons MUST be completely inelastic to transmit force instantly without stretching." },
+            "Tendon (Insertion)": { type: "Inelastic Connective Tissue", detail: "Attaches to the moving bone. Transmits the force generated by ATP breakdown." },
+            
+            "Coxa / Trochanter": { type: "Exoskeleton Pivot", detail: "Base joints connecting the insect leg to the thorax." },
+            "Femur Exoskeleton": { type: "Hollow Lever", detail: "The support structure is on the outside (chitin). It acts as armor and a rigid tube for internal muscles." },
+            "Apodeme": { type: "Internal Exoskeleton Ridge", detail: "Insects lack true bones; muscles attach to these specialized, hardened ingrowths of the exoskeleton." },
+            "Resilin Pad": { type: "Biological Spring (Protein)", detail: "Highly elastic. The extensor slowly squishes this pad, storing enormous elastic potential energy. The jump is the sudden release of this spring." },
+            "Tibia (Insect)": { type: "Exoskeleton Lever", detail: "The rigid lower leg. The extensor muscle attaches close to the pivot, trading force for massive speed." },
+            "Extensor Muscle (Bipennate)": { type: "Skeletal Muscle (Fast-Twitch)", detail: "Features a 'feather-like' structure to pack fibers. Nearly 100% fast-twitch fibers utilizing phosphocreatine to generate immense tension prior to a jump." },
+            "Flexor Muscle": { type: "Skeletal Muscle", detail: "Contracts to bend the leg. A 'catch' mechanism locks the joint while the extensor builds tension." },
+            
+            "Sternum (Keel)": { type: "Bone (Anchor)", detail: "Massive breastbone. Provides the enormous surface area needed to attach heavy flight muscles, keeping the center of gravity low." },
+            "Coracoid": { type: "Bone (Strut)", detail: "Braces the shoulder against the sternum, preventing the chest from collapsing under the immense pressure of the downstroke." },
+            "Scapula (Shoulder Blade)": { type: "Bone", detail: "Together with the coracoid and furcula, it forms the triosseal canal." },
+            "Foramen Triosseum": { type: "Anatomical Pulley Ring", detail: "An evolutionary marvel. Allows the tendon from a chest muscle to pass through and lift the wing from above." },
+            "Humerus": { type: "Bone (Pneumatized)", detail: "Main wing bone. Hollow and reinforced with internal struts to be incredibly light." },
+            "Pectoralis Major": { type: "Primary Flight Muscle (Fast Oxidative Dominant)", detail: "Large superficial flight muscle arising mainly from the sternal keel and inserting on the deltopectoral crest of the humerus. It powers most of the downstroke and also contributes to wing pronation." },
+            "Supracoracoideus": { type: "Deep Flight Muscle (Species-Dependent Fast Oxidative / Glycolytic Mix)", detail: "Smaller muscle deep to the pectoralis. Its long tendon passes through the triosseal canal and inserts dorsally on the proximal humerus, elevating and supinating the wing during upstroke." },
+            "Ulna": { type: "Wing Bone (Forearm)", detail: "The larger avian forearm bone. It supports the secondary flight-feather region and works with the radius across the elbow and wrist." },
+            "Radius": { type: "Wing Bone (Forearm)", detail: "The slimmer forearm bone running beside the ulna. Together they transmit forces from the humerus toward the wrist." },
+            "Carpometacarpus": { type: "Fused Wing Bone", detail: "A fused hand/wrist element characteristic of birds, forming a light but rigid support for the distal wing." },
+            "Deltopectoral Crest": { type: "Humeral Muscle Attachment", detail: "Prominent crest on the proximal humerus where the pectoralis inserts, allowing powerful torque during the downstroke." },
+            "Avian Heart": { type: "Four-Chambered Heart", detail: "Birds have complete separation of pulmonary and systemic circulation. The left ventricle drives high-pressure systemic blood flow required by active flight muscles." },
+            "Wing Artery": { type: "Systemic Artery", detail: "Carries oxygenated blood from the systemic circulation toward the shoulder, wing, and metabolically active flight musculature." },
+            "Wing Vein": { type: "Systemic Vein", detail: "Returns lower-oxygen blood from the wing and flight muscles toward the heart after capillary exchange." },
+            "Primary Flight Feathers": {type:"Remiges",detail:"Asymmetric feathers attached to the hand and digits. They contribute to lift, thrust and control."},
+            "Secondary Flight Feathers": {type:"Remiges",detail:"Overlapping feathers attached along the ulna, forming the broad inner wing surface."},
+            "Wing Coverts": {type:"Contour feathers",detail:"Overlap the bases of the flight feathers to smooth the wing surface."},
+            "Alula": {type:"First digit and feathers",detail:"Small leading-edge feather group that can aid flow control at high angles of attack."},
+            "Patagium": {type:"Wing membrane",detail:"Soft tissue along the leading edge that helps shape the wing."},
+            "Wing Flexor": {type:"Skeletal muscle",detail:"Representative elbow flexor contributing to wing folding."},
+            "Wing Extensor": {type:"Skeletal muscle",detail:"Representative elbow extensor contributing to wing extension."},
+            "Wing Digits": {type:"Distal skeleton",detail:"Reduced digits support the distal wing and primary feathers."},
+            "Wing Joint": {type:"Synovial articulation",detail:"Cartilage-covered surfaces and connective tissues guide motion at the shoulder, elbow and wrist."},
+            "Capillary Exchange": {type:"Microcirculation",detail:"Fine vessels connect arterial supply to venous drainage. Oxygen diffuses into living tissues, and carbon dioxide enters blood."},
+            
+            "Vertebra (Snake)": { type: "Bone (Articulated Segment)", detail: "Repeating segments of the spine. When combined, small degrees of flexibility between each vertebra allow for extreme whole-body undulation." },
+            "Epaxial Muscle (Left)": { type: "Skeletal Muscle (Antagonist)", detail: "Contracts to pull the spine into a curve facing left. Works in an antagonistic pair with the muscle on the right." },
+            "Epaxial Muscle (Right)": { type: "Skeletal Muscle (Antagonist)", detail: "Contracts to pull the spine into a curve facing right." },
+            "Ribs": { type: "Bone (Lateral Strut)", detail: "Provides a lateral anchor point for the heavy musculature required for slithering." },
+            
+            "Skull": { type: "Bone (Hydrodynamic)", detail: "Protects the brain and provides a streamlined leading edge for aquatic movement." },
+            "Vertebra (Fish)": { type: "Bone (Flexible Strut)", detail: "Provides a central column that resists compression while allowing lateral bending for swimming." },
+            "Caudal Fin": { type: "Cartilage Appendage", detail: "The tail fin. Acts as a large surface area paddle, transferring muscle force into forward thrust against water resistance." },
+            "Myomere (Left)": { type: "Skeletal Muscle (W-Shaped)", detail: "Muscle blocks along the flank. Alternate left/right contractions create a traveling wave of lateral undulation." },
+            "Myomere (Right)": { type: "Skeletal Muscle (W-Shaped)", detail: "Works antagonistically with the left myomeres to propel the fish." }
+        };
+
+        const overviewData = {
+            mammal: { title: "Bipedal Mammal Gait", desc: "Detailed stifle (knee) and hock (ankle) anatomy.", gcse: ["<b>Synovial Cavity:</b> Uses slippery articular cartilage to reduce friction.", "<b>Lever Systems:</b> The ankle operates as a 2nd Class Lever (FRE)."], alevel: ["<b>Antagonistic Action:</b> Quads extend knee, hamstrings flex it.", "<b>Pathology:</b> Use the tools to tear the ACL or simulate Osteoarthritis."] },
+            insect: { title: "Exoskeletal Lever Mechanics", desc: "Inside the chitin tube of a grasshopper femur.", gcse: ["<b>External Skeleton:</b> Muscles attach to the inner walls.", "<b>Mechanical Advantage:</b> Force is traded for massive foot speed."], alevel: ["<b>Resilin Spring:</b> Stores energy for explosive jumping.", "<b>Bipennate Architecture:</b> Feather-like muscle fibers maximize force output."] },
+            bird: { title: "Avian Flight Apparatus", desc: "Articulated wing, layered remiges, triosseal pulley and systemic microcirculation.", gcse: ["<b>Shoulder Girdle:</b> Coracoid, scapula and furcula brace the shoulder against flight forces.", "<b>The Pulley:</b> The supracoracoideus tendon passes through the triosseal canal to elevate the wing."], alevel: ["<b>Flight Muscle Physiology:</b> Pectoralis and supracoracoideus are highly aerobic flight muscles with fibre composition varying by species and flight style.", "<b>Blood Supply:</b> Toggle Blood Flow to follow oxygenated arterial supply, capillary exchange, and venous return around the flight apparatus."] },
+            snake: { title: "Lateral Undulation (Snake)", desc: "Segmented hydrostatic-like movement of the spine.", gcse: ["<b>Segmentation:</b> Repeating segments allow for continuous smooth motion.", "<b>Antagonistic Action:</b> Left and right muscles alternate contraction to create waves."], alevel: ["<b>Locomotion Efficiency:</b> Pushes against friction points on the ground.", "<b>Muscle Wave:</b> The neuromuscular wave travels anterior to posterior."] },
+            fish: { title: "Aquatic Thrust (Fish)", desc: "Myomere contraction for forward propulsion.", gcse: ["<b>Streamlining:</b> Body shape reduces water resistance.", "<b>Newton's 3rd Law:</b> Tail pushes water backward, water pushes fish forward."], alevel: ["<b>Myomeres:</b> Segmented W-shaped muscle blocks maximize thrust efficiency.", "<b>Incompressible Strut:</b> The spine prevents the body from simply squishing together when muscles fire."] }
+        };
+
+        const quizQuestions = {
+            mammal: [
+                { target: "Patella (Kneecap)", prompt: "Find the sesamoid bone that acts as a biological pulley." },
+                { target: "Articular Cartilage", prompt: "Find the smooth tissue that degrades during Osteoarthritis." },
+                { target: "Hamstrings (Flexor)", prompt: "Find the muscle that acts as the antagonistic flexor to the Quadriceps." },
+                { target: "Cruciate Ligament", prompt: "Find the elastic tissue that prevents the tibia from slipping forward." }
+            ],
+            insect: [
+                { target: "Resilin Pad", prompt: "Find the structure that stores extreme elastic potential energy for the jump." },
+                { target: "Extensor Muscle (Bipennate)", prompt: "Find the bipennate muscle responsible for loading the biological spring." },
+                { target: "Femur Exoskeleton", prompt: "Find the hollow structure that protects internal tissues and acts as a rigid lever." }
+            ],
+            bird: [
+                { target: "Sternum (Keel)", prompt: "Find the massive anchor point that lowers the bird's center of gravity." },
+                { target: "Foramen Triosseum", prompt: "Find the anatomical hole that acts as a pulley ring." },
+                { target: "Pectoralis Major", prompt: "Find the muscle responsible for generating thrust on the downstroke." }
+            ],
+            snake: [
+                { target: "Vertebra (Snake)", prompt: "Find the segmented bone structure that provides spinal flexibility." },
+                { target: "Epaxial Muscle (Right)", prompt: "Find the muscle that antagonistically pulls the spine to the right." }
+            ],
+            fish: [
+                { target: "Caudal Fin", prompt: "Find the structure that acts as a paddle against water resistance." },
+                { target: "Myomere (Left)", prompt: "Find the segmented muscle block responsible for lateral bending." },
+                { target: "Vertebra (Fish)", prompt: "Find the incompressible strut that prevents the body from shortening." }
+            ]
+        };
+
+        let currentModel = 'mammal';
+        let isZenMode = false;
+        let isOverviewMin = false;
+        let explodeFactor = 0;
+        let showBones = true;
+        let showConn = true;
+        let showMuscles = true;
+        let showSynovial = false;
+        let showVectors = false;
+        let showXray = false;
+        let isCrossSection = false;
+        let showFibers = false;
+        let showNerve = false;
+        let showBlood = false;
+        let showCapillaries = false;
+        let showLevers = false;
+        let showThermal = false;
+        let showStrain = false;
+        let showCoM = false;
+        let timeScale = 1.0;
+        let trainingFactor = 1.0;
+        let isAutoRotate = false;
+        let autoExplodeActive = false;
+        let explodeDirection = 1;
+        
+        let isIsolated = false;
+        let isPaused = false;
+        let isScrubbing = false;
+        
+        let globalATP = 0;
+        let globalAngle = 0;
+        
+        let respMode = 'auto';
+        let lacticAcid = 0;
+        
+        let currentPathology = 'none';
+        let isFatiguing = false;
+        let fatigueLevel = 0;
+        
+        let isQuizMode = false;
+        let currentQuizIndex = 0;
+        let currentQuizQuestions = [];
+
+        const tooltip = document.getElementById('tooltip');
+        const inspectorPanel = document.getElementById('inspectorPanel');
+        const inspectorHeader = document.getElementById('inspectorHeader');
+        const defaultPanel = document.getElementById('defaultPanel');
+        const dissectionPanel = document.getElementById('dissectionPanel');
+        const dissectionHeader = document.getElementById('dissectionHeader');
+        const atpBar = document.getElementById('atpBar');
+        const atpLevelText = document.getElementById('atpLevelText');
+        const lacticBar = document.getElementById('lacticBar');
+        const lacticLevelText = document.getElementById('lacticLevelText');
+        const angleValueText = document.getElementById('angleValue');
+        const quizBanner = document.getElementById('quizBanner');
+        const quizPrompt = document.getElementById('quizPrompt');
+        
+        const emgCanvas = document.getElementById('emgCanvas');
+        const emgCtx = emgCanvas.getContext('2d');
+        let emgData = new Array(100).fill(0);
+        
+        const zLineLeft = document.getElementById('zLineLeft');
+        const zLineRight = document.getElementById('zLineRight');
+        const phValue = document.getElementById('phValue');
+        const fatigueLabel = document.getElementById('fatigueLabel');
+
+        // Setup Controls
+        document.getElementById('zenBtn').addEventListener('click', () => {
+            isZenMode = !isZenMode;
+            document.getElementById('global-ui').classList.toggle('ui-hidden');
+            document.getElementById('eyeIconOpen').classList.toggle('hidden');
+            document.getElementById('eyeIconClosed').classList.toggle('hidden');
+        });
+
+        document.getElementById('hideOverviewBtn').addEventListener('click', () => {
+            defaultPanel.style.display = 'none';
+            document.getElementById('showOverviewBtn').classList.remove('hidden');
+        });
+
+        document.getElementById('showOverviewBtn').addEventListener('click', () => {
+            defaultPanel.style.display = 'flex';
+            document.getElementById('showOverviewBtn').classList.add('hidden');
+        });
+
+        document.getElementById('minOverviewBtn').addEventListener('click', () => {
+            isOverviewMin = !isOverviewMin;
+            const minBtn = document.getElementById('minOverviewBtn');
+            const infoContent = document.getElementById('infoContent');
+            if (isOverviewMin) {
+                infoContent.style.display = 'none';
+                minBtn.textContent = 'Expand Overview';
+                minBtn.classList.replace('bg-slate-700', 'bg-blue-600');
+            } else {
+                infoContent.style.display = 'block';
+                minBtn.textContent = 'Minimize';
+                minBtn.classList.replace('bg-blue-600', 'bg-slate-700');
+            }
+        });
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                if(isQuizMode) endQuiz();
+                document.getElementById('explodeSlider').value = 0; explodeFactor = 0;
+                autoExplodeActive = false; document.getElementById('autoExplodeBtn').classList.remove('bg-blue-600');
+                setPathology('none');
+                closeInspector();
+                currentModel = e.currentTarget.dataset.model;
+                updateOverview(currentModel);
+                switchModel(currentModel);
+            });
+        });
+
+        let isDraggingInspector = false;
+        let dragOffsetXI = 0;
+        let dragOffsetYI = 0;
+        
+        let isDraggingDissection = false;
+        let dragOffsetXD = 0;
+        let dragOffsetYD = 0;
+
+        let isDraggingTelemetry = false;
+        let dragOffsetXT = 0;
+        let dragOffsetYT = 0;
+
+        inspectorHeader.addEventListener('pointerdown', (e) => {
+            isDraggingInspector = true;
+            const rect = inspectorPanel.getBoundingClientRect();
+            dragOffsetXI = e.clientX - rect.left;
+            dragOffsetYI = e.clientY - rect.top;
+            inspectorHeader.classList.replace('cursor-grab', 'cursor-grabbing');
+            e.preventDefault();
+        });
+
+        dissectionHeader.addEventListener('pointerdown', (e) => {
+            if (e.target.closest('button')) return; // Ignore drag if clicking the minimize button
+            isDraggingDissection = true;
+            const rect = dissectionPanel.getBoundingClientRect();
+            dragOffsetXD = e.clientX - rect.left;
+            dragOffsetYD = e.clientY - rect.top;
+            dissectionHeader.classList.replace('cursor-grab', 'cursor-grabbing');
+            e.preventDefault();
+        });
+
+        const telemetryDashboard = document.getElementById('telemetryDashboard');
+        const telemetryHeader = document.getElementById('telemetryHeader');
+
+        telemetryHeader.addEventListener('pointerdown', (e) => {
+            if (e.target.closest('button')) return; // Ignore drag if clicking the minimize button
+            isDraggingTelemetry = true;
+            const rect = telemetryDashboard.getBoundingClientRect();
+            dragOffsetXT = e.clientX - rect.left;
+            dragOffsetYT = e.clientY - rect.top;
+            telemetryHeader.classList.replace('cursor-grab', 'cursor-grabbing');
+            e.preventDefault();
+        });
+
+        let isDissectionMin = false;
+        document.getElementById('minDissectionBtn').addEventListener('click', (e) => {
+            isDissectionMin = !isDissectionMin;
+            const content = document.getElementById('dissectionContent');
+            if(isDissectionMin) {
+                content.style.display = 'none';
+                e.target.textContent = '+';
+            } else {
+                content.style.display = 'flex';
+                e.target.textContent = '-';
+            }
+        });
+
+        let isTelemetryMin = false;
+        document.getElementById('minTelemetryBtn').addEventListener('click', (e) => {
+            isTelemetryMin = !isTelemetryMin;
+            const content = document.getElementById('telemetryContent');
+            if(isTelemetryMin) {
+                content.style.display = 'none';
+                e.target.textContent = '+';
+            } else {
+                content.style.display = 'flex';
+                e.target.textContent = '-';
+            }
+        });
+
+        window.addEventListener('pointermove', (e) => {
+            if (isDraggingInspector) {
+                inspectorPanel.style.left = (e.clientX - dragOffsetXI) + 'px';
+                inspectorPanel.style.top = (e.clientY - dragOffsetYI) + 'px';
+                inspectorPanel.style.right = 'auto'; 
+                inspectorPanel.style.bottom = 'auto';
+            }
+            if (isDraggingDissection) {
+                dissectionPanel.style.left = (e.clientX - dragOffsetXD) + 'px';
+                dissectionPanel.style.top = (e.clientY - dragOffsetYD) + 'px';
+                dissectionPanel.style.right = 'auto'; 
+                dissectionPanel.style.bottom = 'auto';
+            }
+            if (isDraggingTelemetry) {
+                telemetryDashboard.style.left = (e.clientX - dragOffsetXT) + 'px';
+                telemetryDashboard.style.top = (e.clientY - dragOffsetYT) + 'px';
+                telemetryDashboard.style.right = 'auto'; 
+                telemetryDashboard.style.bottom = 'auto';
+            }
+        });
+
+        window.addEventListener('pointerup', () => {
+            if (isDraggingInspector) {
+                isDraggingInspector = false;
+                inspectorHeader.classList.replace('cursor-grabbing', 'cursor-grab');
+            }
+            if (isDraggingDissection) {
+                isDraggingDissection = false;
+                dissectionHeader.classList.replace('cursor-grabbing', 'cursor-grab');
+            }
+            if (isDraggingTelemetry) {
+                isDraggingTelemetry = false;
+                telemetryHeader.classList.replace('cursor-grabbing', 'cursor-grab');
+            }
+        });
+
+        let isFiberMin = false;
+        document.getElementById('minFiberBtn').addEventListener('click', (e) => {
+            isFiberMin = !isFiberMin;
+            const content = document.getElementById('fiberLegendContent');
+            if(isFiberMin) {
+                content.style.display = 'none';
+                e.target.textContent = '+';
+            } else {
+                content.style.display = 'block';
+                e.target.textContent = '-';
+            }
+        });
+
+        let isThermalMin = false;
+        document.getElementById('minThermalBtn').addEventListener('click', (e) => {
+            isThermalMin = !isThermalMin;
+            const content = document.getElementById('thermalLegendContent');
+            if(isThermalMin) {
+                content.style.display = 'none';
+                e.target.textContent = '+';
+            } else {
+                content.style.display = 'block';
+                e.target.textContent = '-';
+            }
+        });
+
+        document.getElementById('explodeSlider').addEventListener('input', (e) => { 
+            explodeFactor = parseFloat(e.target.value); 
+            autoExplodeActive = false;
+            document.getElementById('autoExplodeBtn').classList.remove('bg-blue-600');
+        });
+        
+        document.getElementById('autoExplodeBtn').addEventListener('click', (e) => {
+            autoExplodeActive = !autoExplodeActive;
+            if(autoExplodeActive) e.currentTarget.classList.add('bg-blue-600');
+            else e.currentTarget.classList.remove('bg-blue-600');
+        });
+
+        document.getElementById('speedSlider').addEventListener('input', (e) => { 
+            timeScale = parseFloat(e.target.value); 
+            document.getElementById('speedVal').textContent = timeScale.toFixed(2) + 'x';
+        });
+        document.getElementById('toggleBones').addEventListener('change', (e) => { showBones = e.target.checked; });
+        document.getElementById('toggleConn').addEventListener('change', (e) => { showConn = e.target.checked; });
+        document.getElementById('toggleMuscles').addEventListener('change', (e) => { showMuscles = e.target.checked; });
+        document.getElementById('toggleSynovial').addEventListener('change', (e) => { showSynovial = e.target.checked; updateVisibility(); });
+        document.getElementById('toggleXray').addEventListener('change', (e) => { showXray = e.target.checked; updateVisibility(); });
+        document.getElementById('toggleSlice').addEventListener('change', (e) => { 
+            isCrossSection = e.target.checked; 
+            updateClipping(); 
+            const sliceCtrl = document.getElementById('sliceControl');
+            if(isCrossSection) sliceCtrl.classList.remove('hidden');
+            else sliceCtrl.classList.add('hidden');
+        });
+        
+        document.getElementById('sliceSlider').addEventListener('input', (e) => {
+            const val = parseFloat(e.target.value);
+            globalClipPlane.constant = val;
+            document.getElementById('sliceVal').textContent = val === 0 ? "Center (0mm)" : val.toFixed(1) + "mm";
+        });
+
+        document.getElementById('playPauseBtn').addEventListener('click', (e) => {
+            isPaused = !isPaused;
+            e.target.textContent = isPaused ? "▶ Play" : "⏸ Pause";
+            e.target.classList.toggle('text-yellow-400');
+            e.target.classList.toggle('text-blue-400');
+        });
+
+        const scrubber = document.getElementById('timelineScrubber');
+        scrubber.addEventListener('input', (e) => {
+            isScrubbing = true;
+            isPaused = true;
+            document.getElementById('playPauseBtn').textContent = "▶ Play";
+            document.getElementById('playPauseBtn').classList.add('text-yellow-400');
+            document.getElementById('playPauseBtn').classList.remove('text-blue-400');
+            animationTime = parseFloat(e.target.value);
+        });
+        scrubber.addEventListener('change', () => {
+            isScrubbing = false;
+        });
+
+        document.getElementById('isolateBtn').addEventListener('click', (e) => {
+            isIsolated = !isIsolated;
+            if(isIsolated) {
+                e.target.textContent = "Restore Full View";
+                e.target.classList.replace('bg-blue-600/30', 'bg-red-600/50');
+                e.target.classList.replace('text-blue-300', 'text-white');
+                e.target.classList.replace('border-blue-500/50', 'border-red-500/50');
+            } else {
+                e.target.textContent = "Isolate Tissue";
+                e.target.classList.replace('bg-red-600/50', 'bg-blue-600/30');
+                e.target.classList.replace('text-white', 'text-blue-300');
+                e.target.classList.replace('border-red-500/50', 'border-blue-500/50');
+            }
+            updateVisibility();
+        });
+
+        document.getElementById('toggleVectors').addEventListener('change', (e) => { showVectors = e.target.checked; });
+        document.getElementById('toggleFibers').addEventListener('change', (e) => { 
+            showFibers = e.target.checked; 
+            updateFibers(); 
+            document.getElementById('fiberLegend').style.opacity = showFibers ? "1" : "0";
+        });
+        document.getElementById('toggleNerve').addEventListener('change', (e) => { showNerve = e.target.checked; });
+        document.getElementById('toggleBlood').addEventListener('change', (e) => {
+            showBlood = e.target.checked;
+            updateFibers();
+            updateVisibility();
+            document.getElementById('bloodLegend').style.opacity = showBlood && currentModel === "bird" ? "1" : "0";
+        });
+        document.getElementById('toggleCapillaries').addEventListener('change', (e) => { showCapillaries = e.target.checked; updateFibers(); updateVisibility(); });
+        document.getElementById('toggleLevers').addEventListener('change', (e) => { showLevers = e.target.checked; updateVisibility(); });
+        document.getElementById('toggleThermal').addEventListener('change', (e) => { 
+            showThermal = e.target.checked; 
+            updateThermal(); 
+            document.getElementById('thermalLegend').style.opacity = showThermal ? "1" : "0";
+        });
+        document.getElementById('toggleStrain').addEventListener('change', (e) => { showStrain = e.target.checked; });
+        document.getElementById('toggleCoM').addEventListener('change', (e) => { showCoM = e.target.checked; });
+        
+        document.getElementById('respAuto').addEventListener('click', () => setRespMode('auto'));
+        document.getElementById('respAerobic').addEventListener('click', () => setRespMode('aerobic'));
+        document.getElementById('respAnaerobic').addEventListener('click', () => setRespMode('anaerobic'));
+
+        function setRespMode(mode) {
+            respMode = mode;
+            const btns = ['respAuto', 'respAerobic', 'respAnaerobic'];
+            btns.forEach(id => {
+                document.getElementById(id).classList.remove('bg-blue-600');
+                document.getElementById(id).classList.add('bg-slate-700');
+            });
+            if(mode === 'auto') document.getElementById('respAuto').classList.replace('bg-slate-700', 'bg-blue-600');
+            if(mode === 'aerobic') document.getElementById('respAerobic').classList.replace('bg-slate-700', 'bg-blue-600');
+            if(mode === 'anaerobic') document.getElementById('respAnaerobic').classList.replace('bg-slate-700', 'bg-blue-600');
+        }
+
+        document.getElementById('trainingSlider').addEventListener('input', (e) => { 
+            trainingFactor = parseFloat(e.target.value); 
+            const lbl = document.getElementById('trainingLabel');
+            if(trainingFactor < 0.8) lbl.textContent = "Sedentary";
+            else if(trainingFactor > 1.2) lbl.textContent = "Athlete";
+            else lbl.textContent = "Avg";
+        });
+        
+        document.getElementById('closeInspector').addEventListener('click', closeInspector);
+
+        document.getElementById('btnPathNone').addEventListener('click', () => setPathology('none'));
+        document.getElementById('btnPathOsteo').addEventListener('click', () => setPathology('osteo'));
+        document.getElementById('btnPathACL').addEventListener('click', () => setPathology('acl'));
+
+        function setPathology(type) {
+            currentPathology = type;
+            const btns = ['btnPathNone', 'btnPathOsteo', 'btnPathACL'];
+            btns.forEach(id => {
+                document.getElementById(id).classList.remove('bg-blue-600');
+                document.getElementById(id).classList.add('bg-slate-700');
+            });
+            if(type === 'none') document.getElementById('btnPathNone').classList.replace('bg-slate-700', 'bg-blue-600');
+            if(type === 'osteo') document.getElementById('btnPathOsteo').classList.replace('bg-slate-700', 'bg-blue-600');
+            if(type === 'acl') document.getElementById('btnPathACL').classList.replace('bg-slate-700', 'bg-blue-600');
+            
+            if (type === 'osteo') {
+                matCartilage.color.setHex(0xddbb99); 
+                matCartilage.roughness = 0.9;
+                matCartilage.clearcoat = 0.0;
+            } else {
+                matCartilage.color.setHex(0xbae6fd); 
+                matCartilage.roughness = 0.1;
+                matCartilage.clearcoat = 1.0;
+            }
+            updateThermal(); // Re-apply thermal overrides if active
+        }
+
+        document.getElementById('resetCamBtn').addEventListener('click', () => {
+            if(currentModel==='bird'){fitAvianWing();return;} camera.position.set(15, 2, 18); controls.target.set(0, 0, 0); controls.update();
+        });
+        
+        document.getElementById('fullscreenBtn').addEventListener('click', () => {
+            if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(err => console.log(err));
+            else document.exitFullscreen();
+        });
+
+        // --- CAMERA QUICK VIEWS ---
+        document.getElementById('camFrontBtn').addEventListener('click', () => { if(currentModel==='bird'){fitAvianWing();return;} camera.position.set(0, 2, 20); controls.target.set(0,0,0); controls.update(); });
+        document.getElementById('camSideBtn').addEventListener('click', () => { camera.position.set(20, 2, 0); controls.target.set(0,0,0); controls.update(); });
+        document.getElementById('camTopBtn').addEventListener('click', () => { camera.position.set(0, 20, 0.1); controls.target.set(0,0,0); controls.update(); }); // 0.1z prevents gimbal lock
+
+        // --- SCREENSHOT LOGIC ---
+        document.getElementById('screenshotBtn').addEventListener('click', () => {
+            renderer.render(scene, camera);
+            const dataURL = renderer.domElement.toDataURL('image/png');
+            const link = document.createElement('a');
+            link.download = `AQA_Biomechanics_${currentModel}_Capture.png`;
+            link.href = dataURL;
+            link.click();
+        });
+
+        document.getElementById('autoRotateBtn').addEventListener('click', (e) => {
+            isAutoRotate = !isAutoRotate;
+            controls.autoRotate = isAutoRotate;
+            controls.autoRotateSpeed = 2.0;
+            const btn = e.currentTarget;
+            if(isAutoRotate) {
+                btn.classList.add('bg-blue-600');
+                btn.classList.remove('hover:bg-slate-700');
+            } else {
+                btn.classList.remove('bg-blue-600');
+                btn.classList.add('hover:bg-slate-700');
+            }
+        });
+
+        document.getElementById('quizBtn').addEventListener('click', startQuiz);
+        document.getElementById('endQuizBtn').addEventListener('click', endQuiz);
+
+        function startQuiz() {
+            isQuizMode = true;
+            closeInspector();
+            currentQuizQuestions = [...quizQuestions[currentModel]].sort(() => Math.random() - 0.5); 
+            currentQuizIndex = 0;
+            quizBanner.classList.add('active');
+            loadNextQuestion();
+        }
+
+        function endQuiz() {
+            isQuizMode = false;
+            quizBanner.classList.remove('active');
+            if (selectedObject) {
+                clearSelectionHighlight();
+                selectedObject = null;
+            }
+        }
+
+        function loadNextQuestion() {
+            if (currentQuizIndex >= currentQuizQuestions.length) {
+                quizPrompt.textContent = "🎉 Excellent! Quiz Complete.";
+                setTimeout(endQuiz, 3000);
+                return;
+            }
+            quizPrompt.textContent = currentQuizQuestions[currentQuizIndex].prompt;
+        }
+
+        function handleQuizClick(clickedName) {
+            const target = currentQuizQuestions[currentQuizIndex].target;
+            if (clickedName === target) {
+                document.body.classList.add('flash-green');
+                setTimeout(() => document.body.classList.remove('flash-green'), 500);
+                currentQuizIndex++;
+                setTimeout(loadNextQuestion, 600); 
+            } else {
+                document.body.classList.add('flash-red');
+                setTimeout(() => document.body.classList.remove('flash-red'), 500);
+            }
+        }
+
+        function updateOverview(modelId) {
+            const data = overviewData[modelId];
+            document.getElementById('infoContent').innerHTML = `
+                <h2 class="text-xl font-bold text-white mb-2">${data.title}</h2>
+                <p class="text-sm text-slate-300 border-l-2 border-blue-500 pl-3 py-1 bg-slate-800/40">${data.desc}</p>
+                <div class="mt-4">
+                    <h3 class="text-xs font-bold text-emerald-400 mb-1 uppercase tracking-wider">AQA GCSE Focus</h3>
+                    <ul class="text-sm text-slate-200 space-y-1 list-disc pl-4 marker:text-emerald-500 leading-relaxed">
+                        ${data.gcse.map(i => `<li>${i}</li>`).join('')}
+                    </ul>
+                </div>
+                <div class="mt-3 bg-purple-900/20 border border-purple-500/30 p-3 rounded-xl">
+                    <h3 class="text-xs font-bold text-purple-300 mb-1 uppercase tracking-wider">AQA A-Level Focus</h3>
+                    <ul class="text-sm text-slate-300 space-y-1 list-disc pl-4 marker:text-purple-400 leading-relaxed">
+                        ${data.alevel.map(i => `<li>${i}</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+            
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                if(btn.dataset.model === modelId) {
+                    btn.classList.add('bg-slate-700/50', 'text-blue-400', 'active-tab');
+                    btn.classList.remove('text-slate-400');
+                } else {
+                    btn.classList.remove('bg-slate-700/50', 'text-blue-400', 'active-tab');
+                    btn.classList.add('text-slate-400');
+                }
+            });
+        }
+
+        function closeInspector() {
+            inspectorPanel.classList.remove('active');
+            if (!isOverviewMin) defaultPanel.style.opacity = "1";
+            if (selectedObject && !isQuizMode) {
+                clearSelectionHighlight();
+                selectedObject = null;
+            }
+            if (isIsolated) {
+                isIsolated = false;
+                const btn = document.getElementById('isolateBtn');
+                btn.textContent = "Isolate Tissue";
+                btn.classList.replace('bg-red-600/50', 'bg-blue-600/30');
+                btn.classList.replace('text-white', 'text-blue-300');
+                btn.classList.replace('border-red-500/50', 'border-blue-500/50');
+                updateVisibility();
+            }
+        }
+
+        function openInspector(data) {
+            if (isQuizMode) return; 
+            document.getElementById('inspectName').textContent = data.name;
+            document.getElementById('inspectType').textContent = data.type;
+            document.getElementById('inspectDetail').textContent = data.detail;
+            
+            inspectorPanel.classList.add('active');
+        }
+
+        updateOverview('mammal');
+
+        // --- THREE.JS ENGINE (PHOTOREALISTIC SETUP) ---
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+
+        const camera = new THREE.PerspectiveCamera(35, window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.position.set(15, 2, 18);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance", preserveDrawingBuffer: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.02;
+        renderer.outputEncoding = THREE.sRGBEncoding;
+        
+        // BUG FIX: Local Clipping must be permanently true for clippingPlanes array to work safely without crashing
+        renderer.localClippingEnabled = true; 
+        container.appendChild(renderer.domElement);
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.target.set(0, 0, 0);
+
+        // Soft medical-studio lighting: shape first, brightness second.
+        const hemiLight = new THREE.HemisphereLight(0xe5efff, 0x111827, 0.72);
+        scene.add(hemiLight);
+
+        const keyLight = new THREE.DirectionalLight(0xfff0de, 2.85);
+        keyLight.position.set(10, 16, 12);
+        keyLight.castShadow = true;
+        keyLight.shadow.mapSize.width = 2048; keyLight.shadow.mapSize.height = 2048;
+        keyLight.shadow.camera.left = -14; keyLight.shadow.camera.right = 14;
+        keyLight.shadow.camera.top = 14; keyLight.shadow.camera.bottom = -14;
+        keyLight.shadow.bias = -0.0003; keyLight.shadow.normalBias = 0.025;
+        scene.add(keyLight);
+
+        const fillLight = new THREE.DirectionalLight(0xbad8ff, 0.8);
+        fillLight.position.set(-12, 6, 8); scene.add(fillLight);
+
+        const rimLight = new THREE.DirectionalLight(0xd6ebff, 1.62);
+        rimLight.position.set(-4, 10, -14); scene.add(rimLight);
+
+        const topSoftLight = new THREE.PointLight(0xfff8ed, 0.7, 32);
+        topSoftLight.position.set(0, 14, 2); scene.add(topSoftLight);
+
+        // Center of Mass (CoM) Marker
+        const comMarker = new THREE.Group();
+        const comCore = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 16), new THREE.MeshBasicMaterial({ color: 0x06b6d4, wireframe: true }));
+        const comGlow = new THREE.Mesh(new THREE.SphereGeometry(0.5, 16, 16), new THREE.MeshBasicMaterial({ color: 0x06b6d4, transparent: true, opacity: 0.4 }));
+        comMarker.add(comCore, comGlow);
+        scene.add(comMarker);
+        comMarker.visible = false;
+
+        // Cross Section Logic - Permanent plane
+        const globalClipPlane = new THREE.Plane(new THREE.Vector3(1, 0, 0), 0);
+        
+        function updateClipping() {
+            const planes = isCrossSection ? [globalClipPlane] : null;
+            
+            const allMats = [matBone, matCartilage, matFibrocartilage, matLigament, matTendon, matExo, matResilin, matSynovial];
+            allMats.forEach(mat => {
+                mat.clippingPlanes = planes;
+                mat.needsUpdate = true;
+            });
+            
+            if(currentRig && currentRig.visualMaterials) currentRig.visualMaterials.forEach(mat=>{mat.clippingPlanes=planes;mat.needsUpdate=true;});
+            abstractMuscleData.forEach(m => {
+                if(m.matMuscle) {
+                    m.matMuscle.clippingPlanes = planes;
+                    m.matMuscle.needsUpdate = true;
+                }
+                if(m.matCapillary) {
+                    m.matCapillary.clippingPlanes = planes;
+                    m.matCapillary.needsUpdate = true;
+                }
+            });
+        }
+
+        // --- PROCEDURAL TISSUE TEXTURES + PBR MATERIALS ---
+        // These are generated at runtime, keeping this project a single standalone HTML file.
+        function makeTissueTexture(kind, width = 256, height = 512) {
+            const canvas = document.createElement('canvas');
+            canvas.width = width; canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#d9d9d9'; ctx.fillRect(0, 0, width, height);
+
+            if (kind === 'bone') {
+                const g = ctx.createLinearGradient(0, 0, width, height);
+                g.addColorStop(0, '#ddd8ce'); g.addColorStop(0.5, '#c8c2b8'); g.addColorStop(1, '#e4dfd5');
+                ctx.fillStyle = g; ctx.fillRect(0, 0, width, height);
+                for (let i = 0; i < 1300; i++) {
+                    const shade = 155 + Math.floor(Math.random() * 75);
+                    ctx.fillStyle = `rgba(${shade},${shade-5},${shade-12},${0.035 + Math.random()*0.075})`;
+                    const r = 0.35 + Math.random() * 1.5;
+                    ctx.beginPath(); ctx.arc(Math.random()*width, Math.random()*height, r, 0, Math.PI*2); ctx.fill();
+                }
+            } else {
+                ctx.fillStyle = kind === 'muscle' ? '#d7d7d7' : '#dedbd1';
+                ctx.fillRect(0, 0, width, height);
+                const lines = kind === 'muscle' ? 115 : 80;
+                for (let i = 0; i < lines; i++) {
+                    const x = (i / lines) * width + (Math.random() - 0.5) * 2.5;
+                    ctx.strokeStyle = kind === 'muscle' ? 'rgba(85,85,85,0.22)' : 'rgba(95,88,72,0.15)';
+                    ctx.lineWidth = kind === 'muscle' ? (0.45 + Math.random()*0.8) : (0.35 + Math.random()*0.55);
+                    ctx.beginPath();
+                    ctx.moveTo(x, 0);
+                    ctx.bezierCurveTo(x + Math.sin(i)*2.2, height*0.33, x - Math.cos(i)*2.0, height*0.66, x + Math.sin(i*0.6)*1.5, height);
+                    ctx.stroke();
+                }
+                if (kind === 'muscle') {
+                    for (let y = 10; y < height; y += 18) {
+                        ctx.strokeStyle = 'rgba(255,255,255,0.045)'; ctx.lineWidth = 0.6;
+                        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y + 1.5); ctx.stroke();
+                    }
+                }
+            }
+
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(kind === 'bone' ? 2 : 3.5, kind === 'muscle' ? 5.5 : 4.0);
+            tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+            tex.encoding = THREE.sRGBEncoding;
+            return tex;
+        }
+
+        const boneDetailTex = makeTissueTexture('bone');
+        const muscleFiberTex = makeTissueTexture('muscle');
+        const tendonFiberTex = makeTissueTexture('tendon');
+
+        const clipArr = [globalClipPlane];
+        const matBone = new THREE.MeshPhysicalMaterial({ color: 0xe7dcc8, map: boneDetailTex, bumpMap: boneDetailTex, bumpScale: 0.068, roughness: 0.86, metalness: 0.0, clearcoat: 0.03, clearcoatRoughness: 0.92, clippingPlanes: clipArr });
+        const matCartilage = new THREE.MeshPhysicalMaterial({ color: 0xd6eef4, roughness: 0.18, metalness: 0.0, transparent: true, opacity: 0.82, clearcoat: 0.86, clearcoatRoughness: 0.12, transmission: 0.08, clippingPlanes: clipArr });
+        const matFibrocartilage = new THREE.MeshPhysicalMaterial({ color: 0xafb7b4, roughness: 0.68, metalness: 0.0, transparent: true, opacity: 0.92, clippingPlanes: clipArr });
+        const matLigament = new THREE.MeshPhysicalMaterial({ color: 0xdfd1b8, map: tendonFiberTex, bumpMap: tendonFiberTex, bumpScale: 0.085, roughness: 0.84, metalness: 0.0, transparent: true, opacity: 0.92, clippingPlanes: clipArr });
+        const matTendon = new THREE.MeshPhysicalMaterial({ color: 0xe9dcc0, map: tendonFiberTex, bumpMap: tendonFiberTex, bumpScale: 0.09, roughness: 0.76, metalness: 0.0, clearcoat: 0.08, clearcoatRoughness: 0.84, clippingPlanes: clipArr }); 
+        const matExo = new THREE.MeshPhysicalMaterial({ color: 0x6b3516, roughness: 0.58, metalness: 0.05, transparent: true, opacity: 0.72, clearcoat: 0.18, side: THREE.DoubleSide, clippingPlanes: clipArr });
+        const matResilin = new THREE.MeshPhysicalMaterial({ color: 0x4ade80, roughness: 0.28, clearcoat: 0.55, emissive: 0x22c55e, emissiveIntensity: 0.26, clippingPlanes: clipArr });
+        const matSynovial = new THREE.MeshPhysicalMaterial({ color: 0xc6ffe0, roughness: 0.14, metalness: 0.0, transparent: true, opacity: 0.22, clearcoat: 0.92, transmission: 0.12, side: THREE.DoubleSide, clippingPlanes: clipArr });
+
+        const matFulcrum = new THREE.MeshStandardMaterial({ color: 0xeab308, emissive: 0xeab308, emissiveIntensity: 0.5, roughness: 0.2 });
+        const matEffort = new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x22c55e, emissiveIntensity: 0.5, roughness: 0.2 });
+        const matLoad = new THREE.MeshStandardMaterial({ color: 0x3b82f6, emissive: 0x3b82f6, emissiveIntensity: 0.5, roughness: 0.2 });
+
+        let boneObjects = [];
+        let connObjects = [];
+        let muscleObjects = [];
+        let synovialObjects = [];
+        let leverObjects = [];
+        let bloodObjects = [];
+        let abstractMuscleData = []; 
+        
+        function updateThermal() {
+            if(showThermal) {
+                matBone.color.setHex(0x05051a); matBone.emissive.setHex(0x020211);
+                matCartilage.color.setHex(0x330000); matCartilage.emissive.setHex(0x110000); 
+                matLigament.color.setHex(0x0a0a2a);
+                matExo.color.setHex(0x05051a); matExo.emissive.setHex(0x020211);
+            } else {
+                matBone.color.setHex(0xe7dcc8); matBone.emissive.setHex(0x000000);
+                matCartilage.color.setHex(currentPathology==='osteo'?0xcdb293:0xd6eef4); matCartilage.emissive.setHex(0x000000);
+                matLigament.color.setHex(0xdfd1b8);
+                matExo.color.setHex(0x6b3516); matExo.emissive.setHex(0x000000);
+            }
+            updateFibers();
+        }
+
+        function updateFibers() {
+            abstractMuscleData.forEach(m => {
+                let targetHex = m.baseColorHex; 
+                let activeHex = 0xef4444;
+                let capOpacity = 0;
+                
+                if (showCapillaries) {
+                    capOpacity = m.fiberType === 'slow' ? 0.62 : (m.fiberType === 'fast' ? 0.1 : 0.34);
+                } else if (showBlood) {
+                    capOpacity = m.fiberType === 'slow' ? 0.16 : (m.fiberType === 'fast' ? 0.06 : 0.1);
+                }
+                if (m.matCapillary) m.matCapillary.opacity = capOpacity;
+                if (m.vesselMats) {
+                    const vesselOpacity = showBlood ? 0.72 : 0.0;
+                    m.vesselMats.forEach((vm, idx) => {
+                        vm.opacity = vesselOpacity * (idx === 2 ? 0.82 : 1.0);
+                        vm.emissiveIntensity = showBlood ? 0.18 : 0.04;
+                    });
+                }
+                if (m.capillaryMats) {
+                    m.capillaryMats.forEach(cm => { cm.opacity = showBlood ? 0.34 : (showCapillaries ? 0.46 : 0.0); });
+                }
+
+                if (showThermal) {
+                    targetHex = 0x1a0525; // Dark, cold purple for resting
+                    activeHex = 0xff8800; // Bright hot orange for active
+                } else if (showFibers) {
+                    if (m.fiberType === 'slow') { targetHex = 0x7f1d1d; activeHex = 0xb91c1c; }
+                    else if (m.fiberType === 'fast') { targetHex = 0xfecdd3; activeHex = 0xf43f5e; }
+                    else { targetHex = 0xbe123c; activeHex = 0xef4444; }
+                }
+
+                m.baseColor.setHex(targetHex);
+                m.activeColor.setHex(activeHex);
+            });
+        }
+
+        // --- UNIVERSAL INTERACTION LOGIC ---
+        const raycaster = new THREE.Raycaster();
+        const mouse = new THREE.Vector2();
+        let interactables = [];
+        let hoveredObject = null;
+        let selectedObject = null;
+        let selectedOriginalMaterial = null;
+
+        function clearSelectionHighlight() {
+            if (selectedObject && selectedOriginalMaterial) {
+                selectedObject.material.dispose();
+                selectedObject.material = selectedOriginalMaterial;
+            }
+            selectedOriginalMaterial = null;
+        }
+
+        function applySelectionHighlight(mesh) {
+            clearSelectionHighlight();
+            selectedOriginalMaterial = mesh.material;
+            mesh.material = mesh.material.clone();
+            mesh.material.emissive = new THREE.Color(0x38bdf8);
+            mesh.material.emissiveIntensity = 0.28;
+            mesh.material.needsUpdate = true;
+        }
+
+        function tag(mesh, name) {
+            const data = anatomyDB[name] || { type: "Anatomical Structure", detail: "Component of the biomechanical system." };
+            mesh.userData = {
+                name: name, type: data.type, detail: data.detail,
+                baseOpacity: mesh.material.opacity,
+                baseTransparent: mesh.material.transparent,
+                baseDepthWrite: mesh.material.depthWrite
+            };
+            interactables.push(mesh);
+            return mesh;
+        }
+
+        const canvasEl = renderer.domElement;
+        let pointerDownPosCanvas = {x:0, y:0};
+        
+        canvasEl.addEventListener('pointerdown', (e) => { pointerDownPosCanvas = {x: e.clientX, y: e.clientY}; });
+        
+        canvasEl.addEventListener('pointerup', (e) => {
+            if (isDraggingInspector || isDraggingDissection) return;
+
+            const dist = Math.hypot(e.clientX - pointerDownPosCanvas.x, e.clientY - pointerDownPosCanvas.y);
+            
+            if (dist < 10 && !isZenMode) {
+                const rect = canvasEl.getBoundingClientRect();
+                if (rect.width > 0 && rect.height > 0) {
+                    mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                    mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+                    
+                    raycaster.setFromCamera(mouse, camera);
+                    const visibleInteractables = interactables.filter(obj => {for(let p=obj;p;p=p.parent)if(!p.visible)return false;return true;});
+                    const intersects = raycaster.intersectObjects(visibleInteractables, false);
+                    
+                    if (intersects.length > 0) {
+                        const hitMesh = intersects[0].object;
+                        
+                        if (isQuizMode) {
+                            handleQuizClick(hitMesh.userData.name);
+                            return; 
+                        }
+
+                        clearSelectionHighlight();
+                        selectedObject = hitMesh;
+                        applySelectionHighlight(selectedObject);
+                        
+                        openInspector(selectedObject.userData);
+                    } else {
+                        if (!isQuizMode) closeInspector();
+                    }
+                }
+            }
+        });
+
+        canvasEl.addEventListener('pointermove', (event) => {
+            const rect = canvasEl.getBoundingClientRect();
+            if (rect.width > 0 && rect.height > 0) {
+                mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+                mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+                tooltip.style.left = event.clientX + 'px';
+                tooltip.style.top = event.clientY + 'px';
+            }
+        });
+
+        function calcPos(obj, offsetX, offsetY, offsetZ) {
+            const v = new THREE.Vector3(offsetX, offsetY, offsetZ);
+            if (obj && currentRig && currentRig.group) {
+                obj.localToWorld(v);
+                currentRig.group.worldToLocal(v);
+            }
+            return v;
+        }
+
+        function setXrayAppearance(obj, tissue) {
+            if (!obj || !obj.material) return;
+            obj.material.wireframe = false;
+            if (showXray) {
+                obj.material.transparent = true;
+                obj.material.depthWrite = tissue === 'bone';
+                if (tissue === 'bone') obj.material.opacity = 0.88;
+                else if (tissue === 'connective') obj.material.opacity = 0.22;
+                else if (tissue === 'muscle') obj.material.opacity = 0.12;
+                else obj.material.opacity = 0.08;
+            } else {
+                obj.material.transparent = obj.userData.baseTransparent ?? obj.material.transparent;
+                obj.material.opacity = obj.userData.baseOpacity ?? 1;
+                obj.material.depthWrite = obj.userData.baseDepthWrite ?? true;
+            }
+            obj.material.needsUpdate = true;
+        }
+
+        function updateVisibility() {
+            const targetName = (isIsolated && selectedObject) ? selectedObject.userData.name : null;
+
+            boneObjects.forEach(obj => { 
+                if(obj) { 
+                    obj.visible = isIsolated ? (obj.userData.name === targetName) : showBones;
+                    setXrayAppearance(obj, 'bone');
+                } 
+            });
+            connObjects.forEach(obj => { 
+                if(obj) { 
+                    obj.visible = isIsolated ? (obj.userData.name === targetName) : showConn;
+                    setXrayAppearance(obj, 'connective');
+                } 
+            });
+            muscleObjects.forEach(obj => { 
+                if(obj) { 
+                    obj.visible = isIsolated ? (obj.userData.name === targetName) : showMuscles;
+                    setXrayAppearance(obj, 'muscle');
+                } 
+            });
+            synovialObjects.forEach(obj => { 
+                if(obj) { 
+                    obj.visible = isIsolated ? (obj.userData.name === targetName) : showSynovial;
+                    setXrayAppearance(obj, 'synovial');
+                } 
+            });
+            leverObjects.forEach(obj => { if(obj) obj.visible = isIsolated ? false : showLevers; });
+            bloodObjects.forEach(obj => { if(obj) obj.visible = isIsolated ? false : (showBlood && showMuscles && !showXray); });
+            if (currentModel==='bird' && currentRig && currentRig.refreshVisuals) currentRig.refreshVisuals(targetName);
+        }
+
+        // --- PROCEDURAL BUILDERS ---
+        function createAnatomicalBone(length, thickness, name) {
+            const group = new THREE.Group();
+            
+            const shaft = tag(new THREE.Mesh(new THREE.CylinderGeometry(thickness, thickness*0.9, length - thickness*2, 36), matBone), name);
+            group.add(shaft);
+
+            const tk1 = tag(new THREE.Mesh(new THREE.SphereGeometry(thickness*1.4, 28, 24), matBone), name); tk1.position.set(thickness*0.4, length/2 - thickness, 0);
+            const tk2 = tag(new THREE.Mesh(new THREE.SphereGeometry(thickness*1.4, 28, 24), matBone), name); tk2.position.set(-thickness*0.4, length/2 - thickness, 0);
+            const bk1 = tag(new THREE.Mesh(new THREE.SphereGeometry(thickness*1.3, 28, 24), matBone), name); bk1.position.set(thickness*0.3, -length/2 + thickness, 0);
+            const bk2 = tag(new THREE.Mesh(new THREE.SphereGeometry(thickness*1.3, 28, 24), matBone), name); bk2.position.set(-thickness*0.3, -length/2 + thickness, 0);
+            group.add(tk1, tk2, bk1, bk2);
+            
+            const cartTop = tag(new THREE.Mesh(new THREE.CylinderGeometry(thickness*1.4, thickness*1.4, thickness*0.5, 28), matCartilage), "Articular Cartilage");
+            cartTop.position.set(0, length/2 - thickness*0.5, 0); cartTop.scale.set(1.5, 1, 1);
+            
+            const cartBot = tag(new THREE.Mesh(new THREE.SphereGeometry(thickness*1.3, 28, 24, 0, Math.PI*2, Math.PI/2, Math.PI/2), matCartilage), "Articular Cartilage");
+            cartBot.position.set(0, -length/2 + thickness, 0); cartBot.scale.set(1.4, 1.2, 1);
+            
+            group.add(cartTop, cartBot);
+            
+            boneObjects.push(shaft, tk1, tk2, bk1, bk2);
+            connObjects.push(cartTop, cartBot);
+
+            group.castShadow = true;
+            group.children.forEach(c => { c.castShadow = true; c.receiveShadow = true; });
+            group.position.y = -length/2;
+            
+            const wrapper = new THREE.Group(); wrapper.add(group);
+            return wrapper;
+        }
+
+        function createLeverMarker(type) {
+            let mesh;
+            if (type === 'fulcrum') {
+                mesh = new THREE.Mesh(new THREE.ConeGeometry(0.5, 1, 4), matFulcrum);
+                mesh.rotation.x = Math.PI; 
+            } else if (type === 'effort') {
+                mesh = new THREE.Mesh(new THREE.SphereGeometry(0.4, 16, 16), matEffort);
+            } else if (type === 'load') {
+                mesh = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.6, 0.6), matLoad);
+            }
+            mesh.visible = false;
+            leverObjects.push(mesh);
+            return mesh;
+        }
+
+        class AnatomicalMuscle {
+            constructor(group, thickness, colorHex = 0xbe123c, name, fiberType = 'mixed') {
+                this.matMuscle = new THREE.MeshPhysicalMaterial({ color: colorHex, map: muscleFiberTex, bumpMap: muscleFiberTex, bumpScale: 0.12, roughness: 0.78, metalness: 0.0, clearcoat: 0.06, clearcoatRoughness: 0.92, clippingPlanes: clipArr, emissive: 0x120404, emissiveIntensity: 0.05 });
+                
+                this.belly = tag(new THREE.Mesh(new THREE.SphereGeometry(1, 44, 60), this.matMuscle), name);
+                this.tOrigin = tag(new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 24), matTendon), "Tendon (Origin)");
+                this.tInsert = tag(new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 24), matTendon), "Tendon (Insertion)");
+                
+                this.vectorArrow = new THREE.ArrowHelper(new THREE.Vector3(0,1,0), new THREE.Vector3(0,0,0), 1, 0xfacc15, 0.6, 0.4);
+                this.vectorArrow.visible = false;
+                
+                // Faint capillary shell and explicit vascular network for a more realistic blood-flow view.
+                this.matCapillary = new THREE.MeshBasicMaterial({ color: 0xff7a7a, wireframe: true, transparent: true, opacity: 0, clippingPlanes: clipArr, depthWrite: false });
+                this.capillaries = new THREE.Mesh(new THREE.IcosahedronGeometry(1.04, 4), this.matCapillary);
+                this.belly.add(this.capillaries);
+
+                this.vascularShell = new THREE.Group();
+                this.bloodGrp = new THREE.Group();
+                this.bloodParticles = [];
+                this.vesselCurves = [];
+                this.vesselDirections = [];
+                this.vesselMats = [];
+                this.capillaryMats = [];
+
+                const vesselDefinitions = [
+                    { color: 0xc62828, emissive: 0x4b0707, radius: 0.035, direction: 1, points: [
+                        new THREE.Vector3(-0.30, -0.98, 0.18), new THREE.Vector3(-0.20, -0.46, 0.14), new THREE.Vector3(-0.10, -0.05, -0.12), new THREE.Vector3(-0.18, 0.42, 0.14), new THREE.Vector3(-0.08, 0.98, -0.10)
+                    ]},
+                    { color: 0xb91c1c, emissive: 0x3e0909, radius: 0.028, direction: 1, points: [
+                        new THREE.Vector3(0.24, -0.95, -0.14), new THREE.Vector3(0.12, -0.35, -0.20), new THREE.Vector3(0.02, 0.06, 0.12), new THREE.Vector3(0.16, 0.48, -0.10), new THREE.Vector3(0.10, 0.95, 0.12)
+                    ]},
+                    { color: 0x2563eb, emissive: 0x0b1c4b, radius: 0.026, direction: -1, points: [
+                        new THREE.Vector3(0.30, -0.92, 0.10), new THREE.Vector3(0.18, -0.32, 0.18), new THREE.Vector3(0.08, 0.08, -0.10), new THREE.Vector3(0.22, 0.46, 0.10), new THREE.Vector3(0.14, 0.94, -0.16)
+                    ]}
+                ];
+
+                vesselDefinitions.forEach((def, vesselIndex) => {
+                    const curve = new THREE.CatmullRomCurve3(def.points);
+                    this.vesselCurves.push(curve);
+                    this.vesselDirections.push(def.direction || 1);
+                    const mat = new THREE.MeshPhysicalMaterial({ color: def.color, emissive: def.emissive, emissiveIntensity: 0.26, roughness: 0.34, metalness: 0.0, clearcoat: 0.24, clearcoatRoughness: 0.4, transparent: true, opacity: 0.0, clippingPlanes: clipArr, depthWrite: false });
+                    this.vesselMats.push(mat);
+                    const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 48, def.radius, 8, false), mat);
+                    tube.renderOrder = 2;
+                    this.vascularShell.add(tube);
+
+                    const dropletCount = fiberType === 'slow' ? 6 : (fiberType === 'mixed' ? 5 : 4);
+                    for(let i=0; i<dropletCount; i++) {
+                        const dropletMat = new THREE.MeshBasicMaterial({ color: def.color, transparent: true, opacity: 0.9 });
+                        const drop = new THREE.Mesh(new THREE.SphereGeometry(vesselIndex === 2 ? 0.045 : 0.05, 10, 10), dropletMat);
+                        drop.userData = { offset: (i / dropletCount + Math.random()*0.1) % 1, speed: 0.55 + Math.random()*0.75, vesselIndex, pulsePhase: Math.random() * Math.PI * 2 };
+                        this.bloodGrp.add(drop);
+                        this.bloodParticles.push(drop);
+                    }
+                });
+
+                // Dense capillary bridges connect arterial and venous sides of the muscle.
+                const capillaryMat = new THREE.MeshPhysicalMaterial({ color: 0xb43a76, emissive: 0x3a0923, emissiveIntensity: 0.12, roughness: 0.48, transparent: true, opacity: 0.0, depthWrite: false, clippingPlanes: clipArr });
+                this.capillaryMats.push(capillaryMat);
+                for (let c = 0; c < 9; c++) {
+                    const y = -0.78 + c * 0.19;
+                    const z = Math.sin(c * 1.7) * 0.14;
+                    const capCurve = new THREE.CatmullRomCurve3([
+                        new THREE.Vector3(-0.22, y, z),
+                        new THREE.Vector3(-0.08, y + 0.05, z + 0.09),
+                        new THREE.Vector3(0.05, y - 0.035, z - 0.08),
+                        new THREE.Vector3(0.22, y + 0.02, z)
+                    ]);
+                    const capillary = new THREE.Mesh(new THREE.TubeGeometry(capCurve, 24, 0.009, 6, false), capillaryMat);
+                    capillary.renderOrder = 3;
+                    this.vascularShell.add(capillary);
+                }
+
+                this.vascularShell.visible = false;
+                this.bloodGrp.visible = false;
+                this.belly.add(this.vascularShell, this.bloodGrp);
+                bloodObjects.push(this.vascularShell, this.bloodGrp);
+                
+                this.belly.castShadow = true; this.belly.receiveShadow = true;
+                this.tOrigin.castShadow = true; this.tInsert.castShadow = true;
+
+                group.add(this.belly, this.tOrigin, this.tInsert, this.vectorArrow);
+                
+                muscleObjects.push(this.belly);
+                connObjects.push(this.tOrigin, this.tInsert);
+
+                this.baseThickness = thickness;
+                this.baseColorHex = colorHex;
+                this.baseColor = new THREE.Color(colorHex);
+                this.activeColor = new THREE.Color(0xef4444); 
+                this.fiberType = fiberType;
+                
+                this.prevActivation = 0;
+                this.pulseTime = 0;
+                
+                abstractMuscleData.push(this);
+            }
+
+            update(points, restLength, activation) {
+                for(let p of points) { if (!p || isNaN(p.x) || isNaN(p.y) || isNaN(p.z)) return; }
+
+                if (showNerve && activation > 0.05 && this.prevActivation <= 0.05 && explodeFactor === 0) {
+                    this.pulseTime = 1.0;
+                }
+                this.prevActivation = activation;
+
+                const hypertrophyMult = this.fiberType === 'fast' ? (1 + (trainingFactor - 1) * 1.5) : (this.fiberType === 'slow' ? (1 + (trainingFactor - 1) * 0.4) : trainingFactor);
+                const effectiveThickness = this.baseThickness * hypertrophyMult;
+
+                if (points.length === 2) {
+                    const [p1, p2] = points;
+                    const dist = Math.max(0.1, p1.distanceTo(p2));
+                    const tLen = restLength * 0.15;
+                    const bellyLen = Math.max(0.1, dist - (tLen * 2));
+                    
+                    const dir = new THREE.Vector3().subVectors(p2, p1);
+                    if (dir.lengthSq() > 0.0001) dir.normalize(); else dir.set(0, 1, 0);
+                    const quat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0), dir);
+
+                    const t1Pos = p1.clone().add(dir.clone().multiplyScalar(tLen/2));
+                    this.tOrigin.position.copy(t1Pos); this.tOrigin.quaternion.copy(quat);
+                    this.tOrigin.scale.set(effectiveThickness*0.3, tLen, effectiveThickness*0.3);
+
+                    const t2Pos = p2.clone().sub(dir.clone().multiplyScalar(tLen/2));
+                    this.tInsert.position.copy(t2Pos); this.tInsert.quaternion.copy(quat);
+                    this.tInsert.scale.set(effectiveThickness*0.3, tLen, effectiveThickness*0.3);
+
+                    this.belly.position.copy(p1.clone().lerp(p2, 0.5)); this.belly.quaternion.copy(quat);
+                    const bulge = effectiveThickness * Math.pow((restLength*0.7) / bellyLen, 0.5);
+                    this.belly.scale.set(bulge, bellyLen/2, bulge);
+
+                    // Lactic Acid visual shift (sickly yellow-green)
+                    const lacticTint = new THREE.Color(0xa3e635);
+                    const finalBase = this.baseColor.clone().lerp(lacticTint, lacticAcid * 0.4);
+                    const finalActive = this.activeColor.clone().lerp(lacticTint, lacticAcid * 0.4);
+
+                    if (selectedObject !== this.belly) {
+                        this.belly.material.color.lerpColors(finalBase, finalActive, activation);
+                        this.belly.material.emissive.copy(finalActive).multiplyScalar(activation * 0.10); 
+                        
+                        if (this.pulseTime > 0 && showNerve) {
+                            const pulseColor = new THREE.Color(0xfacc15);
+                            this.belly.material.emissive.lerpColors(this.belly.material.emissive, pulseColor, this.pulseTime);
+                            this.pulseTime -= 0.05 * (timeScale || 1); 
+                        } else {
+                            this.pulseTime = 0;
+                        }
+                    }
+                    
+                    if (showVectors && activation > 0.05 && explodeFactor === 0) {
+                        this.vectorArrow.visible = true;
+                        this.vectorArrow.position.copy(p2); 
+                        const forceDir = new THREE.Vector3().subVectors(p1, p2);
+                        if (forceDir.lengthSq() > 0.0001) forceDir.normalize(); else forceDir.set(0, 1, 0);
+                        this.vectorArrow.setDirection(forceDir);
+                        const arrowLen = Math.max(0.1, dist * 0.5 * Math.max(0.2, activation) * hypertrophyMult);
+                        this.vectorArrow.setLength(arrowLen);
+                    } else {
+                        this.vectorArrow.visible = false;
+                    }
+
+                    if (showBlood && explodeFactor === 0) {
+                        const arterialPulse = 0.72 + Math.sin(performance.now() * 0.0075) * 0.08 + activation * 0.12;
+                        this.vesselMats.forEach((vm, idx) => {
+                            vm.emissiveIntensity = (idx === 2 ? 0.10 : 0.18) + activation * 0.16;
+                            vm.opacity = (idx === 2 ? 0.54 : 0.68) + activation * 0.12;
+                        });
+                        this.bloodParticles.forEach(p => {
+                            const curve = this.vesselCurves[p.userData.vesselIndex];
+                            const flowDir = this.vesselDirections[p.userData.vesselIndex] || 1;
+                            p.userData.offset = (p.userData.offset + flowDir * 0.0038 * p.userData.speed * (1 + activation*3.5) * (timeScale||1) + 1) % 1;
+                            p.position.copy(curve.getPointAt(p.userData.offset));
+                            const pulse = 0.84 + Math.sin(performance.now() * 0.01 * p.userData.speed + p.userData.pulsePhase) * 0.18;
+                            const arterial = p.userData.vesselIndex !== 2;
+                            p.scale.setScalar((arterial ? 1.0 : 0.92) * pulse * arterialPulse);
+                            p.material.opacity = arterial ? 0.9 : 0.72;
+                        });
+                    }
+                } 
+                else if (points.length === 3) {
+                    const [pOrig, pPulley, pInsert] = points;
+                    
+                    const distBelly = Math.max(0.1, pOrig.distanceTo(pPulley));
+                    const dir1 = new THREE.Vector3().subVectors(pPulley, pOrig);
+                    if (dir1.lengthSq() > 0.0001) dir1.normalize(); else dir1.set(0, 1, 0);
+                    
+                    this.belly.position.copy(pOrig.clone().lerp(pPulley, 0.5));
+                    this.belly.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), dir1);
+                    const bulge = effectiveThickness * Math.pow((restLength*0.6) / distBelly, 0.5);
+                    this.belly.scale.set(bulge, distBelly/2, bulge);
+
+                    this.tOrigin.scale.set(0.001, 0.001, 0.001); 
+
+                    const distT2 = Math.max(0.1, pPulley.distanceTo(pInsert));
+                    const dir2 = new THREE.Vector3().subVectors(pInsert, pPulley);
+                    if (dir2.lengthSq() > 0.0001) dir2.normalize(); else dir2.set(0, 1, 0);
+                    
+                    this.tInsert.position.copy(pPulley.clone().lerp(pInsert, 0.5));
+                    this.tInsert.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), dir2);
+                    this.tInsert.scale.set(effectiveThickness*0.4, distT2, effectiveThickness*0.2); 
+
+                    // Lactic Acid visual shift
+                    const lacticTint = new THREE.Color(0xa3e635);
+                    const finalBase = this.baseColor.clone().lerp(lacticTint, lacticAcid * 0.4);
+                    const finalActive = this.activeColor.clone().lerp(lacticTint, lacticAcid * 0.4);
+
+                    if (selectedObject !== this.belly) {
+                        this.belly.material.color.lerpColors(finalBase, finalActive, activation);
+                        this.belly.material.emissive.copy(finalActive).multiplyScalar(activation * 0.10);
+                        
+                        if (this.pulseTime > 0 && showNerve) {
+                            const pulseColor = new THREE.Color(0xfacc15);
+                            this.belly.material.emissive.lerpColors(this.belly.material.emissive, pulseColor, this.pulseTime);
+                            this.pulseTime -= 0.05 * (timeScale || 1);
+                        } else {
+                            this.pulseTime = 0;
+                        }
+                    }
+                    
+                    if (showVectors && activation > 0.05 && explodeFactor === 0) {
+                        this.vectorArrow.visible = true;
+                        this.vectorArrow.position.copy(pInsert); 
+                        const forceDir = new THREE.Vector3().subVectors(pPulley, pInsert);
+                        if (forceDir.lengthSq() > 0.0001) forceDir.normalize(); else forceDir.set(0, 1, 0);
+                        this.vectorArrow.setDirection(forceDir);
+                        const totalDist = distBelly + distT2;
+                        const arrowLen = Math.max(0.1, totalDist * 0.4 * Math.max(0.2, activation) * hypertrophyMult);
+                        this.vectorArrow.setLength(arrowLen);
+                    } else {
+                        this.vectorArrow.visible = false;
+                    }
+
+                    if (showBlood && explodeFactor === 0) {
+                        const arterialPulse = 0.72 + Math.sin(performance.now() * 0.0075) * 0.08 + activation * 0.12;
+                        this.vesselMats.forEach((vm, idx) => {
+                            vm.emissiveIntensity = (idx === 2 ? 0.10 : 0.18) + activation * 0.16;
+                            vm.opacity = (idx === 2 ? 0.54 : 0.68) + activation * 0.12;
+                        });
+                        this.bloodParticles.forEach(p => {
+                            const curve = this.vesselCurves[p.userData.vesselIndex];
+                            const flowDir = this.vesselDirections[p.userData.vesselIndex] || 1;
+                            p.userData.offset = (p.userData.offset + flowDir * 0.0038 * p.userData.speed * (1 + activation*3.5) * (timeScale||1) + 1) % 1;
+                            p.position.copy(curve.getPointAt(p.userData.offset));
+                            const pulse = 0.84 + Math.sin(performance.now() * 0.01 * p.userData.speed + p.userData.pulsePhase) * 0.18;
+                            const arterial = p.userData.vesselIndex !== 2;
+                            p.scale.setScalar((arterial ? 1.0 : 0.92) * pulse * arterialPulse);
+                            p.material.opacity = arterial ? 0.9 : 0.72;
+                        });
+                    }
+                }
+            }
+        }
+
+        function buildMammalLimb() {
+            const masterGroup = new THREE.Group();
+
+            const pelvis = tag(new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), matBone), "Pelvis");
+            pelvis.position.set(0, 5, 0); masterGroup.add(pelvis); boneObjects.push(pelvis);
+            pelvis.castShadow = true; pelvis.receiveShadow = true;
+
+            const femurGroup = new THREE.Group(); femurGroup.position.set(0, 4.5, 0); masterGroup.add(femurGroup);
+            const femur = createAnatomicalBone(5, 0.4, "Femur"); femurGroup.add(femur);
+
+            const kneeGroup = new THREE.Group(); kneeGroup.position.set(0, -5, 0); femurGroup.add(kneeGroup);
+            const tibia = createAnatomicalBone(5, 0.35, "Tibia"); kneeGroup.add(tibia);
+
+            const capsuleGeo = new THREE.SphereGeometry(1.2, 24, 24);
+            const capsule = tag(new THREE.Mesh(capsuleGeo, matSynovial), "Synovial Capsule");
+            capsule.scale.set(1, 1.2, 1); capsule.visible = false;
+            kneeGroup.add(capsule); synovialObjects.push(capsule);
+
+            const meniscusGrp = new THREE.Group(); kneeGroup.add(meniscusGrp);
+            const meniscus = tag(new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.08, 16, 32), matFibrocartilage), "Meniscus");
+            meniscus.rotation.x = Math.PI/2; meniscus.position.y = 0.15;
+            meniscusGrp.add(meniscus); connObjects.push(meniscus);
+
+            const patellaGroup = new THREE.Group(); kneeGroup.add(patellaGroup);
+            const patella = tag(new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 16), matBone), "Patella (Kneecap)");
+            patella.position.set(0, 0.5, 0.6); patella.castShadow = true; patellaGroup.add(patella); boneObjects.push(patella);
+            
+            const patellaCart = tag(new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 16, 0, Math.PI*2, 0, Math.PI/2), matCartilage), "Articular Cartilage");
+            patellaCart.position.copy(patella.position); patellaCart.rotation.x = -Math.PI/2;
+            patellaGroup.add(patellaCart); connObjects.push(patellaCart);
+
+            const ligGroup = new THREE.Group(); kneeGroup.add(ligGroup);
+            const lig1 = tag(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.8), matLigament), "Cruciate Ligament"); lig1.rotation.x = Math.PI/4;
+            const lig2 = tag(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.8), matLigament), "Cruciate Ligament"); lig2.rotation.x = -Math.PI/4;
+            
+            const lcl = tag(new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.2), matLigament), "Collateral Ligament"); lcl.position.set(0.45, 0.4, 0);
+            const mcl = tag(new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.2), matLigament), "Collateral Ligament"); mcl.position.set(-0.45, 0.4, 0);
+            
+            ligGroup.add(lig1, lig2, lcl, mcl); connObjects.push(lig1, lig2, lcl, mcl);
+
+            // Plantigrade Ankle/Foot
+            const ankleGroup = new THREE.Group(); ankleGroup.position.set(0, -5, 0); kneeGroup.add(ankleGroup);
+            const metatarsal = tag(new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.4, 2.5), matBone), "Metatarsals"); 
+            metatarsal.position.set(0, -0.2, 0.8); metatarsal.castShadow = true; ankleGroup.add(metatarsal); boneObjects.push(metatarsal);
+
+            const calcaneus = tag(new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.6, 1.2), matBone), "Calcaneus");
+            calcaneus.position.set(0, -0.1, -0.6); calcaneus.castShadow = true; ankleGroup.add(calcaneus); boneObjects.push(calcaneus);
+
+            const quadriceps = new AnatomicalMuscle(masterGroup, 0.8, 0xbe123c, "Quadriceps (Extensor)", 'mixed');
+            const hamstrings = new AnatomicalMuscle(masterGroup, 0.7, 0xbe123c, "Hamstrings (Flexor)", 'mixed');
+            const gastrocnemius = new AnatomicalMuscle(masterGroup, 0.65, 0xbe123c, "Gastrocnemius (Calf)", 'fast');
+
+            const fulcrum = createLeverMarker('fulcrum'); masterGroup.add(fulcrum);
+            const effort = createLeverMarker('effort'); masterGroup.add(effort);
+            const load = createLeverMarker('load'); masterGroup.add(load);
+
+            const update = (time) => {
+                let cycle = (time * 3) % (Math.PI * 2);
+                if (explodeFactor > 0) cycle = 0; // Neutral pose
+
+                // Accurate Bipedal Walking Kinematics
+                const hipAng = Math.sin(cycle) * 0.5;
+                
+                let kneeAng = 0;
+                let qAct = 0.1, hAct = 0.1, gAct = 0.1;
+
+                if (Math.sin(cycle) > 0) { 
+                    // Swing phase
+                    kneeAng = Math.sin(cycle) * 1.5; 
+                    hAct = 0.8; 
+                    qAct = 0.1;
+                } else {
+                    // Stance phase
+                    kneeAng = Math.abs(Math.sin(cycle)) * 0.1;
+                    qAct = 0.7; 
+                    hAct = 0.2;
+                    if(Math.cos(cycle) < -0.5) gAct = 1.0; 
+                }
+
+                const ankleAng = -Math.cos(cycle) * 0.3;
+
+                if (explodeFactor > 0) { qAct = 0.1; hAct = 0.1; gAct = 0.1; }
+
+                if (currentPathology === 'osteo') {
+                    if (explodeFactor === 0) {
+                        kneeGroup.position.x = (Math.random() - 0.5) * 0.05 * fatigueLevel;
+                        kneeGroup.position.z = (Math.random() - 0.5) * 0.05 * fatigueLevel;
+                    }
+                } else {
+                    kneeGroup.position.x = 0;
+                    kneeGroup.position.z = 0;
+                }
+
+                if (currentPathology === 'acl') {
+                    lig1.visible = false; lig2.visible = false;
+                    if (explodeFactor === 0 && Math.sin(cycle) < 0) {
+                        tibia.position.z = Math.abs(Math.sin(cycle)) * 0.3; // Anterior drawer slip
+                    }
+                } else {
+                    if(showConn && currentPathology !== 'acl') { lig1.visible = true; lig2.visible = true; }
+                    tibia.position.z = 0;
+                }
+
+                femurGroup.rotation.x += (hipAng - femurGroup.rotation.x) * 0.2;
+                kneeGroup.rotation.x += (kneeAng - kneeGroup.rotation.x) * 0.2;
+                ankleGroup.rotation.x += (ankleAng - ankleGroup.rotation.x) * 0.2;
+
+                femurGroup.position.y = 4.5 + explodeFactor * 1.5;
+                tibia.position.y = -(explodeFactor * 1.5); 
+                patellaGroup.position.z = 0.6 + explodeFactor * 1.5;
+                patellaGroup.position.y = 0.5 + explodeFactor * 0.5;
+                meniscusGrp.position.y = explodeFactor * 0.8; 
+                
+                ligGroup.scale.y = 1 + explodeFactor * 2.5;
+                ligGroup.position.y = -(explodeFactor * 0.5);
+
+                patella.position.y = 0.5 + (kneeGroup.rotation.x * 0.3);
+                patella.position.z = 0.6 - (kneeGroup.rotation.x * 0.2);
+                patellaCart.position.copy(patella.position);
+
+                masterGroup.updateMatrixWorld(true);
+
+                const qO = calcPos(pelvis, 0, 1, 0.8);
+                const qP = calcPos(patellaGroup, patella.position.x, patella.position.y, patella.position.z);
+                const qI = calcPos(kneeGroup, 0, -1 - (explodeFactor*1.5), 0.5);
+                quadriceps.update([qO, qP, qI], 5.5, qAct);
+
+                const hO = calcPos(pelvis, 0, 0, -1);
+                const hI = calcPos(kneeGroup, 0, -1 - (explodeFactor*1.5), -0.5);
+                hamstrings.update([hO, hI], 5.0, hAct);
+
+                const gO = calcPos(femurGroup, 0, -4.5, -0.4);
+                const gI = calcPos(ankleGroup, 0, 0.2 - (explodeFactor*1.5), -1.0);
+                gastrocnemius.update([gO, gI], 5.2, gAct);
+                
+                globalATP = Math.max(qAct, hAct, gAct);
+                globalAngle = (Math.abs(kneeGroup.rotation.x) * (180 / Math.PI)).toFixed(1);
+
+                if (showLevers) {
+                    fulcrum.position.copy(calcPos(kneeGroup, 0, 0, 0));
+                    effort.position.copy(qI); 
+                    load.position.copy(calcPos(ankleGroup, 0, -2, 0)); 
+                }
+            };
+
+            return { group: masterGroup, update };
+        }
+
+        function buildInsectLimb() {
+            const masterGroup = new THREE.Group();
+
+            const coxa = tag(new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 1.5, 16), matExo), "Coxa / Trochanter");
+            coxa.position.set(0, 5, 0); masterGroup.add(coxa); boneObjects.push(coxa);
+
+            const femurGroup = new THREE.Group(); femurGroup.position.set(0, 4.5, 0); masterGroup.add(femurGroup);
+            
+            const femurGeo = new THREE.CylinderGeometry(1.5, 0.8, 7, 16, 1, true); femurGeo.translate(0, -3.5, 0);
+            const femur = tag(new THREE.Mesh(femurGeo, matExo), "Femur Exoskeleton"); femurGroup.add(femur); boneObjects.push(femur);
+
+            const apodeme = tag(new THREE.Mesh(new THREE.PlaneGeometry(0.3, 6), matTendon), "Apodeme");
+            apodeme.position.set(0, -3.5, 0); femurGroup.add(apodeme); connObjects.push(apodeme);
+
+            const kneeGroup = new THREE.Group(); kneeGroup.position.set(0, -7, 0); femurGroup.add(kneeGroup);
+            
+            const resilin = tag(new THREE.Mesh(new THREE.SphereGeometry(0.6, 16, 16), matResilin), "Resilin Pad");
+            resilin.position.set(0, 0, 0.5); kneeGroup.add(resilin); connObjects.push(resilin);
+
+            const tibiaGroup = new THREE.Group(); kneeGroup.add(tibiaGroup);
+            const tibia = tag(new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.1, 8, 8), matExo), "Tibia (Insect)");
+            tibia.position.set(0, -4, 0); tibiaGroup.add(tibia); boneObjects.push(tibia);
+
+            const clawGrp = new THREE.Group(); clawGrp.position.set(0, -8.2, 0); tibiaGroup.add(clawGrp);
+            const clawGeo = new THREE.ConeGeometry(0.08, 0.4, 8); clawGeo.translate(0, -0.2, 0);
+            const claw1 = tag(new THREE.Mesh(clawGeo, matExo), "Tarsal Claws"); claw1.rotation.z = Math.PI/4;
+            const claw2 = tag(new THREE.Mesh(clawGeo, matExo), "Tarsal Claws"); claw2.rotation.z = -Math.PI/4;
+            clawGrp.add(claw1, claw2); boneObjects.push(claw1, claw2);
+
+            const extensor = new AnatomicalMuscle(masterGroup, 1.0, 0xbe123c, "Extensor Muscle (Bipennate)", 'fast');
+            const flexor = new AnatomicalMuscle(masterGroup, 0.5, 0xbe123c, "Flexor Muscle", 'fast');
+
+            const fulcrum = createLeverMarker('fulcrum'); masterGroup.add(fulcrum);
+            const effort = createLeverMarker('effort'); masterGroup.add(effort);
+            const load = createLeverMarker('load'); masterGroup.add(load);
+
+            const update = (time) => {
+                let targetCycle = time % 4;
+                if(explodeFactor > 0) targetCycle = 3.5; 
+                
+                let kAng = 0, eAct = 0, fAct = 0;
+
+                if (explodeFactor === 0) {
+                    if(targetCycle < 1) {
+                        const p = targetCycle;
+                        kAng = -p * 2.8; 
+                        fAct = p; eAct = 0;
+                        resilin.scale.set(1, 1, 1);
+                        matResilin.emissiveIntensity = 0.1;
+                    } else if (targetCycle < 2.9) {
+                        const p = (targetCycle - 1) / 1.9; 
+                        kAng = -2.8; 
+                        fAct = 0.2; 
+                        eAct = p; 
+                        
+                        resilin.scale.set(1 + p*0.2, 1 - p*0.5, 1 + p*0.2);
+                        matResilin.emissiveIntensity = 0.1 + p*1.5;
+                        if (p > 0.8) kAng += Math.sin(time * 60) * 0.02;
+                    } else if (targetCycle < 3.0) {
+                        const p = (targetCycle - 2.9) / 0.1;
+                        kAng = -2.8 * (1-p);
+                        eAct = 1.0; fAct = 0;
+                        resilin.scale.set(1,1,1); matResilin.emissiveIntensity = 1.0 - p;
+                    } else {
+                        kAng = 0; matResilin.emissiveIntensity = 0.1;
+                        resilin.scale.set(1,1,1);
+                    }
+                }
+
+                kneeGroup.rotation.x += (kAng - kneeGroup.rotation.x) * 0.3;
+
+                femurGroup.position.y = 4.5 + explodeFactor * 2;
+                tibiaGroup.position.y = -(explodeFactor * 2);
+                tibiaGroup.position.z = -(explodeFactor * 0.5);
+
+                masterGroup.updateMatrixWorld(true);
+
+                const eO = calcPos(femurGroup, 0, -1, 0.8);
+                const eI = calcPos(tibiaGroup, 0, 0.6, 0.5);
+                extensor.update([eO, eI], 6.5, eAct);
+
+                const fO = calcPos(femurGroup, 0, -4, -0.6);
+                const fI = calcPos(tibiaGroup, 0, -0.8, -0.3);
+                flexor.update([fO, fI], 3.0, fAct);
+                
+                globalATP = Math.max(eAct, fAct);
+                globalAngle = (Math.abs(kneeGroup.rotation.x) * (180 / Math.PI)).toFixed(1);
+
+                if (showLevers) {
+                    fulcrum.position.copy(calcPos(kneeGroup, 0, 0, 0));
+                    effort.position.copy(eI); 
+                    load.position.copy(calcPos(clawGrp, 0, 0, 0)); 
+                }
+            };
+
+            return { group: masterGroup, update };
+        }
+
+        function buildBirdLimb() {
+            const masterGroup = new THREE.Group();
+            const V=(x,y,z=0)=>new THREE.Vector3(x,y,z);
+            const visualMaterials=[];
+            const feathers=[], featherMotion=[], vessels=[], capillaryVessels=[], flightMuscles=[];
+            const localMat=(opts)=>{const m=new THREE.MeshPhysicalMaterial(opts);visualMaterials.push(m);return m;};
+            const featherMat=localMat({vertexColors:true,color:0xffffff,roughness:0.84,metalness:0,side:THREE.DoubleSide});
+            const shaftMat=localMat({color:0x887865,roughness:0.77});
+            const membraneMat=localMat({color:0x78685f,roughness:0.84,side:THREE.DoubleSide});
+            function mesh(parent,geometry,mat,name,collection){const m=tag(new THREE.Mesh(geometry,mat),name);m.castShadow=true;m.receiveShadow=true;parent.add(m);if(collection)collection.push(m);return m;}
+            // Swept bone cross sections. Endpoints correspond to the actual joint pivots.
+            function bone(parent,name,start,end,r,bow=0,flatten=1){
+                const d=end.clone().sub(start), len=d.length(); const verts=[],uv=[],idx=[];
+                const n=36,k=24;
+                for(let i=0;i<=n;i++){
+                    const t=i/n;const profile=0.68+0.48*Math.exp(-Math.pow((t-.07)/.10,2))+0.39*Math.exp(-Math.pow((t-.93)/.10,2));
+                    const cap=Math.min(1,Math.sqrt(Math.max(.00001,Math.min(t,1-t)/.035)));
+                    for(let j=0;j<=k;j++){
+                        const q=j/k*Math.PI*2;const rad=r*profile*cap*(1+.035*Math.cos(q*3+t*4));
+                        verts.push(len*t,Math.cos(q)*rad+Math.sin(t*Math.PI)*bow,Math.sin(q)*rad*flatten);uv.push(j/k,t);
+                        if(i<n&&j<k){const h=i*(k+1)+j;idx.push(h,h+1,h+k+1,h+1,h+k+2,h+k+1);}
+                    }
+                }
+                const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals();
+                const m=mesh(parent,geo,matBone,name,boneObjects);m.position.copy(start);m.quaternion.setFromUnitVectors(V(1,0,0),d.normalize());return m;
+            }
+            function oval(parent,name,pos,scale,mat,collection){const m=mesh(parent,new THREE.SphereGeometry(1,28,20),mat,name,collection);m.position.copy(pos);m.scale.copy(scale);return m;}
+            function joint(parent,at,r){const m=oval(parent,'Wing Joint',at,V(r*1.14,r*.88,r),matCartilage,connObjects);return m;}
+            function curved(parent,name,points,r,mat,collection){return mesh(parent,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),36,r,12,false),mat,name,collection);}
+            // Asymmetric cambered feathers with a 3D rachis and vertex-coloured fine barbs.
+            function feather(parent,name,root,length,width,angle,layer,seed){
+                const g=new THREE.Group();g.position.copy(root);g.rotation.z=angle;parent.add(g);feathers.push(g);
+                const pos=[],colors=[],uv=[],indices=[]; const n=32,k=12;
+                const dark=new THREE.Color(layer===2?0x967d64:0x766350), light=new THREE.Color(layer===2?0xc9b398:0xb29b80);
+                function surface(t,v){const envelope=Math.pow(Math.sin(Math.PI*t),.54)*(1-.20*t);const side=v<0?.70:1.32;const y=v*width*envelope*side;return V(length*t,y,.12*width*(1-v*v)*Math.sin(Math.PI*t)-.12*t*t*length+Math.sin(t*2.8)*.05);}
+                for(let i=0;i<=n;i++)for(let j=0;j<=k;j++){
+                    const t=i/n,v=j/k*2-1,p=surface(t,v);pos.push(p.x,p.y,p.z);uv.push(t,j/k);
+                    const barb=.10*Math.sin(90*t-7*Math.abs(v)+seed)+.025*Math.sin(t*173+seed*4);
+                    const mix=THREE.MathUtils.clamp(.52+.15*Math.sin(t*15+seed)+barb-.23*Math.abs(v)-.13*t,0,1);
+                    const c=dark.clone().lerp(light,mix);colors.push(c.r,c.g,c.b);
+                    if(i<n&&j<k){const h=i*(k+1)+j;indices.push(h,h+k+1,h+1,h+1,h+k+1,h+k+2);}
+                }
+                const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(indices);geo.computeVertexNormals();mesh(g,geo,featherMat,name,null);
+                const rachis=Array.from({length:12},(_,i)=>surface(i/11,0).add(V(0,0,.018)));curved(g,name,rachis,Math.max(.011,width*.031),shaftMat,null);
+                featherMotion.push({g,angle,layer,seed});return g;
+            }
+            const keelGrp=new THREE.Group();masterGroup.add(keelGrp);
+            oval(keelGrp,'Sternum (Keel)',V(0,-1.38,.05),V(1.62,2.65,.66),matBone,boneObjects);
+            oval(keelGrp,'Sternum (Keel)',V(0,-1.58,.92),V(.36,2.75,1.38),matBone,boneObjects);
+            const girdle=new THREE.Group();masterGroup.add(girdle);
+            for(const sign of [-1,1]){
+                const sh=V(sign*1.48,2.88,.08);
+                bone(girdle,'Coracoid',V(sign*.60,-.18,.35),sh,.23,.08);
+                bone(girdle,'Scapula (Shoulder Blade)',sh,V(sign*1.37,2.54,-3.04),.17,.12,.58);
+                curved(girdle,'Furcula (Wishbone)',[sh,V(sign*1.10,2.47,1.02),V(sign*.58,1.88,1.52),V(0,1.55,1.68)],.13,matBone,boneObjects);
+            }
+            const shoulder=new THREE.Group();shoulder.position.set(1.48,2.88,.08);girdle.add(shoulder);
+            const pulley=mesh(girdle,new THREE.TorusGeometry(.27,.065,14,40),matBone,'Foramen Triosseum',boneObjects);pulley.position.copy(shoulder.position).add(V(-.08,.14,.17));pulley.rotation.y=Math.PI/2;
+            const upper=new THREE.Group();shoulder.add(upper);const U=4.75,F=4.2,H=2.15;
+            bone(upper,'Humerus',V(0,0),V(U,0),.33,-.08,.86);
+            oval(upper,'Deltopectoral Crest',V(.72,-.28,.15),V(.74,.34,.16),matBone,boneObjects);
+            joint(upper,V(0,0),.35);joint(upper,V(U,0),.25);
+            const elbow=new THREE.Group();elbow.position.x=U;upper.add(elbow);
+            bone(elbow,'Ulna',V(0,-.16,.03),V(F,-.12,.03),.215,-.22);
+            bone(elbow,'Radius',V(.08,.22,-.03),V(F,.17,-.03),.118,.06);
+            const wrist=new THREE.Group();wrist.position.x=F;elbow.add(wrist);joint(wrist,V(0,0),.19);
+            bone(wrist,'Carpometacarpus',V(.03,-.10,0),V(H,-.13,0),.125,-.035,.8);
+            bone(wrist,'Carpometacarpus',V(.08,.10,0),V(H,-.13,0),.085,.13,.8);
+            bone(wrist,'Wing Digits',V(H,-.13),V(H+.52,-.19),.085,0,.8);
+            bone(wrist,'Alula',V(.08,.13),V(.65,.47),.064,.02);
+            // Soft leading-edge wing profile, hidden with feathers for dissection.
+            function panel(parent,pts){const shape=new THREE.Shape();shape.moveTo(...pts[0]);pts.slice(1).forEach(p=>shape.lineTo(...p));shape.closePath();const m=mesh(parent,new THREE.ShapeGeometry(shape,12),membraneMat,'Patagium',null);m.position.z=-.08;feathers.push(m);}
+            panel(upper,[[0,.12],[1.1,.58],[3.1,.47],[U,.14],[U,-.48],[1,-.76],[0,-.42]]);
+            panel(elbow,[[0,.15],[1.4,.48],[3.3,.43],[F,.18],[F,-.61],[.05,-.63]]);
+            panel(wrist,[[0,.15],[.85,.32],[H+.48,-.13],[H,-.67],[.05,-.55]]);
+            // Flight feathers extend back from the ulna and fan progressively toward the tip.
+            for(let i=0;i<4;i++)feather(upper,'Wing Coverts',V(.85+i*.85,-.25,.12),2.7+i*.07,.49,-1.28+i*.055,0,i+20);
+            for(let i=0;i<10;i++)feather(elbow,'Secondary Flight Feathers',V(.14+i*.40,-.18,.12+i*.009),2.92+i*.035,.42,-1.31+i*.043,0,i);
+            for(let i=0;i<10;i++)feather(wrist,'Primary Flight Feathers',V(.07+i*.235,-.10,.17+i*.012),3.08+i*.19,.37,-1.05+i*.085,1,i+40);
+            for(let i=0;i<9;i++)feather(elbow,'Wing Coverts',V(.12+i*.45,.08,.36+i*.005),1.05,.33,-1.26+i*.036,2,i+60);
+            for(let i=0;i<6;i++)feather(wrist,'Wing Coverts',V(.12+i*.33,.06,.40),.85,.25,-.95+i*.07,2,i+90);
+            for(let i=0;i<5;i++)feather(upper,'Wing Coverts',V(.35+i*.80,.13,.35),1.0,.38,-1.15,2,i+110);
+            for(let i=0;i<3;i++)feather(wrist,'Alula',V(.15+i*.12,.23+i*.06,.40),.83+i*.10,.16,.12+i*.13,2,i+120);
+            // Existing contractile model, augmented with a broad fan of pectoral fascicles.
+            const pec=new AnatomicalMuscle(masterGroup,1.22,0x9b342d,'Pectoralis Major','mixed');
+            const supra=new AnatomicalMuscle(masterGroup,.54,0x79312d,'Supracoracoideus','mixed');
+            const pec2=new AnatomicalMuscle(masterGroup,.75,0xa53d32,'Pectoralis Major','mixed');
+            const biceps=new AnatomicalMuscle(masterGroup,.26,0x9c4438,'Wing Flexor','mixed');
+            const triceps=new AnatomicalMuscle(masterGroup,.28,0x8b322d,'Wing Extensor','mixed');
+            flightMuscles.push(pec,supra,pec2,biceps,triceps);
+            const fulcrum=createLeverMarker('fulcrum'),effort=createLeverMarker('effort'),load=createLeverMarker('load');masterGroup.add(fulcrum,effort,load);
+            // Circulation uses articulated control points, all in masterGroup space.
+            const vascular=new THREE.Group();masterGroup.add(vascular);bloodObjects.push(vascular);
+            const heartMat=localMat({color:0x8d2835,roughness:.52,clearcoat:.13});
+            const heart=oval(vascular,'Avian Heart',V(.0,-.03,.72),V(.49,.72,.44),heartMat,null);heart.rotation.z=-.25;
+            const heartBase=heart.scale.clone();
+            const ar=new THREE.Color(0xd94b45),ve=new THREE.Color(0x456eb5),cellAr=new THREE.Color(0xffb39d),cellVe=new THREE.Color(0xa9c7ff);
+            const cellGeo=new THREE.SphereGeometry(1,12,8);
+            function anchor(obj,x,y,z){return {obj,p:V(x,y,z)};}
+            function pt(a){return masterGroup.worldToLocal(a.obj.localToWorld(a.p.clone()));}
+            // Fixed topology, updated in place each frame; no repeated geometry allocations.
+            function flow(name,anchors,r,kind,count){
+                const steps=kind==='cap'?18:64,sides=kind==='cap'?6:8,positions=new Float32Array((steps+1)*(sides+1)*3),colors=new Float32Array(positions.length),indices=[];
+                for(let i=0;i<=steps;i++)for(let j=0;j<=sides;j++){
+                    const col=kind==='cap'?ar.clone().lerp(ve,i/steps):kind==='artery'?ar:ve;
+                    const q=(i*(sides+1)+j)*3;colors.set([col.r,col.g,col.b],q);
+                    if(i<steps&&j<sides){const a=i*(sides+1)+j;indices.push(a,a+1,a+sides+1,a+1,a+sides+2,a+sides+1);}
+                }
+                const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(positions,3).setUsage(THREE.DynamicDrawUsage));geo.setAttribute('color',new THREE.BufferAttribute(colors,3));geo.setIndex(indices);
+                const mat=localMat({vertexColors:true,roughness:.48,metalness:0,transparent:true,opacity:.78,depthWrite:false,emissive:0x221015,emissiveIntensity:.12,side:THREE.DoubleSide});
+                const tube=mesh(vascular,geo,mat,name,null);tube.frustumCulled=false;tube.castShadow=false;tube.renderOrder=5;
+                const drops=[];
+                for(let i=0;i<count;i++){
+                    const mat=new THREE.MeshBasicMaterial({color:kind==='vein'?cellVe:cellAr});visualMaterials.push(mat);
+                    const c=new THREE.Mesh(cellGeo,mat);vascular.add(c);c.renderOrder=6;c.scale.set(r*1.55,r*.68,r*.48);drops.push(c);
+                }
+                const record={anchors,r,kind,steps,sides,positions,geo,tube,drops};vessels.push(record);if(kind==='cap')capillaryVessels.push(record);return record;
+            }
+            // Main arterial path and return meet capillary loops at the wrist and along the wing.
+            const heartOut=anchor(heart,0,.65,.16),heartIn=anchor(heart,-.35,.25,-.1);
+            const A0=anchor(upper,.08,-.22,.43),A1=anchor(upper,U,-.22,.37),A2=anchor(elbow,F,-.20,.30),A3=anchor(wrist,H,-.13,.25);
+            const R0=anchor(upper,.08,.22,.43),R1=anchor(upper,U,.24,.34),R2=anchor(elbow,F,.18,.28),R3=anchor(wrist,H,.11,.24);
+            const wingA=[],wingR=[];
+            for(let i=0;i<6;i++){const x=.35+i*.65;wingA.push(anchor(elbow,x,-.31,.39));wingR.push(anchor(elbow,x,.25,.39));}
+            const handA=[],handR=[];
+            for(let i=0;i<5;i++){const x=.25+i/4*(H-.35);handA.push(anchor(wrist,x,-.17,.27));handR.push(anchor(wrist,x,.16,.27));}
+            flow('Wing Artery',[heartOut,anchor(masterGroup,.38,1.05,.85),anchor(girdle,1.20,2.47,.53),A0],.068,'artery',7);
+            flow('Wing Artery',[A0,anchor(upper,2,-.40,.49),A1,...wingA,A2,...handA],.045,'artery',18);
+            flow('Wing Vein',[...handR.slice().reverse(),R2,...wingR.slice().reverse(),R1,anchor(upper,2,.24,.49),R0,anchor(girdle,1.0,1.8,.44),heartIn],.048,'vein',22);
+            for(let i=0;i<5;i++){
+                const x=handA[i].p.x;
+                flow('Capillary Exchange',[handA[i],anchor(wrist,x+.10,-.06,.44),anchor(wrist,x+.13,.09,.44),handR[i]],.017,'cap',3);
+            }
+            for(let i=0;i<6;i++){
+                const x=wingA[i].p.x;
+                flow('Capillary Exchange',[wingA[i],anchor(elbow,x+.08,-.12,.53),anchor(elbow,x+.17,.11,.53),wingR[i]],.014,'cap',3);
+            }
+            // Parallel pectoral circuits follow the deforming muscle bellies, not fixed space.
+            for(const m of [pec,pec2,supra]){
+                const b=m.belly, ins=[], outs=[];
+                for(let i=0;i<6;i++){
+                    const y=-.65+i*.25;const z=Math.sqrt(Math.max(.1,1-y*y))*.90;
+                    const ai=anchor(b,-.48,y,z), vi=anchor(b,.48,y,z);ins.push(ai);outs.push(vi);
+                    flow('Capillary Exchange',[ai,anchor(b,-.18,y+.055,z+.075),anchor(b,.17,y-.04,z+.075),vi],.015,'cap',3);
+                }
+                flow('Wing Artery',[A0,anchor(b,-.38,.90,.5),...ins.slice().reverse()],.035,'artery',8);
+                flow('Wing Vein',[...outs,anchor(b,.38,.90,.5),R0],.033,'vein',8);
+            }
+            const tmp=V(0,0),axis=V(1,0,0);
+            function updateFlow(f,time,demand){
+                const points=f.anchors.map(pt);const curve=new THREE.CatmullRomCurve3(points);const frames=curve.computeFrenetFrames(f.steps,false);
+                const pulse=f.kind==='artery'?1+.07*Math.sin(time*12):1;
+                for(let i=0;i<=f.steps;i++){
+                    const p=curve.getPointAt(i/f.steps);
+                    for(let j=0;j<=f.sides;j++){
+                        const ang=j/f.sides*Math.PI*2;const q=(i*(f.sides+1)+j)*3;const rad=f.r*pulse;
+                        tmp.copy(p).addScaledVector(frames.normals[i],Math.cos(ang)*rad).addScaledVector(frames.binormals[i],Math.sin(ang)*rad);
+                        f.positions[q]=tmp.x;f.positions[q+1]=tmp.y;f.positions[q+2]=tmp.z;
+                    }
+                }
+                f.geo.attributes.position.needsUpdate=true;f.geo.computeVertexNormals();f.geo.computeBoundingSphere();
+                const velocity=f.kind==='cap'?.12:f.kind==='artery'? .9:.56;
+                const len=Math.max(.12,curve.getLength());
+                const phase=time*velocity*(1+.50*demand)/len;
+                f.drops.forEach((c,i)=>{const t=((i/f.drops.length+phase)%1+1)%1;c.position.copy(curve.getPointAt(t));c.quaternion.setFromUnitVectors(axis,curve.getTangentAt(t).normalize());if(f.kind==='cap')c.material.color.copy(cellAr).lerp(cellVe,t);});
+            }
+            function refreshVisuals(targetName){
+                const focus=showBlood&&document.getElementById('avianVascularFocus').checked;
+                const featherOn=document.getElementById('avianFeathers').checked&&!showXray&&!focus;
+                feathers.forEach(g=>{g.visible=featherOn&&!isIsolated; if(isIsolated)g.visible=!!targetName&&(g.userData.name===targetName||g.children?.some(c=>c.userData.name===targetName));});
+                vascular.visible=(showBlood||showCapillaries)&&!isIsolated&&!showXray;
+                vessels.forEach(f=>{const visible=showBlood||(showCapillaries&&f.kind==='cap');f.tube.visible=visible;f.drops.forEach(c=>c.visible=showBlood&&visible);});
+                heart.visible=showBlood;
+                // Suppress the old generic shell/particles in avian view; bespoke vessels replace them.
+                flightMuscles.forEach(m=>{m.vascularShell.visible=false;m.bloodGrp.visible=false;m.matCapillary.opacity=0;if(m.capillaryMats)m.capillaryMats.forEach(x=>x.opacity=0);if(m.belly.material){const a=m.belly.material;a.transparent=focus||showXray;a.opacity=showXray?.12:focus?.42:1;a.depthWrite=!(focus||showXray);a.needsUpdate=true;}});
+            }
+            const update=(time)=>{
+                const phase=time*5.2;const wave=explodeFactor>0?0:Math.sin(phase),d=explodeFactor>0?0:Math.cos(phase);const up=Math.max(0,d),down=Math.max(0,-d);
+                shoulder.rotation.z=.68*wave;shoulder.rotation.y=.10*Math.sin(phase-.4);upper.rotation.x=.17*Math.cos(phase+.6);
+                elbow.rotation.z=-.31-up*.40;elbow.rotation.y=-.12-up*.13;wrist.rotation.z=.16-up*.30;wrist.rotation.y=-.07+down*.13;
+                featherMotion.forEach(f=>{const spread=f.layer===1?.12:f.layer===0?.045:.025;f.g.rotation.z=f.angle+down*spread-up*spread*.35;f.g.rotation.y=down*.10-up*.10+.035*Math.sin(phase-f.seed*.2);});
+                keelGrp.position.y=-explodeFactor*1.35;girdle.position.y=explodeFactor*1.35;upper.position.x=explodeFactor*1.25;elbow.position.x=U+explodeFactor*.7;wrist.position.x=F+explodeFactor*.45;
+                masterGroup.updateMatrixWorld(true);
+                const pI=pt(anchor(upper,.8,-.40,.19)),sI=pt(anchor(upper,.56,.28,-.06));
+                const pAct=.08+down*.92,sAct=.06+up*.94;
+                pec.update([pt(anchor(keelGrp,.86,-2.30,.87)),pI],5.2,pAct);
+                pec2.update([pt(anchor(keelGrp,1.13,-.95,1.0)),pI],3.8,pAct);
+                supra.update([pt(anchor(keelGrp,.35,-1.1,.18)),pt(anchor(pulley,0,0,0)),sI],4.2,sAct);
+                biceps.update([pt(anchor(upper,.65,.27,.1)),pt(anchor(elbow,.45,.22,.1))],4.5,up*.55);
+                triceps.update([pt(anchor(upper,.85,-.30,-.1)),pt(anchor(elbow,.33,-.29,-.07))],4.4,down*.55);
+                globalATP=Math.max(pAct,sAct);globalAngle=(Math.abs(shoulder.rotation.z)*180/Math.PI).toFixed(1);
+                if(showBlood||showCapillaries){heart.scale.copy(heartBase).multiplyScalar(1+.05*Math.sin(time*12));masterGroup.updateMatrixWorld(true);vessels.forEach(f=>{if(f.tube.visible)updateFlow(f,time,globalATP);});}
+                if(showLevers){fulcrum.position.copy(pt(anchor(shoulder,0,0,0)));effort.position.copy(d<0?pI:sI);load.position.copy(pt(anchor(wrist,H+.4,-.1,0)));}
+                document.getElementById('avianPhase').textContent=explodeFactor>0?'Dissection view':down>up?'Downstroke · pectoralis contracts':'Upstroke · supracoracoideus contracts';
+                // Reassert avian overlay after generic muscle animation.
+                flightMuscles.forEach(m=>{m.matCapillary.opacity=0;if(m.capillaryMats)m.capillaryMats.forEach(x=>x.opacity=0);});
+            };
+            return {group:masterGroup,update,refreshVisuals,visualMaterials};
+        }
+
+        function buildSnake() {
+            const masterGroup = new THREE.Group();
+            const numSegments = 12;
+            const segLen = 1.2;
+            const segments = [];
+            const leftMuscles = [];
+            const rightMuscles = [];
+
+            const headGrp = new THREE.Group();
+            const head = tag(new THREE.Mesh(new THREE.ConeGeometry(0.5, 1.5, 8), matBone), "Skull");
+            head.rotation.x = -Math.PI/2;
+            head.position.set(0, 0, 0.75);
+            headGrp.add(head);
+            masterGroup.add(headGrp);
+            segments.push(headGrp);
+
+            for(let i=1; i<numSegments; i++) {
+                const segGrp = new THREE.Group();
+                segGrp.position.set(0, 0, -segLen);
+                
+                const vert = tag(new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, segLen*0.9, 8), matBone), "Vertebra (Snake)");
+                vert.rotation.x = Math.PI/2;
+                vert.position.set(0, 0, -segLen/2);
+                
+                const ribGeo = new THREE.BoxGeometry(1.6, 0.1, 0.2);
+                const rib = tag(new THREE.Mesh(ribGeo, matBone), "Ribs");
+                rib.position.set(0, 0, -segLen/2);
+
+                segGrp.add(vert, rib);
+                boneObjects.push(vert, rib);
+                
+                segments[i-1].add(segGrp);
+                segments.push(segGrp);
+
+                leftMuscles.push(new AnatomicalMuscle(masterGroup, 0.3, 0xbe123c, "Epaxial Muscle (Left)", 'mixed'));
+                rightMuscles.push(new AnatomicalMuscle(masterGroup, 0.3, 0xbe123c, "Epaxial Muscle (Right)", 'mixed'));
+            }
+
+            masterGroup.position.set(0, 0, 5);
+
+            const update = (time) => {
+                const spd = time * 4;
+                let maxAct = 0;
+                let maxRot = 0;
+
+                for(let i=1; i<numSegments; i++) {
+                    let targetRot = Math.sin(spd - i * 0.6) * 0.4;
+                    if (explodeFactor > 0) targetRot = 0;
+                    
+                    segments[i].rotation.y += (targetRot - segments[i].rotation.y) * 0.3;
+                    segments[i].position.z = -segLen - (explodeFactor * 0.8);
+                    
+                    maxRot = Math.max(maxRot, Math.abs(segments[i].rotation.y));
+                    
+                    const rot = segments[i].rotation.y;
+                    let lAct = rot > 0 ? rot * 2.5 : 0.1;
+                    let rAct = rot < 0 ? Math.abs(rot) * 2.5 : 0.1;
+                    if (explodeFactor > 0) { lAct = 0.1; rAct = 0.1; }
+
+                    const lO = calcPos(segments[i-1], -0.7, 0, -segLen/2);
+                    const lI = calcPos(segments[i], -0.7, 0, -segLen/2);
+                    leftMuscles[i-1].update([lO, lI], segLen, lAct);
+
+                    const rO = calcPos(segments[i-1], 0.7, 0, -segLen/2);
+                    const rI = calcPos(segments[i], 0.7, 0, -segLen/2);
+                    rightMuscles[i-1].update([rO, rI], segLen, rAct);
+                    
+                    maxAct = Math.max(maxAct, lAct, rAct);
+                }
+                
+                globalATP = maxAct;
+                globalAngle = (maxRot * (180 / Math.PI)).toFixed(1);
+            };
+
+            return { group: masterGroup, update };
+        }
+
+        function buildFish() {
+            const masterGroup = new THREE.Group();
+            const numSegments = 8;
+            const segLen = 1.5;
+            const segments = [];
+            const leftMuscles = [];
+            const rightMuscles = [];
+
+            const headGrp = new THREE.Group();
+            const skull = tag(new THREE.Mesh(new THREE.ConeGeometry(1, 2, 8), matBone), "Skull");
+            skull.rotation.x = -Math.PI/2;
+            headGrp.add(skull);
+            masterGroup.add(headGrp);
+            segments.push(headGrp);
+
+            for (let i = 1; i < numSegments; i++) {
+                const segGrp = new THREE.Group();
+                segGrp.position.set(0, 0, -segLen);
+                
+                const vert = tag(new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, segLen*0.9, 8), matBone), "Vertebra (Fish)");
+                vert.rotation.x = Math.PI/2;
+                vert.position.set(0, 0, -segLen/2);
+                segGrp.add(vert);
+                boneObjects.push(vert);
+
+                if (i === numSegments - 1) {
+                    const finGeo = new THREE.BoxGeometry(0.1, 3, 2);
+                    finGeo.translate(0, 0, -1);
+                    const fin = tag(new THREE.Mesh(finGeo, matCartilage), "Caudal Fin");
+                    fin.position.set(0, 0, -segLen);
+                    segGrp.add(fin);
+                    connObjects.push(fin);
+                }
+
+                segments[i-1].add(segGrp);
+                segments.push(segGrp);
+
+                leftMuscles.push(new AnatomicalMuscle(masterGroup, 0.6, 0xbe123c, "Myomere (Left)", "fast"));
+                rightMuscles.push(new AnatomicalMuscle(masterGroup, 0.6, 0xbe123c, "Myomere (Right)", "fast"));
+            }
+
+            masterGroup.position.set(0, 0, 5); 
+
+            const update = (time) => {
+                const spd = time * 8;
+                let maxRot = 0;
+                let maxAct = 0;
+
+                for (let i = 1; i < numSegments; i++) {
+                    let targetRot = Math.sin(spd - i * 0.8) * 0.4; 
+                    if (explodeFactor > 0) targetRot = 0;
+                    
+                    segments[i].rotation.y += (targetRot - segments[i].rotation.y) * 0.3;
+                    segments[i].position.z = -segLen - (explodeFactor * 0.5);
+
+                    if (Math.abs(segments[i].rotation.y) > maxRot) maxRot = Math.abs(segments[i].rotation.y);
+                    
+                    const rot = segments[i].rotation.y;
+                    let lAct = rot > 0 ? rot * 2.5 : 0.1;
+                    let rAct = rot < 0 ? Math.abs(rot) * 2.5 : 0.1;
+                    if (explodeFactor > 0) { lAct = 0.1; rAct = 0.1; }
+
+                    const lO = calcPos(segments[i-1], -0.8, 0, -segLen/2);
+                    const lI = calcPos(segments[i], -0.8, 0, -segLen/2);
+                    leftMuscles[i-1].update([lO, lI], segLen, lAct);
+
+                    const rO = calcPos(segments[i-1], 0.8, 0, -segLen/2);
+                    const rI = calcPos(segments[i], 0.8, 0, -segLen/2);
+                    rightMuscles[i-1].update([rO, rI], segLen, rAct);
+
+                    maxAct = Math.max(maxAct, lAct, rAct);
+                }
+
+                globalATP = maxAct;
+                globalAngle = (maxRot * (180 / Math.PI)).toFixed(1);
+            };
+
+            return { group: masterGroup, update };
+        }
+
+        // --- SCENE MANAGER ---
+        let currentRig = null;
+        let animationTime = 0;
+
+        function fitAvianWing() {
+            controls.target.set(4.2, 0.8, 0);
+            const d = Math.max(33, 34 / Math.max(0.72, camera.aspect));
+            camera.position.set(4.2 + d*0.17, 3.8, d);
+            controls.update();
+        }
+        document.getElementById('avianFit').addEventListener('click', fitAvianWing);
+        ['avianFeathers','avianVascularFocus'].forEach(id=>document.getElementById(id).addEventListener('change',()=>updateVisibility()));
+        function switchModel(modelId) {
+            clearSelectionHighlight();
+            if (currentRig) scene.remove(currentRig.group);
+            document.getElementById('avianVisualControls').classList.toggle('hidden', modelId !== 'bird');
+            document.getElementById('bloodLegend').style.opacity = showBlood && modelId === 'bird' ? '1' : '0';
+            boneObjects = []; connObjects = []; muscleObjects = []; synovialObjects = []; leverObjects = []; interactables = []; abstractMuscleData = []; bloodObjects = [];
+            selectedObject = null;
+            
+            if (modelId === 'mammal') currentRig = buildMammalLimb();
+            else if (modelId === 'insect') currentRig = buildInsectLimb();
+            else if (modelId === 'bird') currentRig = buildBirdLimb();
+            else if (modelId === 'snake') currentRig = buildSnake();
+            else if (modelId === 'fish') currentRig = buildFish();
+
+            if (currentRig) {
+                scene.add(currentRig.group);
+                if(modelId !== 'snake' && modelId !== 'fish') currentRig.group.position.set(0, -1, 0);
+                animationTime = 0;
+                if (modelId === "bird") fitAvianWing();
+                updateFibers();
+                updateVisibility();
+                updateClipping();
+                updateThermal();
+            }
+        }
+
+        // --- LOOP AND INITIALIZATION ---
+        const clock = new THREE.Clock();
+        function animate() {
+            requestAnimationFrame(animate);
+            let delta = clock.getDelta();
+            
+            if (isNaN(delta) || delta > 0.1 || delta < 0) delta = 0.016; 
+            
+            // Core Respiration & Lactic Acid Math
+            if (respMode === 'anaerobic') {
+                lacticAcid = Math.min(1.0, lacticAcid + delta * 0.1);
+            } else if (respMode === 'aerobic') {
+                lacticAcid = Math.max(0.0, lacticAcid - delta * 0.1);
+            } else {
+                if (globalATP > 0.4) {
+                    // High intensity builds lactic acid. Highly trained athletes build it slower.
+                    lacticAcid = Math.min(1.0, lacticAcid + delta * (0.05 / Math.pow(trainingFactor, 2))); 
+                } else {
+                    // Rest/low intensity clears lactic acid
+                    lacticAcid = Math.max(0.0, lacticAcid - delta * (0.1 * trainingFactor));
+                }
+            }
+            
+            // Fatigue is directly tied to lactic acid dropping cellular pH
+            fatigueLevel = lacticAcid; 
+            
+            let effectiveTimeScale = timeScale * (1 - (fatigueLevel * 0.8)); 
+            
+            if (!isPaused) {
+                animationTime += (delta * effectiveTimeScale); 
+                if (isNaN(animationTime)) animationTime = 0; 
+                if (animationTime > 100) animationTime = 0; 
+                document.getElementById('timelineScrubber').value = animationTime;
+            }
+
+            if (autoExplodeActive) {
+                explodeFactor += 0.01 * explodeDirection * (timeScale || 1);
+                if (explodeFactor >= 1) {
+                    explodeFactor = 1;
+                    explodeDirection = -1;
+                } else if (explodeFactor <= 0) {
+                    explodeFactor = 0;
+                    explodeDirection = 1;
+                    autoExplodeActive = false; 
+                    document.getElementById('autoExplodeBtn').classList.remove('bg-blue-600');
+                }
+                document.getElementById('explodeSlider').value = explodeFactor;
+            }
+            
+            if(isAutoRotate && controls) {
+                controls.update();
+            }
+            
+            try {
+                updateVisibility(); 
+
+                if (currentRig) currentRig.update(animationTime);
+                
+                if (explodeFactor === 0 && !isZenMode) {
+                    const atpPercent = Math.min(100, Math.max(0, globalATP * 100));
+                    atpBar.style.width = `${isNaN(atpPercent) ? 0 : atpPercent}%`;
+                    
+                    if (atpPercent > 80) atpLevelText.textContent = "PEAK (ANAEROBIC)";
+                    else if (atpPercent > 30) atpLevelText.textContent = "ACTIVE (AEROBIC)";
+                    else atpLevelText.textContent = "REST / ECCENTRIC";
+                    
+                    angleValueText.textContent = isNaN(globalAngle) ? "0.0" : globalAngle;
+                    
+                    // Update Lactic Acid telemetry
+                    const lacticVol = (lacticAcid * 12.0).toFixed(1);
+                    lacticLevelText.textContent = `${lacticVol} mM`;
+                    lacticBar.style.width = `${lacticAcid * 100}%`;
+                } else {
+                    atpBar.style.width = '0%';
+                    angleValueText.textContent = "---";
+                    atpLevelText.textContent = "PAUSED";
+                    lacticLevelText.textContent = "---";
+                    lacticBar.style.width = '0%';
+                }
+
+                let currentPH = 7.4 - (fatigueLevel * 0.9);
+                phValue.textContent = currentPH.toFixed(2);
+                if (fatigueLevel > 0.7) { fatigueLabel.textContent = "FATIGUED"; phValue.classList.replace('text-white', 'text-red-500'); }
+                else if (fatigueLevel > 0.3) { fatigueLabel.textContent = "LACTIC ACID"; phValue.classList.replace('text-white', 'text-yellow-400'); phValue.classList.replace('text-red-500', 'text-yellow-400'); }
+                else { fatigueLabel.textContent = "AEROBIC"; phValue.classList.replace('text-yellow-400', 'text-white'); phValue.classList.replace('text-red-500', 'text-white'); }
+
+                // --- LIGAMENT STRAIN HEATMAP ---
+                if (showStrain && currentModel === 'mammal') {
+                    const strainFactor = Math.min(1, globalAngle / 120);
+                    const tearMultiplier = currentPathology === 'acl' ? 1.8 : 1.0;
+                    const finalStrain = Math.min(1, strainFactor * tearMultiplier);
+                    
+                    const baseColor = new THREE.Color(0xe0d4ba);
+                    const strainColor = new THREE.Color(0xf43f5e);
+                    matLigament.color.lerpColors(baseColor, strainColor, finalStrain);
+                    matLigament.emissive.copy(strainColor).multiplyScalar(finalStrain * 0.6);
+                } else {
+                    matLigament.color.setHex(0xe0d4ba);
+                    matLigament.emissive.setHex(0x000000);
+                }
+
+                // --- CENTER OF MASS (CoM) TRACKER ---
+                if (showCoM && currentRig) {
+                    comMarker.visible = true;
+                    let targetY = 0, targetZ = 0;
+                    if (currentModel === 'mammal') {
+                        targetZ = Math.sin((animationTime * 3) % (Math.PI * 2)) * 0.4;
+                        targetY = 2 + (explodeFactor * 1.5);
+                    } else if (currentModel === 'bird') {
+                        targetY = -1.5 - (explodeFactor * 1.5);
+                    } else if (currentModel === 'insect') {
+                        targetY = 2;
+                        targetZ = Math.abs(Math.sin((animationTime % 4) * Math.PI)) * -0.8;
+                    } else if (currentModel === 'snake') {
+                        targetY = 0; targetZ = -2;
+                    } else if (currentModel === 'fish') {
+                        targetY = 0; targetZ = -1;
+                    }
+                    comMarker.position.lerp(new THREE.Vector3(0, targetY, targetZ), 0.1); 
+                } else {
+                    comMarker.visible = false;
+                }
+                
+                // --- LIVE EMG TRACE ---
+                if (!isZenMode && explodeFactor === 0 && !isPaused) {
+                    emgData.shift();
+                    let noise = (Math.random() - 0.5) * 0.15;
+                    let signal = (globalATP > 0.05) ? (globalATP + noise*2) : noise;
+                    if(signal > 1) signal = 1; if(signal < -1) signal = -1;
+                    emgData.push(signal);
+                    
+                    emgCtx.clearRect(0, 0, emgCanvas.width, emgCanvas.height);
+                    emgCtx.beginPath();
+                    emgCtx.strokeStyle = showThermal ? '#f97316' : '#22c55e';
+                    emgCtx.lineWidth = 1.5;
+                    for(let i=0; i<emgData.length; i++) {
+                        let x = (i / emgData.length) * emgCanvas.width;
+                        let y = (emgCanvas.height / 2) - (emgData[i] * (emgCanvas.height / 2.2));
+                        if(i===0) emgCtx.moveTo(x,y);
+                        else emgCtx.lineTo(x,y);
+                    }
+                    emgCtx.stroke();
+                }
+
+                const zOffset = 2 + (globalATP * 22); 
+                zLineLeft.style.left = `${zOffset}px`;
+                zLineRight.style.right = `${zOffset}px`;
+
+                raycaster.setFromCamera(mouse, camera);
+                const visibleInteractables = interactables.filter(obj => {for(let p=obj;p;p=p.parent)if(!p.visible)return false;return true;});
+                const intersects = raycaster.intersectObjects(visibleInteractables, false);
+                
+                if (intersects.length > 0 && !isZenMode && !isDraggingInspector && !isDraggingDissection) {
+                    hoveredObject = intersects[0].object;
+                    const data = hoveredObject.userData;
+                    
+                    if (hoveredObject !== selectedObject) {
+                        tooltip.innerHTML = `${data.name}<span>${isQuizMode ? 'Click to select' : 'Click for AQA analysis'}</span>`;
+                        tooltip.style.opacity = 1;
+                    } else {
+                        tooltip.style.opacity = 0;
+                    }
+                    renderer.domElement.style.cursor = 'pointer';
+                } else {
+                    hoveredObject = null;
+                    tooltip.style.opacity = 0;
+                    renderer.domElement.style.cursor = 'default';
+                }
+            } catch (e) {
+                console.error("3D Rig Math Error:", e);
+            }
+            
+            if(!isAutoRotate) controls.update();
+            renderer.render(scene, camera);
+        }
+
+        function handleResize() {
+            let width = window.innerWidth || document.documentElement.clientWidth || 800;
+            let height = window.innerHeight || document.documentElement.clientHeight || 600;
+            if (width < 10) width = 800; 
+            if (height < 10) height = 600;
+            camera.aspect = width / height;
+            camera.updateProjectionMatrix();
+            renderer.setSize(width, height);
+        }
+        window.addEventListener('resize', handleResize);
+
+        try {
+            handleResize();
+            switchModel('mammal');
+            animate();
+        } catch(err) {
+            console.error("Initialization error:", err);
+        }
+
+    </script>
+</body>
+</html>
