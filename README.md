@@ -1,8 +1,20 @@
-# Avian Anatomy Studio V4
+# Avian Anatomy Studio V5
 
-Interactive anatomy and biomechanics explorer with a shared procedural mesh library and editable Blender asset workflow.
+Interactive anatomy and biomechanics explorer. The repository includes editable Blender models, a GLB gallery, the original mesh library and the browser application.
 
-## Windows desktop
-Clone this repository using GitHub Desktop. Run `BUILD_IN_BLENDER.bat` to generate mesh data, the standalone web app, and an editable `.blend` asset gallery. The script requires Blender installed locally and clears the scene when run inside Blender. Open the generated `avian_anatomy_assets.blend` to edit the assets.
+## Open the latest version (Windows)
 
-The generated app is `avian_anatomy_studio.html`; it uses the existing Three.js and Tailwind CDNs. The mesh library is generated from source, not a species-specific scan. The circulation and movement are educational approximations. Blender edits do not automatically propagate back into the web app. Native Blender and live browser rendering have not yet been tested in this environment.
+1. Fetch/pull the latest main branch in GitHub Desktop.
+2. Open the repository folder and double-click **OPEN_STUDIO.bat**. Keep its terminal window open. The launcher serves the app on localhost and opens it in your browser.
+3. Select Avian Flight. Check the asset-source text in the avian controls. V5 imports the eight named mesh geometries from the Blender GLB; incompatible assets fall back individually to the original mesh library. Gallery object transforms are deliberately not used.
+4. Enable Blood Flow and optionally Pulmonary circuit and heart chambers. The pulmonary view is a schematic circulation model, not a complete respiratory simulation or a timed valve model.
+
+The earlier standalone avian_anatomy_studio.html is preserved as a fallback. The new index.html is the entry point for V5; use a local HTTP server rather than opening index.html directly from disk.
+
+## Blender workflow
+
+Open avian_anatomy_assets.blend to edit the gallery. Preserve the named meshes and their original local coordinate systems. Export as GLB with the same filename, avian_blender_assets.glb, then reload V5. Geometry and vertex colours are imported; application materials, animation, and transforms remain controlled by Three.js. Commit and push your edited BLEND and GLB via GitHub Desktop.
+
+BUILD_IN_BLENDER.bat regenerates the original assets and overwrites the generated BLEND/GLB; **do not rerun it after custom modelling unless you have backed up those edits**.
+
+The template and studio-loader.js are the editable web source. The build script also creates a standalone HTML using the embedded original geometry. Three.js and Tailwind use CDN connections. Anatomical proportions, vessel size, and circulation speeds are educational approximations. Full live browser testing remains to be completed.
