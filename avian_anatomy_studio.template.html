@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Avian Anatomy Studio | AQA Science</title>
+    <title>Avian Anatomy Studio V5 | AQA Science</title>
 <script id="avianMeshLibrary" type="application/json">__AVIAN_MESH_LIBRARY__</script>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -105,7 +105,7 @@
             <div class="flex items-center gap-2"><span class="w-8 h-1.5 rounded bg-red-600"></span><span><strong class="text-white">Arterial supply:</strong> oxygenated systemic blood travels from the heart toward the flight muscles and wing.</span></div>
             <div class="flex items-center gap-2"><span class="w-8 h-1.5 rounded bg-fuchsia-500"></span><span><strong class="text-white">Capillary bed:</strong> oxygen exchange occurs through dense microvessels inside active muscle.</span></div>
             <div class="flex items-center gap-2"><span class="w-8 h-1.5 rounded bg-blue-600"></span><span><strong class="text-white">Venous return:</strong> lower-oxygen blood returns toward the heart. Blue is a display convention; real venous blood is dark red.</span></div>
-            <p class="text-slate-400 pt-1 border-t border-slate-700/50">Follow the pale moving cells: artery → capillary → vein. Blue indicates lower oxygen, not actual blood colour. Vessels and cells are enlarged for teaching; systemic circuit only. Feather vanes are not supplied by blood.</p>
+            <p class="text-slate-400 pt-1 border-t border-slate-700/50">Follow the pale moving cells: artery → capillary → vein. Blue indicates lower oxygen, not actual blood colour. Vessels and cells are enlarged for teaching. Enable the pulmonary circuit to see right heart → lungs → left heart. Red/blue represents oxygen content, not artery/vein identity. Mature feather vanes are not supplied by blood.</p>
         </div>
     </div>
 
@@ -250,7 +250,9 @@
                         <label class="flex items-center gap-1.5 cursor-pointer"><input id="avianVascularFocus" type="checkbox" checked class="accent-rose-500"> Clear blood view</label>
                         <button id="avianFit" class="rounded bg-slate-700 px-2 py-1 hover:bg-slate-600">Fit wing</button>
                     </div>
+                    <label class="mt-2 flex items-center gap-1.5 cursor-pointer text-[11px]"><input id="avianPulmonary" type="checkbox" class="accent-sky-400"> Pulmonary circuit and heart chambers (enable Blood Flow)</label>
                     <div id="avianPhase" class="mt-2 text-[10px] text-amber-200 font-semibold">Flight cycle</div>
+                    <div id="avianAssetSource" class="mt-1 text-[10px] text-slate-400">__AVIAN_ASSET_SOURCE__</div>
                 </div>
                 <!-- Advanced Analytics Toggles -->
                 <div class="mt-1 pt-2 border-t border-slate-700/50 flex gap-2.5 flex-wrap">
@@ -509,6 +511,14 @@
             "Deltopectoral Crest": { type: "Humeral Muscle Attachment", detail: "Prominent crest on the proximal humerus where the pectoralis inserts, allowing powerful torque during the downstroke." },
             "Avian Heart": { type: "Four-Chambered Heart", detail: "Birds have complete separation of pulmonary and systemic circulation. The left ventricle drives high-pressure systemic blood flow required by active flight muscles." },
             "Wing Artery": { type: "Systemic Artery", detail: "Carries oxygenated blood from the systemic circulation toward the shoulder, wing, and metabolically active flight musculature." },
+            "Right Atrium": {type:"Heart chamber",detail:"Receives lower-oxygen systemic venous blood and passes it into the right ventricle."},
+            "Right Ventricle": {type:"Heart chamber",detail:"Pumps lower-oxygen blood into the pulmonary arteries toward the lungs."},
+            "Left Atrium": {type:"Heart chamber",detail:"Receives oxygenated blood returning from the lungs through pulmonary veins."},
+            "Left Ventricle": {type:"Heart chamber",detail:"Thick muscular ventricle pumping oxygenated blood into the systemic circulation."},
+            "Avian Lung": {type:"Respiratory organ",detail:"Rigid lungs exchange gases across air and blood capillaries. Air sacs ventilate the lungs but are not the main gas-exchange surfaces."},
+            "Pulmonary Artery": {type:"Pulmonary vessel",detail:"Carries lower-oxygen blood from the right ventricle toward the lungs."},
+            "Pulmonary Vein": {type:"Pulmonary vessel",detail:"Returns oxygenated blood from the lungs to the left atrium."},
+            "Pulmonary Exchange": {type:"Gas exchange",detail:"Blood gains oxygen and loses carbon dioxide at the lung gas-exchange surface. Colour change is schematic."},
             "Wing Vein": { type: "Systemic Vein", detail: "Returns lower-oxygen blood from the wing and flight muscles toward the heart after capillary exchange." },
             "Primary Flight Feathers": {type:"Remiges",detail:"Asymmetric feathers attached to the hand and digits. They contribute to lift, thrust and control."},
             "Secondary Flight Feathers": {type:"Remiges",detail:"Overlapping feathers attached along the ulna, forming the broad inner wing surface."},
@@ -2006,6 +2016,7 @@
 
             // Shared mesh library: generated in Python and editable/exportable in Blender.
             const assetLibrary=JSON.parse(document.getElementById('avianMeshLibrary').textContent);
+            const sourceLabel=document.getElementById('avianAssetSource');if(sourceLabel.textContent.startsWith('__AVIAN_'))sourceLabel.textContent='Embedded mesh library';
             function assetGeometry(key,transform,withColors=false){
                 const a=assetLibrary[key],p=new Float32Array(a.position.length);
                 for(let i=0;i<p.length;i+=3){const v=transform(a.position[i],a.position[i+1],a.position[i+2]);p[i]=v[0];p[i+1]=v[1];p[i+2]=v[2];}
@@ -2088,6 +2099,7 @@
             const heartMat=localMat({color:0x8d2835,roughness:.52,clearcoat:.13});
             const heart=oval(vascular,'Avian Heart',V(.0,-.03,.72),V(.49,.72,.44),heartMat,null);heart.geometry.dispose();heart.geometry=assetGeometry('heart',(x,y,z)=>[x,y,z]);heart.rotation.z=-.25;
             const heartBase=heart.scale.clone();
+            const pulmonaryGroup=new THREE.Group();vascular.add(pulmonaryGroup);
             const ar=new THREE.Color(0xd94b45),ve=new THREE.Color(0x456eb5),cellAr=new THREE.Color(0xffb39d),cellVe=new THREE.Color(0xa9c7ff);
             const cellGeo=new THREE.SphereGeometry(1,18,12);
             const nucleusGeo=new THREE.SphereGeometry(1,12,8);
@@ -2095,10 +2107,12 @@
             function anchor(obj,x,y,z){return {obj,p:V(x,y,z)};}
             function pt(a){return masterGroup.worldToLocal(a.obj.localToWorld(a.p.clone()));}
             // Fixed topology, updated in place each frame; no repeated geometry allocations.
-            function flow(name,anchors,r,kind,count){
-                const steps=kind==='cap'?18:64,sides=kind==='cap'?6:8,positions=new Float32Array((steps+1)*(sides+1)*3),colors=new Float32Array(positions.length),indices=[];
+            function flow(name,anchors,r,kind,count,pulmonary=false){
+                const oxygenated=kind==='artery',exchange=kind==='cap'||kind==='lungcap';
+                const startColor=kind==='lungcap'?ve:ar,endColor=kind==='lungcap'?ar:ve;
+                const steps=exchange?18:64,sides=exchange?6:8,positions=new Float32Array((steps+1)*(sides+1)*3),colors=new Float32Array(positions.length),indices=[];
                 for(let i=0;i<=steps;i++)for(let j=0;j<=sides;j++){
-                    const col=kind==='cap'?ar.clone().lerp(ve,i/steps):kind==='artery'?ar:ve;
+                    const col=exchange?startColor.clone().lerp(endColor,i/steps):oxygenated?ar:ve;
                     const q=(i*(sides+1)+j)*3;colors.set([col.r,col.g,col.b],q);
                     if(i<steps&&j<sides){const a=i*(sides+1)+j;indices.push(a,a+1,a+sides+1,a+1,a+sides+2,a+sides+1);}
                 }
@@ -2107,14 +2121,39 @@
                 const tube=mesh(vascular,geo,mat,name,null);tube.frustumCulled=false;tube.castShadow=false;tube.renderOrder=5;
                 const drops=[];
                 for(let i=0;i<count;i++){
-                    const mat=new THREE.MeshBasicMaterial({color:kind==='vein'?cellVe:cellAr});visualMaterials.push(mat);
+                    const mat=new THREE.MeshBasicMaterial({color:kind==='vein'||kind==='lungcap'?cellVe:cellAr});visualMaterials.push(mat);
                     const c=new THREE.Mesh(cellGeo,mat);vascular.add(c);c.renderOrder=6;c.scale.set(r*1.55,r*.68,r*.48);
                     const nucleus=new THREE.Mesh(nucleusGeo,nucleusMat);nucleus.scale.set(.38,.46,.24);nucleus.position.z=.94;c.add(nucleus);drops.push(c);
                 }
-                const record={anchors,r,kind,steps,sides,positions,geo,tube,drops};vessels.push(record);if(kind==='cap')capillaryVessels.push(record);return record;
+                const record={anchors,r,kind,steps,sides,positions,geo,tube,drops,pulmonary};vessels.push(record);if(kind==='cap')capillaryVessels.push(record);return record;
             }
             // Main arterial path and return meet capillary loops at the wrist and along the wing.
-            const heartOut=anchor(heart,0,.65,.16),heartIn=anchor(heart,-.35,.25,-.1);
+            // Chamber positions in heart-local coordinates. Right heart is positive X in this model.
+            const RA=anchor(heart,.48,.46,.12),RV=anchor(heart,.42,-.28,.12);
+            const LA=anchor(heart,-.48,.46,.12),LV=anchor(heart,-.40,-.30,.12);
+            const heartOut=LV,heartIn=RA;
+            const chamberBlue=localMat({color:0x496da4,roughness:.55,transparent:true,opacity:.74,depthWrite:false});
+            const chamberRed=localMat({color:0xbb4949,roughness:.55,transparent:true,opacity:.74,depthWrite:false});
+            const chambers=new THREE.Group();pulmonaryGroup.add(chambers);
+            const chamberSpecs=[[RA,'Right Atrium',V(.20,.15,.17),chamberBlue],[RV,'Right Ventricle',V(.20,.25,.19),chamberBlue],[LA,'Left Atrium',V(.20,.15,.17),chamberRed],[LV,'Left Ventricle',V(.23,.30,.23),chamberRed]];
+            const chamberMeshes=chamberSpecs.map(([a,n,sc,mat])=>oval(chambers,n,V(0,0),sc,mat,null));
+            const lungMat=localMat({color:0xbd777c,roughness:.78,transparent:true,opacity:.58,depthWrite:false});
+            flow('Pulmonary Artery',[RA,RV],.037,'vein',3,true);
+            flow('Pulmonary Vein',[LA,LV],.037,'artery',3,true);
+            for(const side of [-1,1]){
+                const lung=oval(pulmonaryGroup,'Avian Lung',V(side*.92,.75,-.76),V(.40,.88,.36),lungMat,null);
+                const inlet=anchor(lung,0,-.65,.82),outlet=anchor(lung,0,.70,.82);
+                flow('Pulmonary Artery',[RV,anchor(masterGroup,side*.38,.35,.14),inlet],.045,'vein',6,true);
+                flow('Pulmonary Vein',[outlet,anchor(masterGroup,side*.48,1.28,.12),LA],.039,'artery',6,true);
+                const ins=[],outs=[];
+                for(let j=0;j<5;j++){
+                    const y=-.58+j*.29;
+                    ins.push(anchor(lung,-.50,y,.72));outs.push(anchor(lung,.50,y,.72));
+                    flow('Pulmonary Exchange',[ins[j],anchor(lung,-.17,y+.05,.96),anchor(lung,.20,y-.04,.96),outs[j]],.014,'lungcap',3,true);
+                }
+                flow('Pulmonary Artery',[inlet,...ins],.025,'vein',6,true);
+                flow('Pulmonary Vein',[...outs,outlet],.025,'artery',6,true);
+            }
             const A0=anchor(upper,.08,-.22,.43),A1=anchor(upper,U,-.22,.37),A2=anchor(elbow,F,-.20,.30),A3=anchor(wrist,H,-.13,.25);
             const R0=anchor(upper,.08,.22,.43),R1=anchor(upper,U,.24,.34),R2=anchor(elbow,F,.18,.28),R3=anchor(wrist,H,.11,.24);
             const wingA=[],wingR=[];
@@ -2156,18 +2195,20 @@
                     }
                 }
                 f.geo.attributes.position.needsUpdate=true;f.geo.computeVertexNormals();f.geo.computeBoundingSphere();
-                const velocity=f.kind==='cap'?.12:f.kind==='artery'? .9:.56;
+                const velocity=f.kind==='cap'||f.kind==='lungcap'?.12:f.kind==='artery'? .9:.56;
                 const len=Math.max(.12,curve.getLength());
                 const phase=time*velocity*(1+.50*demand)/len;
-                f.drops.forEach((c,i)=>{const t=((i/f.drops.length+phase)%1+1)%1;c.position.copy(curve.getPointAt(t));c.quaternion.setFromUnitVectors(axis,curve.getTangentAt(t).normalize());if(f.kind==='cap')c.material.color.copy(cellAr).lerp(cellVe,t);});
+                f.drops.forEach((c,i)=>{const t=((i/f.drops.length+phase)%1+1)%1;c.position.copy(curve.getPointAt(t));c.quaternion.setFromUnitVectors(axis,curve.getTangentAt(t).normalize());if(f.kind==='cap')c.material.color.copy(cellAr).lerp(cellVe,t);else if(f.kind==='lungcap')c.material.color.copy(cellVe).lerp(cellAr,t);});
             }
             function refreshVisuals(targetName){
                 const focus=showBlood&&document.getElementById('avianVascularFocus').checked;
                 const featherOn=document.getElementById('avianFeathers').checked&&!showXray&&!focus;
                 feathers.forEach(g=>{g.visible=featherOn&&!isIsolated; if(isIsolated)g.visible=!!targetName&&(g.userData.name===targetName||g.children?.some(c=>c.userData.name===targetName));});
                 vascular.visible=(showBlood||showCapillaries)&&!isIsolated&&!showXray;
-                vessels.forEach(f=>{const visible=showBlood||(showCapillaries&&f.kind==='cap');f.tube.visible=visible;f.drops.forEach(c=>c.visible=showBlood&&visible);});
-                heart.visible=showBlood;
+                const pulmonary=showBlood&&document.getElementById('avianPulmonary').checked;
+                pulmonaryGroup.visible=pulmonary;
+                vessels.forEach(f=>{const visible=f.pulmonary?pulmonary:(showBlood||(showCapillaries&&f.kind==='cap'));f.tube.visible=visible;f.drops.forEach(c=>c.visible=showBlood&&visible);});
+                heart.visible=showBlood&&!pulmonary;
                 // Suppress the old generic shell/particles in avian view; bespoke vessels replace them.
                 flightMuscles.forEach(m=>{m.vascularShell.visible=false;m.bloodGrp.visible=false;m.matCapillary.opacity=0;if(m.capillaryMats)m.capillaryMats.forEach(x=>x.opacity=0);if(m.belly.material){const a=m.belly.material;const transparent=focus||showXray;if(a.transparent!==transparent){a.transparent=transparent;a.needsUpdate=true;}a.opacity=showXray?.12:focus?.42:1;a.depthWrite=!transparent;}});
             }
@@ -2186,7 +2227,7 @@
                 biceps.update([pt(anchor(upper,.65,.27,.1)),pt(anchor(elbow,.45,.22,.1))],4.5,up*.55);
                 triceps.update([pt(anchor(upper,.85,-.30,-.1)),pt(anchor(elbow,.33,-.29,-.07))],4.4,down*.55);
                 globalATP=Math.max(pAct,sAct);globalAngle=(Math.abs(shoulder.rotation.z)*180/Math.PI).toFixed(1);
-                if(showBlood||showCapillaries){heart.scale.copy(heartBase).multiplyScalar(1+.05*Math.sin(time*12));masterGroup.updateMatrixWorld(true);vessels.forEach(f=>{if(f.tube.visible)updateFlow(f,time,globalATP);});}
+                if(showBlood||showCapillaries){heart.scale.copy(heartBase).multiplyScalar(1+.05*Math.sin(time*12));masterGroup.updateMatrixWorld(true);chamberMeshes.forEach((m,i)=>m.position.copy(pt(chamberSpecs[i][0])));vessels.forEach(f=>{if(f.tube.visible)updateFlow(f,time,globalATP);});}
                 if(showLevers){fulcrum.position.copy(pt(anchor(shoulder,0,0,0)));effort.position.copy(d<0?pI:sI);load.position.copy(pt(anchor(wrist,H+.4,-.1,0)));}
                 document.getElementById('avianPhase').textContent=explodeFactor>0?'Dissection view':down>up?'Downstroke · pectoralis contracts':'Upstroke · supracoracoideus contracts';
                 // Reassert avian overlay after generic muscle animation.
@@ -2363,7 +2404,7 @@
             controls.update();
         }
         document.getElementById('avianFit').addEventListener('click', fitAvianWing);
-        ['avianFeathers','avianVascularFocus'].forEach(id=>document.getElementById(id).addEventListener('change',()=>updateVisibility()));
+        ['avianFeathers','avianVascularFocus','avianPulmonary'].forEach(id=>document.getElementById(id).addEventListener('change',()=>updateVisibility()));
         function switchModel(modelId) {
             clearSelectionHighlight();
             if (currentRig) scene.remove(currentRig.group);
