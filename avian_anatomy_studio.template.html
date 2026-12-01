@@ -4284,7 +4284,7 @@
         lid('humanNext').addEventListener('click',()=>{if(humanState.guide>=humanGuideSteps.length-1){humanState.guide=-1;lid('humanGuideControls').classList.add('hidden');}else{humanState.guide++;humanShowGuide();}});
         lid('humanQuiz').addEventListener('click',()=>{humanState.quiz=0;humanState.score=0;humanShowQuiz();});
         lid('humanQuizNext').addEventListener('click',()=>{if(humanState.answered){humanState.quiz++;humanShowQuiz();}});
-        lid('humanExportMuscles').addEventListener('click',()=>{if(learning.mode!=='human'||!learning.lab)return;try{const n=learning.lab.exportMuscles();lid('humanAttachmentInfo').textContent='Exported '+n+' named muscle groups. Move the JSON into the repository folder and run BUILD_MUSCLES_IN_BLENDER.bat.';}catch(e){lid('humanAttachmentInfo').textContent='Export failed: '+e.message;console.error(e);}});
+        lid('humanExportMuscles').addEventListener('click',()=>{if(learning.mode!=='human'||!learning.lab)return;try{const n=learning.lab.exportMuscles();lid('humanAttachmentInfo').textContent='Exported '+n+' named muscle groups. Run BUILD_MUSCLES_IN_BLENDER.bat. It automatically finds the export in your Downloads folder.';}catch(e){lid('humanAttachmentInfo').textContent='Export failed: '+e.message;console.error(e);}});
         function buildHumanAtlas(){
           const group=new THREE.Group(),geos=new Set(),mats=new Set(),textures=new Set(),entries={},layers={},V=(x,y,z)=>new THREE.Vector3(x,y,z);
           for(const k of Object.keys(humanLayers)){layers[k]=new THREE.Group();group.add(layers[k]);}
