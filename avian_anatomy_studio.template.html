@@ -3634,7 +3634,7 @@
             arterial:{title:'Artery to capillaries',text:'Oxygen-rich blood flows toward the active muscle. Arteries branch into smaller vessels and capillaries; their walls differ from capillary walls.',objective:'Deliver oxygen to the muscle capillary.',question:['Where does most exchange with muscle cells occur?',['Capillaries','Large arteries','Tendons'],0],kind:'artery'},
             tissue:{title:'Tissue gas exchange',text:'Oxygen leaves the blood and diffuses into muscle cells. Carbon dioxide produced by metabolism diffuses toward blood. The tracked cell remains inside the vessel.',objective:'Release oxygen and collect carbon dioxide.',question:['Which way does oxygen move here?',['Blood to active cells','Cells to blood only','It remains permanently attached to haemoglobin'],0],kind:'unload'},
             cell:{title:'Inside a muscle cell',text:'Follow an oxygen molecule, not the red blood cell, into a magnified cell. Mitochondria carry out key stages of aerobic respiration and produce most ATP. Carbon dioxide is produced during carbon metabolism.',objective:'Reach a mitochondrion and identify the energy-transfer process.',question:['What is produced using energy transferred by aerobic respiration?',['ATP','New oxygen atoms','Haemoglobin in the mitochondrion'],0],kind:'cell'},
-            vein:{title:'Venous return',text:'Follow a different oxygen-poor red blood cell returning toward the heart. Blood remains red even when less oxygenated. Carbon dioxide is transported in several forms, mainly bicarbonate.',objective:'Return to the heart and complete the circuit.',question:['What is the real colour of oxygen-poor blood?',['Dark red','Blue','Colourless'],0],kind:'vein'},
+            vein:{title:'Venous return',text:'Return to the blood compartment and follow an oxygen-poor red blood cell toward the heart. Blood remains red even when less oxygenated. Carbon dioxide is transported in several forms, mainly bicarbonate.',objective:'Return to the heart and complete the circuit.',question:['What is the real colour of oxygen-poor blood?',['Dark red','Blue','Colourless'],0],kind:'vein'},
             trachea:{title:'Tracheal passage',text:'Follow an air parcel through a magnified insect trachea. Gas moves through branching tubes rather than being carried by a vertebrate red blood cell.',objective:'Reach the fine tracheoles.',question:['What normally carries oxygen directly to insect tissues?',['Tracheae and tracheoles','Red blood cells','Gills'],0],kind:'air'},
             tracheole:{title:'Tracheole to muscle',text:'Oxygen diffuses from a fine tracheole toward muscle cells. Carbon dioxide moves outward. There is no red blood cell in this scene.',objective:'Deliver oxygen directly to a cell.',question:['Does this pathway normally require haemoglobin in red blood cells?',['No','Yes, in all insects','Only when the insect jumps'],0],kind:'tracheole'}
         };
@@ -3765,8 +3765,8 @@
             }
             let lastLabel='',lastView=null,elapsed=0;
             function update(delta){
-                elapsed+=Math.min(.05,delta);
-                if(learning.ridePlaying){
+                if(learning.ridePlaying)elapsed+=Math.min(.05,delta);
+                if(learning.ridePlaying&&learning.mode==='ride'){
                     learning.rideProgress=Math.min(1,learning.rideProgress+Math.min(.05,delta)*Number(lid('rideSpeed').value)/13);
                     if(learning.rideProgress>=1){learning.ridePlaying=false;lid('ridePlay').textContent='Replay';}
                 }
@@ -3784,7 +3784,7 @@
                 });
                 if(tracer){tracer.position.copy(at(trackedT,0,0));tracer.rotation.y=elapsed;}
                 molecules.forEach(({m,isCO,i})=>{
-                    const t=(i*.137+elapsed*.056)%1,a=Math.PI*.68+.14*Math.sin(i*2.6),u=(i*.197+elapsed*.23)%1;
+                    const t=((i*.137+elapsed*.056*(air&&isCO?-1:1))%1+1)%1,a=Math.PI*.68+.14*Math.sin(i*2.6),u=(i*.197+elapsed*.23)%1;
                     let rr=radius*(.18+.55*((i*.618)%1)),angle=i*2.4;
                     if(exchange){
                         const intoBlood=kind==='load'?!isCO:isCO;
@@ -3817,6 +3817,16 @@
             lid('rideStatus').textContent='Ready to travel';lid('rideCamera').textContent=learning.rideFirstPerson?'Switch to orbit':'Switch to first person';
             if(learning.rideFirstPerson){controls.enabled=false;avianCameraTransition=null;}else{controls.enabled=true;focusAvianCamera(new THREE.Vector3(0,0,-2),new THREE.Vector3(8,5,10),false);}
             learning.lab.update(0);
+        }
+        function completeRide(){
+            const count=rideStages(currentModel).length;
+            learning.ridePlaying=false;learning.mode='rideComplete';
+            controls.enabled=true;controls.autoRotate=false;avianCameraTransition=null;
+            focusAvianCamera(new THREE.Vector3(0,0,-2),new THREE.Vector3(8,5,10),false);
+            learning.rideFirstPerson=false;learning.lab.update(0);
+            lid('learningTitle').textContent='Immersive mission complete';
+            lid('learningBody').textContent='You completed the '+count+' stages of the '+(currentModel==='insect'?'direct tracheal oxygen pathway':'oxygen transport journey')+'. Close to return to your previous anatomy view.';
+            ['rideControls','learningNav','learningAnswers','learningFeedback'].forEach(id=>lid(id).classList.add('hidden'));
         }
         function unlockRideQuestion(){
             if(learning.mode!=='ride'||learning.rideSolved||lid('learningAnswers').classList.contains('hidden')===false)return;
@@ -3856,7 +3866,7 @@
         lid('learningBack').addEventListener('click',()=>{if(['journey','dissection','ride'].includes(learning.mode)&&learning.index>0){learning.index--;learning.rideSolved=false;renderLearning();}});
         lid('learningNext').addEventListener('click',()=>{
             if(['journey','dissection'].includes(learning.mode)){if(learning.index>=lessonSteps().length-1){closeLearning();return;}learning.index++;renderLearning();}
-            else if(learning.mode==='ride'&&learning.rideSolved){if(learning.index>=rideStages(currentModel).length-1){closeLearning();return;}learning.index++;learning.rideSolved=false;renderLearning();}
+            else if(learning.mode==='ride'&&learning.rideSolved){if(learning.index>=rideStages(currentModel).length-1){completeRide();return;}learning.index++;learning.rideSolved=false;renderLearning();}
             else if(learning.mode==='quiz'&&learning.answered){learning.index++;learning.answered=false;renderLearning();}
         });
         lid('learningTissue').addEventListener('click',()=>{learning.tissue=!learning.tissue;renderLearning();});
@@ -3909,7 +3919,7 @@
                 document.getElementById('explodeSlider').value = explodeFactor;
             }
             
-            if(isAutoRotate && controls && learning.mode!=='ride') {
+            if(isAutoRotate && controls && !['ride','rideComplete'].includes(learning.mode)) {
                 controls.update();
             }
             
@@ -4034,7 +4044,7 @@
             }
             
             if(learning.mode==='ride'&&learning.rideFirstPerson){avianCameraTransition=null;}
-            else{if(avianCameraTransition)updateAvianCamera();if(!isAutoRotate||learning.mode==='ride')controls.update();}
+            else{if(avianCameraTransition)updateAvianCamera();if(!isAutoRotate||learning.mode==='ride'||learning.mode==='rideComplete')controls.update();}
             renderer.render(scene, camera);
         }
 
