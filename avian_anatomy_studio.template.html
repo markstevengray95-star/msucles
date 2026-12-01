@@ -4815,7 +4815,7 @@
             const bump=new THREE.CanvasTexture(c);bump.wrapS=bump.wrapT=THREE.RepeatWrapping;bump.repeat.set(2,90);textures.add(bump);
             const wallMat=mat(0xffffff,{vertexColors:true,side:THREE.DoubleSide,roughness:.46,clearcoat:.14,bumpMap:bump,bumpScale:.045,emissive:0x341218,emissiveIntensity:.28});
             mesh(root,wallGeo,wallMat);
-            const cellsMat=mat(0xb82b2c,{roughness:.40,emissive:0x471618,emissiveIntensity:.35});
+            const cellsMat=mat(0xffffff,{roughness:.40,emissive:0x471618,emissiveIntensity:.35});
             const count=180,flowCells=new THREE.InstancedMesh(cell.geometry,cellsMat,count);root.add(flowCells);flowCells.instanceMatrix.setUsage(THREE.DynamicDrawUsage);flowCells.frustumCulled=false;
             const temp=new THREE.Object3D(),tint=new THREE.Color(),direction=V(0,1,0);
             const tracked=mesh(root,cell.geometry,mat(0xe13b39,{emissive:0x6d221e,emissiveIntensity:.6})),trackedRing=mesh(root,new THREE.TorusGeometry(.34,.017,8,32),haloMat);
