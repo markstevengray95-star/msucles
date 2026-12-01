@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Avian Anatomy Studio V20 | AQA Science</title>
+    <title>Avian Anatomy Studio V20.1 | AQA Science</title>
 <script id="avianMeshLibrary" type="application/json">__AVIAN_MESH_LIBRARY__</script>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -55,12 +55,31 @@
         @keyframes flashRed { 0% { background-color: rgba(239, 68, 68, 0.5); } 100% { background-color: transparent; } }
         
         .z-line { transition: right 0.1s linear, left 0.1s linear; }
+        #humanWorkspace { display:none; }
+        body.human-workspace #global-ui, body.human-workspace #utilityBtns, body.human-workspace #zenBtn, body.human-workspace #fiberLegend, body.human-workspace #thermalLegend, body.human-workspace #bloodLegend, body.human-workspace #quizBanner {display:none!important;}
+        body.human-workspace #humanWorkspace {display:flex;position:absolute;top:0;right:0;bottom:0;width:min(370px,35vw);z-index:60;flex-direction:column;background:#101c28;border-left:1px solid #405363;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:15px;box-sizing:border-box;}
+        body.human-workspace #canvas-container {width:calc(100vw - min(370px,35vw));height:100vh;}
+        #humanWorkspace #learningContent {font-size:13px;line-height:1.45;padding:0;background:none;border:0;}
+        #humanWorkspace #humanControls {display:grid;gap:8px;}
+        #humanWorkspace #humanControls label {font-size:12px;color:#d6e2ea;}
+        #humanWorkspace #humanControls button,#humanWorkspace #humanControls select {min-height:32px;}
+        #humanWorkspace #humanQuick {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0;}
+        #humanWorkspace #humanQuick button {background:#243747;border:1px solid #476274;border-radius:6px;padding:8px 3px;font-size:12px;color:#e1eff4;}
+        #humanWorkspace #humanQuick button[aria-pressed="true"] {background:#126560;border-color:#58bdb0;}
+        #humanWorkspace #humanViewOnly {position:sticky;bottom:0;background:#18303d;border:1px solid #496c7b;padding:8px;border-radius:6px;margin-top:10px;}
+        #humanReturnControls {display:none;position:absolute;z-index:70;top:12px;right:12px;padding:10px;background:#18303d;border:1px solid #547780;border-radius:8px;}
+        body.human-view-only #humanWorkspace {display:none;}
+        body.human-view-only #canvas-container {width:100vw;height:100vh;}
+        body.human-view-only #humanReturnControls {display:block;}
+        @media(max-width:740px){body.human-workspace #humanWorkspace {top:auto;bottom:0;width:100vw;height:43vh;border-left:0;border-top:1px solid #405363;}body.human-workspace #canvas-container {width:100vw;height:57vh;}body.human-view-only #canvas-container {height:100vh;}}
     </style>
 </head>
 <body class="text-slate-100">
 
     <div id="canvas-container"></div>
     <div id="tooltip"></div>
+    <aside id="humanWorkspace" aria-label="Human anatomy controls"><div class="text-lg font-bold text-teal-100">Human anatomy · V20.1</div><div class="text-xs text-slate-400">Drag to rotate · scroll to zoom · click a structure</div><div id="humanQuick"><button data-human-view="overview">Overview</button><button data-human-view="skeleton">Skeleton</button><button data-human-view="muscles">Muscles</button><button data-human-view="organs">Organs</button><button data-human-view="blood">Blood vessels</button><button data-human-view="nerves">Nerves</button></div><div id="humanWorkspaceContent"></div><button id="humanViewOnly">Full-screen model view</button></aside>
+    <button id="humanReturnControls">Show anatomy controls</button>
 
     <div id="fiberLegend" class="absolute left-6 top-1/4 glass-panel p-4 rounded-xl w-64 pointer-events-none transition-opacity duration-300 opacity-0 z-40">
         <h3 class="text-xs font-bold text-pink-400 mb-2 uppercase tracking-wider border-b border-slate-600/50 pb-1 flex justify-between items-center">
@@ -161,6 +180,7 @@
                     Photoreal Biomechanics
                 </h1>
                 <p class="text-sm text-slate-300">AQA Synovial, Pathology & Muscle Explorer</p>
+                <button id="humanDirect" class="mt-2 rounded bg-teal-800 hover:bg-teal-700 px-3 py-2 text-sm font-bold">Open human anatomy</button>
             </div>
         </header>
 
@@ -260,6 +280,7 @@
                         <button id="learningInjury" class="bg-rose-800 hover:bg-rose-700 rounded px-2 py-2">Injury &amp; recovery laboratory</button>
                         <button id="learningHuman" class="bg-teal-800 hover:bg-teal-700 rounded px-2 py-2">Human anatomy explorer</button>
                     </div>
+                    <div id="learningContentHome"></div>
                     <div id="learningContent" class="hidden rounded border border-slate-600 bg-slate-900/80 p-2 space-y-2">
                         <div class="flex items-center justify-between gap-2"><span id="learningTitle" class="text-sky-200 font-semibold"></span><button id="learningClose" class="text-slate-300 hover:text-white rounded px-1" aria-label="Close learning studio">Close</button></div>
                         <div id="learningBody" class="text-slate-200 leading-relaxed"></div>
@@ -287,7 +308,7 @@
 <label class="flex items-center gap-2"><input id="humanSection" type="checkbox"> Anterior cutaway</label><div id="humanSectionRow" class="hidden"><label for="humanSectionDepth">Section depth (front to back)</label><input id="humanSectionDepth" type="range" min="-100" max="120" value="40" class="w-full accent-teal-400"></div>
 <label for="humanSkinOpacity">Skin opacity (%)</label><input id="humanSkinOpacity" type="range" min="10" max="100" value="90" class="w-full accent-teal-400">
 <label for="humanLighting">Lighting</label><select id="humanLighting" class="w-full bg-slate-800 rounded p-1"><option value="studio">Balanced studio</option><option value="detail">Surface relief</option><option value="classroom">Bright classroom</option></select>
-<label for="humanPreset">Anatomy view</label><select id="humanPreset" class="w-full rounded bg-slate-800 border border-slate-600 p-1.5"><option value="skeleton">Skeleton</option><option value="muscles">Muscles</option><option value="organs">Internal organs</option><option value="blood">Cardiovascular system</option><option value="nerves">Nervous system</option><option value="skin">External body</option><option value="combined">Combined systems</option><option value="custom">Custom layers</option></select>
+<label for="humanPreset">Anatomy view</label><select id="humanPreset" class="w-full rounded bg-slate-800 border border-slate-600 p-1.5"><option value="overview">Anatomy overview</option><option value="skeleton">Skeleton</option><option value="muscles">Muscles</option><option value="organs">Internal organs</option><option value="blood">Cardiovascular system</option><option value="nerves">Nervous system</option><option value="skin">External body</option><option value="combined">Combined systems</option><option value="custom">Custom layers</option></select>
 <div class="grid grid-cols-2 gap-1 text-[11px]">
 <label><input id="humanSkin" type="checkbox"> Skin</label><label><input id="humanBones" type="checkbox" checked> Skeleton</label><label><input id="humanMuscles" type="checkbox"> Muscles</label><label><input id="humanOrgans" type="checkbox"> Organs</label><label><input id="humanBlood" type="checkbox"> Vessels</label><label><input id="humanNerves" type="checkbox"> Nerves</label>
 </div>
@@ -1620,6 +1641,19 @@
                     mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
                     
                     raycaster.setFromCamera(mouse, camera);
+                    if(learning.mode==='human'&&learning.lab){
+                        if(humanState.quiz>=0)return;
+                        const visible=o=>{for(let p=o;p;p=p.parent)if(!p.visible)return false;return true;};
+                        const targets=[];
+                        for(const [id,e] of Object.entries(learning.lab.entries))e.g.traverse(o=>{if(o.isMesh&&visible(o))targets.push(o);});
+                        const cut=lid('humanSection').checked,depth=Number(lid('humanSectionDepth').value)/100;
+                        const hit=raycaster.intersectObjects(targets,false).find(h=>!cut||h.point.z<=depth);
+                        if(hit){let node=hit.object;while(node&&!Object.values(learning.lab.entries).some(e=>e.g===node))node=node.parent;
+                          const key=Object.keys(learning.lab.entries).find(k=>learning.lab.entries[k].g===node);
+                          if(key){lid('humanStructure').value=key;humanDescribe(key);learning.lab.refresh();}
+                        }
+                        return;
+                    }
                     const visibleInteractables = interactables.filter(obj => {for(let p=obj;p;p=p.parent)if(!p.visible)return false;return true;});
                     const intersects = raycaster.intersectObjects(visibleInteractables, false);
                     
@@ -3587,7 +3621,8 @@
             learning.ride=null;
             if(learning.saved){controls.enabled=learning.saved.controlsEnabled;controls.autoRotate=learning.saved.autoRotate;camera.near=learning.saved.near;camera.up.set(0,1,0);camera.updateProjectionMatrix();}
             if(currentRig)currentRig.group.visible=true;
-            const saved=learning.saved;learning.mode=null;learning.saved=null;
+            const saved=learning.saved;const wasHuman=learning.mode==='human';learning.mode=null;learning.saved=null;
+            if(wasHuman){document.body.classList.remove('human-workspace','human-view-only');lid('learningContentHome').after(lid('learningContent'));handleResize();}
             lid('learningContent').classList.add('hidden');
             if(restore&&saved){
                 explodeFactor=saved.explode;autoExplodeActive=saved.autoExplode;lid('explodeSlider').value=explodeFactor;lid('autoExplodeBtn').classList.toggle('bg-blue-600',autoExplodeActive);
@@ -4172,7 +4207,7 @@
         }
         // V19: independently managed full-body teaching atlas. Anterior = +z.
         const humanLayers={skin:'humanSkin',bones:'humanBones',muscles:'humanMuscles',organs:'humanOrgans',blood:'humanBlood',nerves:'humanNerves'};
-        const humanPresets={skeleton:['bones'],muscles:['bones','muscles'],organs:['organs'],blood:['organs','blood'],nerves:['nerves'],skin:['skin'],combined:['bones','organs','blood','nerves']};
+        const humanPresets={overview:['bones','muscles','organs','blood'],skeleton:['bones'],muscles:['bones','muscles'],organs:['organs'],blood:['organs','blood'],nerves:['nerves'],skin:['skin'],combined:['bones','organs','blood','nerves']};
         const humanGuideSteps=[
           ['skin','all','Observe body regions and anatomical left/right.'],
           ['skeleton','all','Remove the skin to reveal the axial and appendicular skeleton. Locate the skull, vertebral column, ribs and pelvis.'],
@@ -4194,12 +4229,13 @@
         ];
         const humanState={guide:-1,quiz:-1,score:0,answered:false,view:'front'};
         function humanFocus(region,view=humanState.view){
-          const info={all:[0,0,0,21],head:[0,6.7,0,6],chest:[0,3.2,0,9],abdomen:[0,.1,0,9],arms:[0,1.1,0,15],legs:[0,-4.5,0,12]}[region];
-          const target=new THREE.Vector3(info[0],info[1],info[2]),d=Math.max(info[3],info[3]/Math.max(.65,camera.aspect));
-          const p=target.clone().add(view==='side'?new THREE.Vector3(d,0,0):new THREE.Vector3(0,0,view==='back'?-d:d));focusAvianCamera(target,p);
+          const info={all:[0,.05,0,16.7,7.6],head:[0,6.7,0,2.8,2.2],chest:[0,3.2,0,4.7,4.2],abdomen:[0,.1,0,3.7,3.4],arms:[0,1.7,0,6.8,7.4],legs:[0,-4.5,0,7.5,3.6]}[region]||[0,0,0,16.7,7.6];
+          const target=new THREE.Vector3(info[0],info[1],info[2]),v=Math.tan(camera.fov*Math.PI/360),d=Math.min(90,Math.max(info[3]/(2*v),info[4]/(2*v*Math.max(.15,camera.aspect)))+1.5);
+          const p=target.clone().add(view==='side'?new THREE.Vector3(d,0,0):new THREE.Vector3(0,0,view==='back'?-d:d));focusAvianCamera(target,p,false);
         }
         function humanPreset(p){
           lid('humanPreset').value=p;
+          document.querySelectorAll('[data-human-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.humanView===p)));
           if(p!=='custom')for(const [k,id] of Object.entries(humanLayers))lid(id).checked=humanPresets[p].includes(k);
           if(learning.lab)learning.lab.refresh();
         }
@@ -4216,7 +4252,7 @@
           learning.lab=buildHumanAtlas();scene.add(learning.lab.group);
           const select=lid('humanStructure');lid('humanStructureRow').classList.remove('hidden');select.replaceChildren();const first=document.createElement('option');first.value='';first.textContent='Choose a structure';select.appendChild(first);
           Object.entries(learning.lab.entries).sort((a,b)=>a[1].name.localeCompare(b[1].name)).forEach(([id,e])=>{const o=document.createElement('option');o.value=id;o.textContent=e.name;select.appendChild(o);});
-          select.value='';lid('humanRegion').value='all';humanPreset('skeleton');humanDescribe('');humanFocus('all');learning.lab.update(0);
+          select.value='';lid('humanRegion').value='all';humanPreset('overview');humanDescribe('');humanFocus('all');learning.lab.update(0);
         }
         function humanEndQuiz(){humanState.quiz=-1;humanState.answered=false;lid('humanQuizControls').classList.add('hidden');lid('humanStructure').disabled=false;lid('humanStructureRow').classList.remove('hidden');lid('humanLabels').disabled=false;lid('humanLabels').checked=true;}
         function humanShowGuide(){
@@ -4683,7 +4719,7 @@
                 explodeFactor=0;autoExplodeActive=false;lid('explodeSlider').value=0;lid('autoExplodeBtn').classList.remove('bg-blue-600');
             }
             if(mode==='quiz')learning.questions=[...speciesQuestions[currentModel],...learningQuestions];
-            if(mode==='human'){avianCameraTransition=null;controls.enabled=true;controls.autoRotate=false;currentRig.group.visible=false;}
+            if(mode==='human'){isZenMode=false;lid('global-ui').classList.remove('ui-hidden');avianCameraTransition=null;controls.enabled=true;controls.autoRotate=false;currentRig.group.visible=false;document.body.classList.add('human-workspace');lid('humanWorkspaceContent').appendChild(lid('learningContent'));handleResize();}
             if(mode==='injury'){avianCameraTransition=null;lid('injuryStage').value='muscle';lid('injurySeverity').value=55;lid('injuryHealing').value=0;lid('injuryLoad').value=40;lid('injuryLabels').checked=true;controls.enabled=true;controls.autoRotate=false;currentRig.group.visible=false;}
             if(mode==='biomech'){avianCameraTransition=null;lid('bioStage').value='lever';lid('bioCompare').value=currentModel==='bird'?'fish':'bird';controls.enabled=true;controls.autoRotate=false;currentRig.group.visible=false;}
             if(mode==='neural'){avianCameraTransition=null;lid('neuralStage').value='neuron';lid('neuralFrequency').value=5;lid('neuralDrive').value=50;lid('neuralATP').value=100;lid('neuralRepeat').checked=true;controls.enabled=true;controls.autoRotate=false;currentRig.group.visible=false;}
@@ -4701,6 +4737,10 @@
         lid('learningBiomech').addEventListener('click',()=>openLearning('biomech'));
         lid('learningInjury').addEventListener('click',()=>openLearning('injury'));
         lid('learningHuman').addEventListener('click',()=>openLearning('human'));
+        lid('humanDirect').addEventListener('click',()=>openLearning('human'));
+        document.querySelectorAll('[data-human-view]').forEach(b=>b.addEventListener('click',()=>{if(learning.mode!=='human')return;humanEndQuiz();lid('humanStructure').value='';lid('humanIsolate').checked=false;lid('humanSection').checked=false;humanPreset(b.dataset.humanView);humanDescribe('');}));
+        lid('humanViewOnly').addEventListener('click',()=>{document.body.classList.add('human-view-only');handleResize();});
+        lid('humanReturnControls').addEventListener('click',()=>{document.body.classList.remove('human-view-only');handleResize();});
         lid('hbPreset').addEventListener('click',()=>{const slider=lid('hbLevel');slider.value=Number(slider.value)>50?15:95;lid('hbPreset').textContent=Number(slider.value)>50?'Compare low oxygen':'Compare high oxygen';});
         lid('learningMicro').addEventListener('click',()=>openLearning('micro'));
         lid('learningQuiz').addEventListener('click',()=>openLearning('quiz'));
@@ -4817,7 +4857,7 @@
                 }
 
                 // --- CENTER OF MASS (CoM) TRACKER ---
-                if (showCoM && currentRig) {
+                if (showCoM && currentRig && !learning.lab) {
                     comMarker.visible = true;
                     let targetY = 0, targetZ = 0;
                     if (currentModel === 'mammal') {
@@ -4893,13 +4933,14 @@
         }
 
         function handleResize() {
-            let width = window.innerWidth || document.documentElement.clientWidth || 800;
-            let height = window.innerHeight || document.documentElement.clientHeight || 600;
+            let width = container.clientWidth || window.innerWidth || 800;
+            let height = container.clientHeight || window.innerHeight || 600;
             if (width < 10) width = 800; 
             if (height < 10) height = 600;
             camera.aspect = width / height;
             camera.updateProjectionMatrix();
             renderer.setSize(width, height);
+            if(learning.mode==='human'&&learning.lab)humanFocus(lid('humanRegion').value);
         }
         window.addEventListener('resize', handleResize);
 
