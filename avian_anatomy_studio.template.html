@@ -254,6 +254,7 @@
                     <div class="mt-2 flex flex-wrap items-center gap-2 text-[11px]">
                         <label class="flex items-center gap-1.5 cursor-pointer"><input id="avianBreathing" type="checkbox" class="accent-teal-400"> Breathing &amp; air sacs</label>
                         <button id="avianFitOrgans" class="rounded bg-slate-700 px-2 py-1 hover:bg-slate-600">Focus organs</button>
+                        <label class="flex items-center gap-1.5 cursor-pointer"><input id="avianOrganOnly" type="checkbox" class="accent-teal-400"> Hide wing skeleton &amp; muscles</label>
                     </div>
                     <div id="avianBreathStatus" class="hidden mt-2 rounded border border-teal-800 bg-slate-900/70 p-2 text-[11px] text-teal-100" aria-live="off"></div>
                     <div id="avianPhase" class="mt-2 text-[10px] text-amber-200 font-semibold">Flight cycle</div>
@@ -2319,8 +2320,10 @@
             }
             function refreshVisuals(targetName){
                 const breathing=document.getElementById('avianBreathing').checked;
+                const organOnly=document.getElementById('avianOrganOnly').checked&&!isIsolated;
                 const focus=(showBlood||breathing)&&document.getElementById('avianVascularFocus').checked;
-                const featherOn=document.getElementById('avianFeathers').checked&&!showXray&&!focus;
+                const featherOn=document.getElementById('avianFeathers').checked&&!showXray&&!focus&&!organOnly;
+                if(organOnly){[...boneObjects,...connObjects,...muscleObjects,...synovialObjects,...leverObjects].forEach(o=>{if(o)o.visible=false;});}
                 feathers.forEach(g=>{g.visible=featherOn&&!isIsolated; if(isIsolated)g.visible=!!targetName&&(g.userData.name===targetName||g.children?.some(c=>c.userData.name===targetName));});
                 vascular.visible=(showBlood||showCapillaries)&&!isIsolated&&!showXray;
                 const pulmonary=showBlood&&document.getElementById('avianPulmonary').checked;
@@ -2328,7 +2331,7 @@
                 respiratoryGroup.visible=breathing&&!isIsolated&&!showXray;
                 lungMeshes.forEach(m=>m.visible=(pulmonary||breathing)&&!isIsolated&&!showXray);
                 document.getElementById('avianBreathStatus').classList.toggle('hidden',!respiratoryGroup.visible);
-                vessels.forEach(f=>{const visible=f.pulmonary?pulmonary:(showBlood||(showCapillaries&&f.kind==='cap'));f.tube.visible=visible;f.drops.forEach(c=>c.visible=showBlood&&visible);});
+                vessels.forEach(f=>{const visible=f.pulmonary?pulmonary:(!organOnly&&(showBlood||(showCapillaries&&f.kind==='cap')));f.tube.visible=visible;f.drops.forEach(c=>c.visible=showBlood&&visible);});
                 heart.visible=showBlood&&!pulmonary;
                 // Suppress the old generic shell/particles in avian view; bespoke vessels replace them.
                 flightMuscles.forEach(m=>{m.vascularShell.visible=false;m.bloodGrp.visible=false;m.matCapillary.opacity=0;if(m.capillaryMats)m.capillaryMats.forEach(x=>x.opacity=0);if(m.belly.material){const a=m.belly.material;const transparent=focus||showXray;if(a.transparent!==transparent){a.transparent=transparent;a.needsUpdate=true;}a.opacity=showXray?.12:focus?.42:1;a.depthWrite=!transparent;}});
@@ -2525,9 +2528,9 @@
             camera.position.set(4.2 + d*0.17, 3.8, d);
             controls.update();
         }
-        document.getElementById('avianFit').addEventListener('click', fitAvianWing);
-        document.getElementById('avianFitOrgans').addEventListener('click',()=>{controls.target.set(0,-.25,-.3);camera.position.set(4.5,1.8,Math.max(10,10/camera.aspect));controls.update();});
-        ['avianFeathers','avianVascularFocus','avianPulmonary','avianBreathing'].forEach(id=>document.getElementById(id).addEventListener('change',()=>updateVisibility()));
+        document.getElementById('avianFit').addEventListener('click',()=>{document.getElementById('avianOrganOnly').checked=false;fitAvianWing();updateVisibility();});
+        document.getElementById('avianFitOrgans').addEventListener('click',()=>{document.getElementById('avianOrganOnly').checked=true;document.getElementById('avianBreathing').checked=true;controls.target.set(0,-.25,-.3);camera.position.set(3.0,1.1,Math.max(10,10/camera.aspect));controls.update();updateVisibility();});
+        ['avianFeathers','avianVascularFocus','avianPulmonary','avianBreathing','avianOrganOnly'].forEach(id=>document.getElementById(id).addEventListener('change',()=>updateVisibility()));
         function switchModel(modelId) {
             clearSelectionHighlight();
             if (currentRig) scene.remove(currentRig.group);
