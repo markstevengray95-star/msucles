@@ -1,4 +1,4 @@
-# Avian Anatomy Studio V9
+# Avian Anatomy Studio V10
 
 Interactive anatomy and biomechanics explorer. The repository includes editable Blender models, a GLB gallery, the original mesh library and the browser application.
 
@@ -33,3 +33,8 @@ References: https://pmc.ncbi.nlm.nih.gov/articles/PMC10015330/ and https://doi.o
 
 ## V9 external appearance and studio lighting
 In Tissue exploration, External wing shows the articulated one-wing model with skin and layered flight feathers, plus 200 lightweight instanced coverts on both surfaces. Skin & patagium removes feathers to expose an approximate skin envelope and a dynamically shaped leading-edge fold. The Natural studio, Surface detail and Bright classroom presets adjust lighting; Shadows may be turned off for performance. View changes use a short camera transition that stops when the camera is manually moved. Switching away from the avian model releases its owned GPU resources. The base Blender GLB workflow is unchanged; the new surface layers and detail maps are generated in the browser. This is an educational reconstruction rather than a species-specific or whole-bird scan. Use OPEN_STUDIO.bat, not the older generated standalone file. Syntax and DOM references checked; desktop rendering must be confirmed.
+
+## V10 comparative anatomy
+Mammal Biped: continuous bone profiles, sculpted unilateral pelvis, fibula, paired menisci, foot bones, layered quadriceps and calf muscle forms. Insect Jump: tapered locust-like cuticle, tibial spines, segmented tarsus and simplified tracheal branches. Vertebrate blood overlays are suppressed for insect muscle. Snake Spine: short illustrative series of sculpted vertebrae, neural spines, paired curved ribs, and tapered muscles. Fish Thrust: generic bony fish head and gill arches/filaments, operculum, folded myomere approximations and a ray-supported tail fin. The existing gait and locomotion animations are retained; spine transforms are updated before muscle attachment positions. All five tabs now receive model-specific camera framing. Geometry is generated in Three.js, not newly exported from Blender; the existing avian GLB is preserved. All reconstructions remain schematic teaching models, not specimen scans, and the gill filaments do not model respiratory flow yet. Syntax, DOM IDs and swept-mesh winding/index checks passed; live browser testing is still required.
+
+References: https://pmc.ncbi.nlm.nih.gov/articles/PMC9119618/ (fish myomeres), https://pubmed.ncbi.nlm.nih.gov/32396605/ (snake ribs), https://askabiologist.asu.edu/locust-anatomy (locust anatomy), https://pubmed.ncbi.nlm.nih.gov/9319226/ (locust jumping).
