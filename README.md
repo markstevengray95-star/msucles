@@ -95,3 +95,7 @@ Run OPEN_STUDIO.bat, open Human anatomy and select Muscles. Toggle muscle fibre 
 ## V24 — Skeleton and bone structure
 
 Open Human anatomy > Skeleton. Toggle cartilage and ligaments, or select Explore long bone cross-section for a magnified model. To create an editable Blender version, click Export skeleton for Blender and run BUILD_SKELETON_IN_BLENDER.bat. The launcher searches Downloads automatically. It creates human_skeleton_atlas.blend and human_skeleton_atlas.glb. The cutaway has a separate collection hidden by default in the BLEND file. These are illustrative procedural models; Blender execution and live rendering require local verification.
+
+## V25 — Continuous blood vessel journey
+
+Open Human anatomy > Heart & blood cell journey > Immersive blood vessel journey. The closed, connected lumen has 16 stages and instanced red cells, variable widths, representative valve openings and pulmonary/systemic exchange particles. Toggle first-person view for an overview, pause or scrub through the circuit. No Blender build required. The circuit is deliberately schematic rather than physically arranged in the body; the scales, timing and valve motion are illustrative. The original staged lab remains available. JavaScript syntax and stage/control consistency were checked; live rendering needs local verification.
