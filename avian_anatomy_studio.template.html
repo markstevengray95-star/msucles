@@ -1063,7 +1063,7 @@
         }
 
         document.getElementById('resetCamBtn').addEventListener('click', () => {
-            if(currentModel==='bird'){fitAvianWing();return;} camera.position.set(15, 2, 18); controls.target.set(0, 0, 0); controls.update();
+            fitModelCamera(currentModel,true);
         });
         
         document.getElementById('fullscreenBtn').addEventListener('click', () => {
@@ -2834,7 +2834,7 @@
                 flightMuscles.forEach(m=>{m.matCapillary.opacity=0;if(m.capillaryMats)m.capillaryMats.forEach(x=>x.opacity=0);});
             };
             function dispose(){
-                const shared=new Set([matBone,matCartilage,matFibrocartilage,matLigament,matTendon,matExo,matResilin,matSynovial]);
+                const shared=new Set([matBone,matCartilage,matFibrocartilage,matLigament,matTendon,matExo,matResilin,matSynovial,matFulcrum,matEffort,matLoad]);
                 const geometries=new Set(),materials=new Set();
                 masterGroup.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(!shared.has(m))materials.add(m);});});
                 visualMaterials.forEach(m=>materials.add(m));geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());ownedTextures.forEach(t=>t.dispose());
@@ -2916,12 +2916,13 @@
                     let rAct = rot < 0 ? Math.abs(rot) * 2.5 : 0.1;
                     if (explodeFactor > 0) { lAct = 0.1; rAct = 0.1; }
 
-                    const lO = calcPos(segments[i-1], -0.7, 0, -segLen/2);
-                    const lI = calcPos(segments[i], -0.7, 0, -segLen/2);
+                    const t0=1-.42*Math.pow((i-1)/(numSegments-1),2),t1=1-.42*Math.pow(i/(numSegments-1),2);
+                    const lO = calcPos(segments[i-1], -.58*t0, .02, -segLen/2);
+                    const lI = calcPos(segments[i], -.58*t1, .02, -segLen/2);
                     leftMuscles[i-1].update([lO, lI], segLen, lAct);
 
-                    const rO = calcPos(segments[i-1], 0.7, 0, -segLen/2);
-                    const rI = calcPos(segments[i], 0.7, 0, -segLen/2);
+                    const rO = calcPos(segments[i-1], .58*t0, .02, -segLen/2);
+                    const rI = calcPos(segments[i], .58*t1, .02, -segLen/2);
                     rightMuscles[i-1].update([rO, rI], segLen, rAct);
                     
                     maxAct = Math.max(maxAct, lAct, rAct);
@@ -2992,7 +2993,7 @@
                     g.needsUpdate=true;m.belly.geometry.computeVertexNormals();
                     for(const side of [-1,1]){
                         const points=Array.from({length:15},(_,j)=>{const z=-.84+j*.12,x=side*Math.sqrt(Math.max(.03,1-z*z))*.64;return [x,.57+.24*Math.cos(z*Math.PI*2)*Math.abs(x),z*1.14];});
-                        const sept=detailTube(m.belly,'Myoseptum',points,.023,matTendon,null);sept.castShadow=false;
+                        const sept=detailTube(m.belly,'Myoseptum',points,.023,matTendon,connObjects);sept.castShadow=false;
                     }
                 }
                 leftMuscles.push(l);rightMuscles.push(r);
@@ -3084,11 +3085,25 @@
         });
         document.getElementById('avianMicroActivation').addEventListener('input',()=>{document.getElementById('avianMicroAuto').checked=false;});
         ['avianFeathers','avianVascularFocus','avianPulmonary','avianBreathing','avianOrganOnly'].forEach(id=>document.getElementById(id).addEventListener('change',()=>updateVisibility()));
+        function fitModelCamera(modelId,animateView=false){
+            if(modelId==='bird'){fitAvianWing(animateView);return;}
+            const tall=modelId==='insect',axial=modelId==='fish'||modelId==='snake';
+            const d=Math.max(tall?29:24,(tall?30:26)/Math.max(.75,camera.aspect));
+            const target=axial?new THREE.Vector3(0,0,-1.5):new THREE.Vector3(0,tall?-3.4:-1.2,0);
+            const position=axial?new THREE.Vector3(d*.86,d*.28,d*.45):new THREE.Vector3(d*.38,target.y+2,d);
+            focusAvianCamera(target,position,animateView);
+        }
+        function disposeOtherRig(rig){
+            const shared=new Set([matBone,matCartilage,matFibrocartilage,matLigament,matTendon,matExo,matResilin,matSynovial,matFulcrum,matEffort,matLoad]);
+            const geometries=new Set(),materials=new Set();
+            rig.group.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(!shared.has(m))materials.add(m);});});
+            geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());
+        }
         function switchModel(modelId) {
             currentModel=modelId;
             avianCameraTransition=null;
             clearSelectionHighlight();
-            if (currentRig){scene.remove(currentRig.group);if(currentRig.dispose)currentRig.dispose();}
+            if (currentRig){scene.remove(currentRig.group);if(currentRig.dispose)currentRig.dispose();else disposeOtherRig(currentRig);}
             document.getElementById('avianVisualControls').classList.toggle('hidden', modelId !== 'bird');
             if(modelId==='bird'){document.getElementById('avianDissection').value='normal';document.getElementById('avianOrganOnly').checked=false;}
             document.getElementById('bloodLegend').style.opacity = showBlood && modelId === 'bird' ? '1' : '0';
@@ -3105,7 +3120,8 @@
                 scene.add(currentRig.group);
                 if(modelId !== 'snake' && modelId !== 'fish') currentRig.group.position.set(0, -1, 0);
                 animationTime = 0;
-                if (modelId === "bird"){fitAvianWing(false);refreshAvianLighting();}else{applyAvianLighting('legacy',true);}
+                fitModelCamera(modelId,false);
+                if (modelId === "bird"){refreshAvianLighting();}else{applyAvianLighting('legacy',true);}
                 updateFibers();
                 updateVisibility();
                 updateClipping();
