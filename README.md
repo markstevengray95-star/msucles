@@ -99,3 +99,7 @@ Open Human anatomy > Skeleton. Toggle cartilage and ligaments, or select Explore
 ## V25 — Continuous blood vessel journey
 
 Open Human anatomy > Heart & blood cell journey > Immersive blood vessel journey. The closed, connected lumen has 16 stages and instanced red cells, variable widths, representative valve openings and pulmonary/systemic exchange particles. Toggle first-person view for an overview, pause or scrub through the circuit. No Blender build required. The circuit is deliberately schematic rather than physically arranged in the body; the scales, timing and valve motion are illustrative. The original staged lab remains available. JavaScript syntax and stage/control consistency were checked; live rendering needs local verification.
+
+## V26 — Human respiratory laboratory
+
+Open Human anatomy > Lungs & breathing laboratory. Select lungs, breathing mechanics, alveoli or airway journey. Adjust ventilation rate and depth; toggle labels and transparent surfaces. No Blender build is required for browser use. Optionally select Export respiratory model for Blender and run BUILD_RESPIRATORY_IN_BLENDER.bat; it searches Downloads automatically and creates human_respiratory_atlas.blend and human_respiratory_atlas.glb. The export is static; the browser controls the animation. The alveolar collection is hidden by default in the BLEND scene. Geometry and timing are illustrative, and live browser rendering and Blender execution require local testing.
