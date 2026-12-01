@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Avian Anatomy Studio V25 | AQA Science</title>
+    <title>Avian Anatomy Studio V26 | AQA Science</title>
 <script id="avianMeshLibrary" type="application/json">__AVIAN_MESH_LIBRARY__</script>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -80,7 +80,7 @@
 
     <div id="canvas-container"></div>
     <div id="tooltip"></div>
-    <aside id="humanWorkspace" aria-label="Human anatomy controls"><div class="text-lg font-bold text-teal-100">Human anatomy · V25</div><div class="text-xs text-slate-400">Drag to rotate · scroll to zoom · click a structure</div><div id="humanQuick"><button data-human-view="overview">Overview</button><button data-human-view="skeleton">Skeleton</button><button data-human-view="muscles">Muscles</button><button data-human-view="organs">Organs</button><button data-human-view="blood">Blood vessels</button><button data-human-view="nerves">Nerves</button></div><button id="humanHeartLab" class="rounded bg-teal-800 p-2 text-sm font-bold">Heart &amp; blood cell journey</button><div id="humanCardioControls" class="hidden space-y-2 rounded bg-slate-900 p-3"><div class="text-lg font-bold text-teal-100">Cardiovascular lab</div><div id="cardioAssetStatus" class="text-xs text-slate-400">__HEART_ASSET_SOURCE__</div><div class="grid grid-cols-2 gap-1"><button data-cardio-scene="heart" class="bg-slate-700 rounded p-2">Heart section</button><button data-cardio-scene="lung" class="bg-slate-700 rounded p-2">Alveolus</button><button data-cardio-scene="tissue" class="bg-slate-700 rounded p-2">Body tissue</button><button data-cardio-scene="journey" class="bg-teal-800 rounded p-2">Follow blood cell</button></div><button data-cardio-scene="ride" class="w-full rounded bg-teal-800 p-2 font-bold">Immersive blood vessel journey</button><div id="cardioRideTools" class="hidden space-y-1"><label class="flex items-center gap-2"><input id="cardioRideInside" type="checkbox" checked> First-person view inside blood vessels</label><label class="block">Circuit progress <input id="cardioRideProgress" type="range" min="0" max="1000" step="1" value="0" class="w-full accent-teal-400"></label><div id="cardioRideLap" class="text-xs text-slate-300"></div><div class="text-xs text-slate-400">Connected schematic route: chamber, vessel and capillary sizes are magnified for visibility. Not a literal body-scale reconstruction.</div></div><div id="cardioStage" class="font-bold text-teal-200"></div><div id="cardioExplanation" class="text-sm leading-relaxed"></div><div id="cardioOxygen" class="text-sm font-semibold"></div><div id="cardioPhase" class="text-sm text-slate-300"></div><label class="flex gap-2 items-center"><input type="checkbox" id="cardioLabels" checked> Structure labels</label><label class="flex gap-2 items-center"><input type="checkbox" id="cardioFollow"> Follow cell with camera</label><label class="block">Animation speed <input type="range" id="cardioSpeed" min="25" max="200" value="100" class="w-full accent-teal-400"></label><div class="flex gap-1"><button id="cardioBack" class="flex-1 rounded bg-slate-700 p-2">Previous</button><button id="cardioPlay" class="flex-1 rounded bg-teal-800 p-2">Pause</button><button id="cardioNext" class="flex-1 rounded bg-slate-700 p-2">Next</button></div><button id="cardioReset" class="w-full rounded bg-slate-700 p-2">Restart circuit</button><div class="text-xs text-slate-400">Anterior teaching cutaway: anatomical right is on your left. Blue represents oxygen-poor blood; real blood is never blue. Timing and scale are illustrative.</div><button id="cardioExit" class="w-full rounded bg-slate-700 p-2">Return to whole body</button></div><div id="humanWorkspaceContent"></div><button id="humanViewOnly">Full-screen model view</button><button id="humanExit" class="mt-2 rounded bg-slate-700 p-2 text-sm">Return to animal models</button></aside>
+    <aside id="humanWorkspace" aria-label="Human anatomy controls"><div class="text-lg font-bold text-teal-100">Human anatomy · V26</div><div class="text-xs text-slate-400">Drag to rotate · scroll to zoom · click a structure</div><div id="humanQuick"><button data-human-view="overview">Overview</button><button data-human-view="skeleton">Skeleton</button><button data-human-view="muscles">Muscles</button><button data-human-view="organs">Organs</button><button data-human-view="blood">Blood vessels</button><button data-human-view="nerves">Nerves</button></div><button id="humanHeartLab" class="rounded bg-teal-800 p-2 text-sm font-bold">Heart &amp; blood cell journey</button><button id="humanRespLab" class="rounded bg-teal-800 p-2 text-sm font-bold mt-1">Lungs &amp; breathing laboratory</button><div id="humanRespControls" class="hidden space-y-2 rounded bg-slate-900 p-3"><div class="text-lg font-bold text-teal-100">Respiratory laboratory</div><div class="grid grid-cols-2 gap-1"><button data-resp-view="lungs" class="rounded bg-slate-700 p-2">Lungs &amp; airways</button><button data-resp-view="breathing" class="rounded bg-slate-700 p-2">Breathing mechanics</button><button data-resp-view="alveoli" class="rounded bg-slate-700 p-2">Alveoli</button><button data-resp-view="journey" class="rounded bg-teal-800 p-2">Airway journey</button></div><div id="respHumanStage" class="font-bold text-teal-200"></div><div id="respHumanExplain" class="text-sm leading-relaxed"></div><label class="block">Breathing rate (breaths/min) <span id="respHumanRateValue">12</span><input id="respHumanRate" type="range" min="6" max="30" value="12" class="w-full accent-teal-400"></label><label class="block">Breath depth <input id="respHumanDepth" type="range" min="20" max="100" value="55" class="w-full accent-teal-400"></label><label class="flex gap-2 items-center"><input id="respHumanCut" type="checkbox" checked> Transparent lung surfaces</label><label class="flex gap-2 items-center"><input id="respHumanLabels" type="checkbox" checked> Labels</label><div id="respHumanRideTools" class="hidden"><label class="flex gap-2 items-center"><input id="respHumanInside" type="checkbox" checked> First-person airway view</label><label class="block">Journey progress <input id="respHumanProgress" type="range" min="0" max="1000" value="0" class="w-full accent-teal-400"></label></div><div id="respHumanPhase" class="rounded bg-slate-800 p-2 text-sm"></div><button id="respHumanPlay" class="w-full rounded bg-teal-800 p-2">Pause</button><button id="respHumanReset" class="w-full rounded bg-slate-700 p-2">Restart</button><button id="respHumanExport" class="w-full rounded bg-slate-700 p-2">Export respiratory model for Blender</button><div id="respHumanExportStatus" class="text-xs text-slate-300"></div><div class="text-xs text-slate-400">Magnified teaching reconstruction. Movement, airways and exchange particles are illustrative, not clinical measurements.</div><button id="respHumanExit" class="w-full rounded bg-slate-700 p-2">Return to whole body</button></div><div id="humanCardioControls" class="hidden space-y-2 rounded bg-slate-900 p-3"><div class="text-lg font-bold text-teal-100">Cardiovascular lab</div><div id="cardioAssetStatus" class="text-xs text-slate-400">__HEART_ASSET_SOURCE__</div><div class="grid grid-cols-2 gap-1"><button data-cardio-scene="heart" class="bg-slate-700 rounded p-2">Heart section</button><button data-cardio-scene="lung" class="bg-slate-700 rounded p-2">Alveolus</button><button data-cardio-scene="tissue" class="bg-slate-700 rounded p-2">Body tissue</button><button data-cardio-scene="journey" class="bg-teal-800 rounded p-2">Follow blood cell</button></div><button data-cardio-scene="ride" class="w-full rounded bg-teal-800 p-2 font-bold">Immersive blood vessel journey</button><div id="cardioRideTools" class="hidden space-y-1"><label class="flex items-center gap-2"><input id="cardioRideInside" type="checkbox" checked> First-person view inside blood vessels</label><label class="block">Circuit progress <input id="cardioRideProgress" type="range" min="0" max="1000" step="1" value="0" class="w-full accent-teal-400"></label><div id="cardioRideLap" class="text-xs text-slate-300"></div><div class="text-xs text-slate-400">Connected schematic route: chamber, vessel and capillary sizes are magnified for visibility. Not a literal body-scale reconstruction.</div></div><div id="cardioStage" class="font-bold text-teal-200"></div><div id="cardioExplanation" class="text-sm leading-relaxed"></div><div id="cardioOxygen" class="text-sm font-semibold"></div><div id="cardioPhase" class="text-sm text-slate-300"></div><label class="flex gap-2 items-center"><input type="checkbox" id="cardioLabels" checked> Structure labels</label><label class="flex gap-2 items-center"><input type="checkbox" id="cardioFollow"> Follow cell with camera</label><label class="block">Animation speed <input type="range" id="cardioSpeed" min="25" max="200" value="100" class="w-full accent-teal-400"></label><div class="flex gap-1"><button id="cardioBack" class="flex-1 rounded bg-slate-700 p-2">Previous</button><button id="cardioPlay" class="flex-1 rounded bg-teal-800 p-2">Pause</button><button id="cardioNext" class="flex-1 rounded bg-slate-700 p-2">Next</button></div><button id="cardioReset" class="w-full rounded bg-slate-700 p-2">Restart circuit</button><div class="text-xs text-slate-400">Anterior teaching cutaway: anatomical right is on your left. Blue represents oxygen-poor blood; real blood is never blue. Timing and scale are illustrative.</div><button id="cardioExit" class="w-full rounded bg-slate-700 p-2">Return to whole body</button></div><div id="humanWorkspaceContent"></div><button id="humanViewOnly">Full-screen model view</button><button id="humanExit" class="mt-2 rounded bg-slate-700 p-2 text-sm">Return to animal models</button></aside>
     <button id="humanReturnControls">Show anatomy controls</button>
 
     <div id="fiberLegend" class="absolute left-6 top-1/4 glass-panel p-4 rounded-xl w-64 pointer-events-none transition-opacity duration-300 opacity-0 z-40">
@@ -1645,7 +1645,7 @@
                     
                     raycaster.setFromCamera(mouse, camera);
                     if(learning.mode==='human'&&learning.lab){
-                        if(humanState.quiz>=0||cardioLab)return;
+                        if(humanState.quiz>=0||cardioLab||humanRespLab)return;
                         const visible=o=>{for(let p=o;p;p=p.parent)if(!p.visible)return false;return true;};
                         const targets=[];
                         for(const [id,e] of Object.entries(learning.lab.entries))e.g.traverse(o=>{if(o.isMesh&&visible(o))targets.push(o);});
@@ -3620,7 +3620,7 @@
         }
         function closeLearning(restore=true){
             if(!learning.mode)return;
-            if(cardioLab)closeCardioLab(false);
+            if(cardioLab)closeCardioLab(false);if(humanRespLab)closeHumanRespLab(false);
             if(learning.lab){scene.remove(learning.lab.group);learning.lab.dispose();learning.lab=null;}
             learning.ride=null;
             if(learning.saved){controls.enabled=learning.saved.controlsEnabled;controls.autoRotate=learning.saved.autoRotate;camera.near=learning.saved.near;camera.up.set(0,1,0);camera.updateProjectionMatrix();}
@@ -4535,7 +4535,10 @@
           const brain=E('brain','Brain','organs','head','Coordinates nervous activity and processes sensory information.',[0,6.85,0]);group.add(brain);for(const sign of [-1,1]){sculpt(brain,'human_brain',[sign*.30,6.87,0],[.43,.67,.58],brainMat);}
           const lungs=E('lungs','Lungs','organs','chest','Alveoli provide a surface for gas exchange.',[0,3.6,.15]),lungParts=[];
           for(const sign of [-1,1]){const o=sculpt(lungs,'human_lung',[sign*.79,3.48,.08],[.65,1.13,.55],pink);if(sign===1)o.rotation.y=Math.PI;lungParts.push(o);}
-          const trachea=E('trachea','Trachea and bronchi','organs','chest','Conduct air from the larynx into the lungs.',[0,4.9,.13]);tube(trachea,[[0,5.85,.14],[0,4.95,.15],[0,4.35,.17]],.115,cart);for(const sign of [-1,1])tube(trachea,[[0,4.35,.17],[sign*.42,4.10,.19],[sign*.76,3.72,.19]],.092,cart);
+          const trachea=E('trachea','Trachea and bronchi','organs','chest','Conduct air from the larynx into the lungs; smaller bronchioles carry air towards alveoli.',[0,4.9,.13]);tube(trachea,[[0,5.85,.14],[0,4.95,.15],[0,4.35,.17]],.115,cart);
+          for(let i=0;i<12;i++){const ring=mesh(trachea,new THREE.TorusGeometry(.113,.017,8,24),cart);ring.rotation.x=Math.PI/2;ring.position.set(0,5.75-i*.115,.15);}
+          for(const sign of [-1,1]){tube(trachea,[[0,4.35,.17],[sign*.42,4.10,.19],[sign*.76,3.72,.19]],.092,cart);
+            for(const [x,y,z] of [[.92,4.34,.17],[1.13,3.65,.22],[.91,2.92,.14]]){tube(trachea,[[sign*.76,3.72,.19],[sign*(x-.12),(y+3.72)/2,z],[sign*x,y,z]],.052,cart);for(const offset of [-1,1])tube(trachea,[[sign*x,y,z],[sign*(x+.12),y+offset*.14,z+.03],[sign*(x+.20),y+offset*.24,z+.08]],.024,cart);}}
           const heart=E('heart','Heart','organs','chest','Pumps blood through pulmonary and systemic circulations.',[.26,3.05,.53]);const heartBeat=new THREE.Group();heart.add(heartBeat);heartBeat.position.set(.24,3.13,.49);const h=sculpt(heartBeat,'human_heart',[.03,-.06,0],[.57,.70,.43],heartMat);h.rotation.z=.32;oval(heartBeat,[-.29,.36,.03],[.25,.24,.25],heartMat);oval(heartBeat,[.27,.39,0],[.22,.23,.23],heartMat);
           tube(heartBeat,[[.01,.45,.35],[-.04,.16,.43],[.18,-.23,.37],[.30,-.53,.19]],.035,artery);tube(heartBeat,[[-.42,.06,.24],[-.20,.03,.41],[.17,-.10,.42]],.026,artery);
           const diaphragm=E('diaphragm','Diaphragm','organs','chest','Contracts and flattens during inspiration to increase thoracic volume.',[0,2.27,.12]);const diaphragmMesh=oval(diaphragm,[0,2.23,.05],[1.20,.17,.68],tendon);
@@ -4667,14 +4670,14 @@
         // V21 magnified cardiovascular lab; the atlas is retained while the lab is open.
         let cardioLab=null;
         function openCardioLab(){
-          if(learning.mode!=='human'||!learning.lab||cardioLab)return;
+          if(learning.mode!=='human'||!learning.lab||cardioLab||humanRespLab)return;
           cardioLab=buildCardioLab();scene.add(cardioLab.group);learning.lab.group.visible=false;
-          for(const id of ['humanWorkspaceContent','humanQuick','humanHeartLab'])lid(id).classList.add('hidden');
+          for(const id of ['humanWorkspaceContent','humanQuick','humanHeartLab','humanRespLab'])lid(id).classList.add('hidden');
           lid('humanCardioControls').classList.remove('hidden');lid('cardioLabels').checked=true;lid('cardioFollow').checked=false;lid('cardioSpeed').value=100;lid('cardioRideInside').checked=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;cardioLab.choose('heart');
         }
         function closeCardioLab(restore=true){
           if(!cardioLab)return;scene.remove(cardioLab.group);cardioLab.dispose();cardioLab=null;
-          for(const id of ['humanWorkspaceContent','humanQuick','humanHeartLab'])lid(id).classList.remove('hidden');
+          for(const id of ['humanWorkspaceContent','humanQuick','humanHeartLab','humanRespLab'])lid(id).classList.remove('hidden');
           lid('humanCardioControls').classList.add('hidden');if(restore&&learning.lab){learning.lab.group.visible=true;humanFocus(lid('humanRegion').value);}
         }
         function buildCardioLab(){
@@ -4883,6 +4886,124 @@
         lid('humanHeartLab').addEventListener('click',openCardioLab);lid('cardioExit').addEventListener('click',()=>closeCardioLab());
         document.querySelectorAll('[data-cardio-scene]').forEach(b=>b.addEventListener('click',()=>cardioLab?.choose(b.dataset.cardioScene)));
         lid('cardioPlay').addEventListener('click',()=>cardioLab?.toggle());lid('cardioBack').addEventListener('click',()=>cardioLab?.advance(-1));lid('cardioNext').addEventListener('click',()=>cardioLab?.advance(1));lid('cardioReset').addEventListener('click',()=>cardioLab?.restart());lid('cardioRideProgress').addEventListener('input',e=>cardioLab?.seek(Number(e.target.value)/1000));lid('cardioRideInside').addEventListener('change',()=>cardioLab?.focus());
+
+
+        // V26 human respiratory studio. Independent of cardiovascular lab and whole-body selection.
+        let humanRespLab=null;
+        function openHumanRespLab(){
+          if(learning.mode!=='human'||!learning.lab||cardioLab||humanRespLab)return;
+          humanRespLab=buildHumanRespLab();scene.add(humanRespLab.group);learning.lab.group.visible=false;
+          for(const id of ['humanWorkspaceContent','humanQuick','humanHeartLab','humanRespLab'])lid(id).classList.add('hidden');
+          lid('humanRespControls').classList.remove('hidden');lid('respHumanRate').value=12;lid('respHumanDepth').value=55;lid('respHumanCut').checked=true;lid('respHumanLabels').checked=true;lid('respHumanInside').checked=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;lid('respHumanExportStatus').textContent='';humanRespLab.choose('lungs');
+        }
+        function closeHumanRespLab(restore=true){
+          if(!humanRespLab)return;scene.remove(humanRespLab.group);humanRespLab.dispose();humanRespLab=null;
+          for(const id of ['humanWorkspaceContent','humanQuick','humanHeartLab','humanRespLab'])lid(id).classList.remove('hidden');
+          lid('humanRespControls').classList.add('hidden');if(restore&&learning.lab){learning.lab.group.visible=true;humanFocus(lid('humanRegion').value);}
+        }
+        function buildHumanRespLab(){
+          const group=new THREE.Group(),geos=new Set(),mats=new Set(),textures=new Set(),V=(x,y,z)=>new THREE.Vector3(x,y,z),near=camera.near;
+          const chest=new THREE.Group(),alveoli=new THREE.Group(),ride=new THREE.Group();group.add(chest,alveoli,ride);
+          const material=(color,opts={})=>{const m=new THREE.MeshPhysicalMaterial({color,roughness:.6,...opts});mats.add(m);return m;};
+          const lungM=material(0xc17c7e,{side:THREE.DoubleSide,transparent:true,opacity:.32,depthWrite:false}),airwayM=material(0xcda7a0,{roughness:.53}),cartM=material(0xe1d0b8),fissureM=material(0x975858),diaphM=material(0x9d4946),boneM=material(0xe6d4b5),interM=material(0xb7534c),alveolusM=material(0xdba8a0,{transparent:true,opacity:.34,depthWrite:false,side:THREE.DoubleSide}),poorM=material(0x517eb9),richM=material(0xc94b44),o2=material(0x64e6d3,{emissive:0x236f5f}),co2=material(0xeeb65d,{emissive:0x76501f});
+          function mesh(g,geo,m){geos.add(geo);const o=new THREE.Mesh(geo,m);g.add(o);return o;}
+          const sphere=new THREE.SphereGeometry(1,24,16);
+          function oval(g,p,scale,m){const o=mesh(g,sphere,m);o.position.set(...p);o.scale.set(...scale);return o;}
+          function curve(pts){return new THREE.CatmullRomCurve3(pts.map(p=>V(...p)));}
+          function tube(g,pts,r,m){const c=curve(pts);return mesh(g,new THREE.TubeGeometry(c,Math.max(16,pts.length*8),r,10,false),m);}
+          const labels=[];
+          function label(g,name,p,w=2){const c=document.createElement('canvas');c.width=512;c.height=100;const x=c.getContext('2d');x.fillStyle='#142635';x.fillRect(0,0,512,100);x.fillStyle='#fff';x.font='bold 32px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText(name,256,50,490);const t=new THREE.CanvasTexture(c);textures.add(t);const m=new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true});mats.add(m);const o=new THREE.Sprite(m);o.position.set(...p);o.scale.set(w,w*.195,1);o.renderOrder=20;g.add(o);labels.push(o);return o;}
+          const light=new THREE.DirectionalLight(0xffe9db,1.5);light.position.set(5,8,8);group.add(new THREE.HemisphereLight(0xfff0e5,0x435366,1.1),light);
+          // Lobed asymmetric lung surface: patient's right is viewer's left.
+          const lungGroups=[],branches=[],terminals=[],fissures=[];
+          function lobe(g,center,scale,side){
+            const p=[],u=[],ind=[],n=36,k=48;
+            for(let i=0;i<=n;i++){const th=i/n*Math.PI;for(let j=0;j<=k;j++){const a=j/k*Math.PI*2,ss=Math.sin(th),shape=1+.035*Math.cos(a*5+th*2);let x=Math.cos(a)*ss*shape,y=Math.cos(th),z=Math.sin(a)*ss*shape;x*=.84+.16*(1-y)/2;if(side===1&&x<0&&y<.45&&y>-.65)x*=.80;
+              p.push(x*scale[0]+center[0],y*scale[1]+center[1],z*scale[2]+center[2]);u.push(j/k,i/n);if(i<n&&j<k){const q=i*(k+1)+j;ind.push(q,q+k+1,q+1,q+1,q+k+1,q+k+2);}}}
+            const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(p,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));geo.setIndex(ind);geo.computeVertexNormals();return mesh(g,geo,lungM);
+          }
+          const trunk=[[0,4.6,0],[0,3.8,0],[0,2.9,0]];tube(chest,trunk,.24,airwayM);
+          for(let i=0;i<11;i++){const o=mesh(chest,new THREE.TorusGeometry(.245,.036,8,26,Math.PI*1.65),cartM);o.rotation.x=Math.PI/2;o.rotation.z=.35;o.position.set(0,4.49-i*.14,0);}
+          label(chest,'Trachea',[0,4.95,.4],1.6);
+          for(const sign of [-1,1]){
+            const g=new THREE.Group();g.position.set(sign*1.65,0,0);chest.add(g);lungGroups.push(g);
+            if(sign===-1){lobe(g,[0,1.65,-.10],[1.30,1.50,1.04],sign);lobe(g,[-.12,.20,.22],[1.40,.81,1.05],sign);lobe(g,[-.04,-1.15,-.05],[1.49,1.12,1.13],sign);}
+            else{lobe(g,[.08,1.39,.04],[1.29,1.74,1.07],sign);lobe(g,[.11,-.91,-.04],[1.43,1.36,1.11],sign);}
+            // Main bronchus anchored near carina; branching geometry in lung-local space.
+            const root=[-sign*1.65,2.9,0],hilum=[-sign*.40,1.16,0];tube(g,[root,[-sign*.83,2.07,.04],hilum],.19,airwayM);
+            const ends=sign===-1?[[0,2.16,-.12],[sign*.58,.30,.30],[sign*.37,-1.08,-.14]]:[[sign*.17,2.12,.03],[sign*.40,-1.02,-.10]];
+            function branch(a,b,r,depth,seed){
+              const mid=a.map((v,i)=>(v+b[i])*.5);mid[2]+=.08*Math.sin(seed);const pts=[a,mid,b];tube(g,pts,r,airwayM);branches.push({g,curve:curve(pts),depth});
+              if(depth===3){terminals.push({g,point:b});return;}
+              for(const k of [-1,1]){const next=[Math.max(-1.15,Math.min(1.15,b[0]+k*(.34-depth*.065))),Math.max(-2.00,Math.min(2.64,b[1]+(b[1]>1?.24:-.24)+k*.13)),Math.max(-.80,Math.min(.80,b[2]+k*(.34-depth*.06)))];branch(b,next,r*.61,depth+1,seed*2+k);}
+            }
+            ends.forEach((b,i)=>branch(hilum,b,.13,0,i+4));
+            label(g,sign===-1?'Right lung · 3 lobes':'Left lung · 2 lobes',[0,3.0,1],2.4);
+          }
+          label(chest,'Main bronchi',[0,2.55,1.2],1.85);label(chest,'Bronchioles',[2.62,.95,1.35],1.75);
+          const thorax=new THREE.Group();chest.add(thorax);const ribs=[];
+          for(const sign of [-1,1])for(let i=0;i<10;i++){const y=3.07-i*.48,w=2.60+.50*Math.sin((i+1)/11*Math.PI),rib=new THREE.Group();thorax.add(rib);rib.position.y=y;ribs.push({rib,y});
+            const pts=[[sign*.16,0,-1.13],[sign*w*.73,-.07,-1.16],[sign*w,-.22,0],[sign*w*.70,-.36,1.18],[sign*.25,-.40,1.3]];tube(rib,pts,.077,boneM);
+            if(i<9)for(let j=0;j<5;j++){const a=pts[j],b=[a[0]*1.01,a[1]-.39,a[2]];tube(rib,[a,[a[0],a[1]-.20,a[2]],b],.065,interM);}}
+          const diaphragm=new THREE.Group();thorax.add(diaphragm);const dome=oval(diaphragm,[0,-2.34,0],[3.16,.45,1.38],diaphM);label(thorax,'Diaphragm',[0,-3.04,1],1.85);label(thorax,'Intercostal muscles',[-2.68,1.0,1.5],2.3);
+          // Magnified alveolar duct and sac, wrapping capillary mesh and exchange.
+          const sac=new THREE.Group();alveoli.add(sac);tube(sac,[[-3.4,1.9,-.2],[-2.4,1.0,-.2],[-1.2,.45,-.20]],.34,airwayM);
+          const sacs=[[-1.55,.45,0,.82],[-.25,.88,-.30,.92],[1.05,.65,-.15,.85],[1.63,-.38,-.40,.77],[.15,-.55,.14,.97],[-1.25,-.78,-.30,.80]];
+          for(const [x,y,z,r] of sacs){oval(sac,[x,y,z],[r,r*.87,r*.81],alveolusM);tube(sac,[[-1.2,.45,-.20],[(x-1.2)*.5,(y+.45)*.5,z], [x,y,z]],.14,airwayM);}
+          const capPath=[[-3.4,-1.65,.48],[-2.1,-1.23,.66],[-1.65,-.25,.85],[-.72,.30,1.10],[.32,-.20,1.18],[1.27,.45,.9],[2.38,-.10,.75],[3.35,-1.45,.48]],capCurve=curve(capPath);
+          const capGeo=new THREE.TubeGeometry(capCurve,128,.13,12,false),col=[],aCol=new THREE.Color(0x517eb9),bCol=new THREE.Color(0xd24c45);
+          for(let i=0;i<capGeo.attributes.uv.count;i++){const t=capGeo.attributes.uv.getX(i),c=aCol.clone().lerp(bCol,t);col.push(c.r,c.g,c.b);}capGeo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));mesh(alveoli,capGeo,material(0xffffff,{vertexColors:true}));
+          for(let i=1;i<capPath.length-1;i++){const p=capPath[i];tube(alveoli,[p,[p[0],p[1]+.65,p[2]-.25],[p[0]+.38,p[1]+.92,p[2]-.40]],.045,i<4?poorM:richM);}
+          label(alveoli,'Alveolar duct',[-2.4,2.05,.75],1.9);label(alveoli,'Alveolar sacs',[.6,2.0,.6],1.85);label(alveoli,'Thin exchange barrier',[0,.45,1.55],2.15);label(alveoli,'Oxygen-poor blood',[-2.25,-2.05,.9],2.3);label(alveoli,'Oxygen-rich blood',[2.25,-2.05,.9],2.3);label(alveoli,'O₂ into blood',[-1.45,-.22,1.7],1.6);label(alveoli,'CO₂ into air',[1.6,-.22,1.7],1.65);
+          const cells=[];for(let i=0;i<18;i++){const o=oval(alveoli,[0,0,0],[.12,.055,.12],material(0xa93735));cells.push(o);}
+          const gas=[];for(let i=0;i<24;i++){const isO=i%2===0,o=oval(alveoli,[0,0,0],[.055,.055,.055],isO?o2:co2);gas.push({o,isO,i});}
+          const breathDots=[];for(let i=0;i<28;i++){const o=oval(chest,[0,0,0],[.045,.045,.045],o2),b=branches[(i*7)%branches.length];breathDots.push({o,b,i});}
+          // Independent magnified connected airway route, not a literal body-scale fly-through.
+          const routePts=[[0,0,6],[0,0,2],[0,-.3,-2],[1.0,-1,-5],[3.1,-1.5,-8],[4.4,-2.3,-11],[5.4,-2.8,-14],[6.2,-3.2,-17]],route=curve(routePts),N=210,S=28,frame=route.computeFrenetFrames(N,false);
+          const rideGeo=new THREE.BufferGeometry(),pos=[],uv=[],idx=[];
+          function rideRadius(t){return 1.0-.58*t+.07*Math.sin(t*13);}
+          for(let i=0;i<=N;i++){const t=i/N,p=route.getPointAt(t),r=rideRadius(t);for(let j=0;j<=S;j++){const a=j/S*Math.PI*2,q=p.clone().addScaledVector(frame.normals[i],Math.cos(a)*r).addScaledVector(frame.binormals[i],Math.sin(a)*r);pos.push(q.x,q.y,q.z);uv.push(j/S,t);if(i<N&&j<S){const k=i*(S+1)+j;idx.push(k,k+S+1,k+1,k+1,k+S+1,k+S+2);}}}
+          rideGeo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));rideGeo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));rideGeo.setIndex(idx);rideGeo.computeVertexNormals();
+          const rideM=material(0xa66a63,{side:THREE.DoubleSide,transparent:true,opacity:.45,depthWrite:false,emissive:0x2f1512});mesh(ride,rideGeo,rideM);
+          for(let i=0;i<13;i++){const t=i*.035,p=route.getPointAt(t),r=rideRadius(t),o=mesh(ride,new THREE.TorusGeometry(r*.96,.035,8,32),cartM);o.position.copy(p);o.quaternion.setFromUnitVectors(V(0,0,1),route.getTangentAt(t));}
+          const end=route.getPointAt(1);for(let i=0;i<7;i++){const a=i/7*Math.PI*2;oval(ride,[end.x+.55*Math.cos(a),end.y+.55*Math.sin(a),end.z-.65],[.50,.50,.50],alveolusM);}
+          const rideLight=new THREE.PointLight(0xffdbc9,2.2,8,1.3);ride.add(rideLight);const rideMarker=oval(ride,[0,0,0],[.14,.14,.14],o2);
+          const rideLabels=[];for(const [t,n] of [[0,'Trachea'],[.26,'Main bronchus'],[.51,'Smaller bronchus'],[.72,'Bronchiole'],[.93,'Alveolar duct and sac']]){const p=route.getPointAt(t);rideLabels.push(label(ride,n,[p.x,p.y+1.6,p.z],2.2));}
+          let mode='lungs',time=0,progress=0,playing=true,lastInside=null;
+          const names={lungs:'Lungs and branching airways',breathing:'Ventilation mechanics',alveoli:'Alveoli and gas exchange',journey:'Airway journey'};
+          const explanations={lungs:'The right lung has three lobes and the left has two. Air travels through the trachea, bronchi and smaller bronchioles to alveoli.',breathing:'During inspiration the diaphragm contracts and flattens; external intercostal muscles lift the ribs up and out. Thoracic volume increases, pressure falls and air enters. Quiet expiration reverses these changes.',alveoli:'Alveoli provide a large surface area and a short diffusion distance. Oxygen diffuses into blood and carbon dioxide diffuses into alveolar air down their respective partial-pressure gradients.',journey:'Travel through a representative airway from trachea to bronchus, bronchiole and alveolar sac. The tube widths are magnified for viewing.'};
+          function restoreCamera(){camera.near=near;camera.updateProjectionMatrix();camera.up.set(0,1,0);controls.enabled=true;avianCameraTransition=null;lastInside=null;}
+          function focus(){if(mode==='journey'){const inside=lid('respHumanInside').checked;camera.near=inside?.025:near;camera.updateProjectionMatrix();controls.enabled=!inside;lastInside=inside;if(!inside)focusAvianCamera(V(2,-1,-5),V(13,12,17),false);return;}
+            const target=mode==='alveoli'?V(0,0,0):V(0,1,0),height=mode==='alveoli'?5.4:8.5,d=Math.max(height/(2*Math.tan(camera.fov*Math.PI/360)),8/(2*Math.tan(camera.fov*Math.PI/360)*Math.max(.15,camera.aspect)))+2;focusAvianCamera(target,target.clone().add(V(0,0,d)),false);}
+          function choose(v){restoreCamera();mode=v;time=0;progress=0;playing=!(v==='journey'&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);chest.visible=v==='lungs'||v==='breathing';thorax.visible=v==='breathing';alveoli.visible=v==='alveoli';ride.visible=v==='journey';lid('respHumanRideTools').classList.toggle('hidden',v!=='journey');lid('respHumanStage').textContent=names[v];lid('respHumanExplain').textContent=explanations[v];lid('respHumanPlay').textContent=playing?'Pause':'Play';document.querySelectorAll('[data-resp-view]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.respView===v));b.style.background=b.dataset.respView===v?'#126560':'';});focus();update(0);}
+          function update(dt){dt=Math.min(.07,Math.max(0,dt));const rate=Number(lid('respHumanRate').value),depth=Number(lid('respHumanDepth').value)/100;if(playing){time+=dt;if(mode==='journey')progress=Math.min(1,progress+dt*.035);}
+            lid('respHumanRateValue').textContent=rate;const cycle=(time*rate/60)%1,amount=(1-Math.cos(2*Math.PI*cycle))/2,inspire=cycle<.5,expand=1+.10*depth*amount;
+            for(const g of lungGroups)g.scale.set(expand,1+.13*depth*amount,expand);
+            for(const {rib,y} of ribs){rib.position.y=y+.16*depth*amount;rib.scale.set(1+.07*depth*amount,1,1+.07*depth*amount);}
+            dome.position.y=-2.34-.30*depth*amount;dome.scale.y=.45-.26*depth*amount;sac.scale.setScalar(1+.07*depth*amount);
+            const transparent=lid('respHumanCut').checked;if(lungM.transparent!==transparent||lungM.opacity!==(transparent?.30:1)){lungM.transparent=transparent;lungM.opacity=transparent?.30:1;lungM.depthWrite=!transparent;lungM.needsUpdate=true;}
+            for(const {o,b,i} of breathDots){const t=(time*.45+i/28)%1,p=b.curve.getPointAt(inspire?t:1-t);o.position.copy(p);b.g.localToWorld(o.position);chest.worldToLocal(o.position);o.material=inspire?o2:co2;}
+            for(let i=0;i<cells.length;i++)cells[i].position.copy(capCurve.getPointAt((time*.19+i/cells.length)%1));
+            for(const g of gas){const t=(time*.45+g.i*.17)%1,x=-.85+(g.i%6)*.33;g.o.position.set(x,g.isO?.92-t*1.22:-.30+t*1.22,.55+t*.52);}
+            labels.forEach(o=>o.visible=lid('respHumanLabels').checked);
+            if(mode==='journey'){
+              const inside=lid('respHumanInside').checked;if(inside!==lastInside)focus();
+              rideM.opacity=inside?1:.42;rideM.depthWrite=inside;rideMarker.visible=!inside;rideLabels.forEach(o=>o.visible=!inside&&lid('respHumanLabels').checked);
+              const t=Math.min(.995,progress),p=route.getPointAt(t),look=route.getPointAt(Math.min(1,t+.035));rideMarker.position.copy(p);rideLight.position.copy(p);if(inside){camera.position.copy(p);camera.up.set(0,1,0);controls.target.copy(look);camera.lookAt(look);}
+              const i=t<.22?0:t<.45?1:t<.69?2:t<.88?3:4;
+              lid('respHumanPhase').textContent=['Trachea','Main bronchus','Smaller bronchus','Bronchiole','Alveolar duct and sac'][i]+' · '+Math.round(progress*100)+'%';lid('respHumanProgress').value=Math.round(progress*1000);if(progress>=1&&playing){playing=false;lid('respHumanPlay').textContent='Play';}
+            }else if(mode==='alveoli')lid('respHumanPhase').textContent='Teal: oxygen into blood · Amber: carbon dioxide into air';
+            else lid('respHumanPhase').textContent=(inspire?'Inspiration · thoracic volume increases, pressure decreases':'Expiration · thoracic volume decreases, pressure increases')+' · '+rate+' breaths/min';
+          }
+          function exportModel(){const saved=mode,oldTime=time;time=0;group.updateMatrixWorld(true);const data={schema:1,muscles:[]},v=V(0,0,0);
+            for(const [name,g] of [['Lungs and airways',chest],['Alveolar exchange',alveoli]]){const item={id:name.toLowerCase().replace(/ /g,'_'),name,depth:name==='Lungs and airways'?'lungs':'alveoli',parts:[]};
+              g.traverse(o=>{if(!o.isMesh||!o.geometry.attributes.position)return;const p=o.geometry.attributes.position,uv=o.geometry.attributes.uv,position=[],tex=[];for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);position.push(v.x,v.y,v.z);tex.push(uv?uv.getX(i):0,uv?uv.getY(i):0);}const index=o.geometry.index?Array.from(o.geometry.index.array):Array.from({length:p.count},(_,i)=>i);item.parts.push({position,uv:tex,index,color:o.material.color?o.material.color.getHex():0xffffff});});data.muscles.push(item);}
+            const url=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='human_respiratory_atlas.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);time=oldTime;lid('respHumanExportStatus').textContent='Exported. Run BUILD_RESPIRATORY_IN_BLENDER.bat.';}
+          return {group,choose,focus,update,exportModel,seek(v){progress=Math.max(0,Math.min(1,v));update(0);},toggle(){if(progress>=1&&mode==='journey')progress=0;playing=!playing;lid('respHumanPlay').textContent=playing?'Pause':'Play';},reset(){choose(mode);},dispose(){restoreCamera();geos.forEach(g=>g.dispose());mats.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());}};
+        }
+        lid('humanRespLab').addEventListener('click',openHumanRespLab);lid('respHumanExit').addEventListener('click',()=>closeHumanRespLab());
+        document.querySelectorAll('[data-resp-view]').forEach(b=>b.addEventListener('click',()=>humanRespLab?.choose(b.dataset.respView)));
+        lid('respHumanPlay').addEventListener('click',()=>humanRespLab?.toggle());lid('respHumanReset').addEventListener('click',()=>humanRespLab?.reset());lid('respHumanProgress').addEventListener('input',e=>humanRespLab?.seek(Number(e.target.value)/1000));lid('respHumanInside').addEventListener('change',()=>humanRespLab?.focus());lid('respHumanExport').addEventListener('click',()=>{try{humanRespLab?.exportModel();}catch(e){lid('respHumanExportStatus').textContent='Export failed: '+e.message;}});
 
         function buildHbLab(){
             const group=new THREE.Group(),geos=new Set(),mats=new Set(),V=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -5285,7 +5406,7 @@
             try {
                 updateVisibility(); 
 
-                if(cardioLab)cardioLab.update(delta);else if (learning.lab) learning.lab.update(delta);
+                if(humanRespLab)humanRespLab.update(delta);else if(cardioLab)cardioLab.update(delta);else if (learning.lab) learning.lab.update(delta);
                 else if (currentRig) currentRig.update(animationTime);
                 
                 if (explodeFactor === 0 && !isZenMode) {
@@ -5415,7 +5536,7 @@
             camera.aspect = width / height;
             camera.updateProjectionMatrix();
             renderer.setSize(width, height);
-            if(cardioLab)cardioLab.focus();else if(learning.mode==='human'&&learning.lab)humanFocus(lid('humanRegion').value);
+            if(humanRespLab)humanRespLab.focus();else if(cardioLab)cardioLab.focus();else if(learning.mode==='human'&&learning.lab)humanFocus(lid('humanRegion').value);
         }
         window.addEventListener('resize', handleResize);
 
