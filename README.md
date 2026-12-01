@@ -1,4 +1,4 @@
-# Avian Anatomy Studio V8
+# Avian Anatomy Studio V9
 
 Interactive anatomy and biomechanics explorer. The repository includes editable Blender models, a GLB gallery, the original mesh library and the browser application.
 
@@ -30,3 +30,6 @@ Select Avian Flight and use Tissue exploration to remove feathers, expose 19 sch
 Choose Joint laboratory to manipulate a schematic avian elbow, compare articular cartilage with the joint capsule and inspect radio-ulnar ligament bridges. Choose Bone laboratory to explore a long-bone cutaway with a movable section, compact cortical wall, trabecular lattice and air-filled versus marrow-filled cavity. The models are deliberately magnified and not specimen-accurate or mechanical simulations. Actual humeral pneumaticity varies across birds. The elbow is a simplified articulation, not a human collateral-ligament model.
 
 References: https://pmc.ncbi.nlm.nih.gov/articles/PMC10015330/ and https://doi.org/10.1080/01652176.2014.905731 .
+
+## V9 external appearance and studio lighting
+In Tissue exploration, External wing shows the articulated one-wing model with skin and layered flight feathers, plus 200 lightweight instanced coverts on both surfaces. Skin & patagium removes feathers to expose an approximate skin envelope and a dynamically shaped leading-edge fold. The Natural studio, Surface detail and Bright classroom presets adjust lighting; Shadows may be turned off for performance. View changes use a short camera transition that stops when the camera is manually moved. Switching away from the avian model releases its owned GPU resources. The base Blender GLB workflow is unchanged; the new surface layers and detail maps are generated in the browser. This is an educational reconstruction rather than a species-specific or whole-bird scan. Use OPEN_STUDIO.bat, not the older generated standalone file. Syntax and DOM references checked; desktop rendering must be confirmed.
