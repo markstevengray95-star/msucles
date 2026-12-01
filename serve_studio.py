@@ -9,6 +9,8 @@ import webbrowser
 root = Path(__file__).resolve().parent
 server = ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=str(root)))
 url = f"http://127.0.0.1:{server.server_port}/index.html"
+if os.environ.get("ANATOMY_START_VIEW") == "lungs":
+    url += "?view=lungs"
 print("Avian Anatomy Studio:", url, flush=True)
 print("If no browser opens, copy the address above into Chrome or Edge.", flush=True)
 print("Keep this window open while using the app. Press Ctrl+C to stop.", flush=True)
