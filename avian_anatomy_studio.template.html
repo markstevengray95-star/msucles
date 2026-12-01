@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Avian Anatomy Studio V17 | AQA Science</title>
+    <title>Avian Anatomy Studio V18 | AQA Science</title>
 <script id="avianMeshLibrary" type="application/json">__AVIAN_MESH_LIBRARY__</script>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -257,6 +257,7 @@
                         <button id="learningResp" class="bg-emerald-800 hover:bg-emerald-700 rounded px-2 py-2">Cellular respiration</button>
                         <button id="learningNeural" class="bg-indigo-800 hover:bg-indigo-700 rounded px-2 py-2">Nervous system &amp; muscle control</button>
                         <button id="learningBiomech" class="bg-amber-800 hover:bg-amber-700 rounded px-2 py-2">Biomechanics laboratory</button>
+                        <button id="learningInjury" class="col-span-2 bg-rose-800 hover:bg-rose-700 rounded px-2 py-2">Injury &amp; recovery laboratory</button>
                     </div>
                     <div id="learningContent" class="hidden rounded border border-slate-600 bg-slate-900/80 p-2 space-y-2">
                         <div class="flex items-center justify-between gap-2"><span id="learningTitle" class="text-sky-200 font-semibold"></span><button id="learningClose" class="text-slate-300 hover:text-white rounded px-1" aria-label="Close learning studio">Close</button></div>
@@ -280,7 +281,20 @@
                             <button id="hbPreset" class="w-full rounded bg-slate-700 px-2 py-1.5">Compare low oxygen</button>
                             <div class="text-[10px] text-slate-400">Four coloured globin subunits · gold haem sites · teal oxygen pairs. One idealised molecule, not a measured dissociation curve.</div>
                         </div>
-                        <div id="bioControls" class="hidden space-y-2">
+                        <div id="injuryControls" class="hidden space-y-2">
+<label for="injuryStage">Compare healthy and affected tissues</label>
+<select id="injuryStage" class="w-full rounded bg-slate-800 border border-slate-600 px-2 py-1.5"><option value="muscle">Muscle strain / tear</option><option value="tendon">Tendon injury</option><option value="bone">Fracture and bone repair</option><option value="ligament">ACL injury and stability</option><option value="cartilage">Osteoarthritis</option><option value="recovery">Recovery and function</option></select>
+<div id="injurySeverityRow"><label for="injurySeverity">Illustrative extent of tissue damage</label><input id="injurySeverity" type="range" min="0" max="100" value="55" class="w-full accent-rose-400"></div>
+<div id="injuryHealingRow"><label for="injuryHealing">Healing stage (not elapsed time)</label><select id="injuryHealing" class="w-full bg-slate-800 rounded p-1"><option value="0">Initial injury</option><option value="1">Inflammatory response</option><option value="2">Repair / new tissue</option><option value="3">Remodelling</option></select></div>
+<div id="injuryLoadRow" class="hidden"><label for="injuryLoad">Illustrative movement demand</label><input id="injuryLoad" type="range" min="0" max="100" value="40" class="w-full accent-amber-400"></div>
+<div class="flex gap-1"><button id="injuryPlay" class="flex-1 rounded bg-slate-700 py-1.5">Pause</button><button id="injuryReset" class="flex-1 rounded bg-slate-700 py-1.5">Reset</button></div>
+<label class="flex items-center gap-2"><input id="injuryLabels" type="checkbox" checked class="accent-rose-400"> Show anatomy labels</label>
+<div id="injuryLegend" class="text-[10px] leading-relaxed text-slate-300"></div>
+<div id="injuryReadout" class="rounded bg-slate-800 p-2 text-rose-100 leading-relaxed"></div>
+<div id="injuryQuestion"></div><div id="injuryChoices" class="space-y-1"></div><div id="injuryFeedback" role="status" class="text-slate-200"></div>
+<div class="text-[10px] text-slate-400">Educational human anatomy model. Not a diagnosis, injury grade, recovery timetable or rehabilitation prescription.</div>
+</div>
+<div id="bioControls" class="hidden space-y-2">
 <label for="bioStage">Investigation</label><select id="bioStage" class="w-full rounded bg-slate-800 border border-slate-600 px-2 py-1.5"><option value="lever">Levers and moments</option><option value="balance">Centre of mass and balance</option><option value="walking">Walking · ground reaction forces</option><option value="jump">Jumping · projectile motion</option><option value="fluid">Flight and swimming · fluid forces</option><option value="compare">Comparative locomotion</option></select>
 <div id="bioLeverControls" class="space-y-1">
 <label for="bioClass">Lever class</label><select id="bioClass" class="w-full bg-slate-800 rounded p-1"><option value="1">First · fulcrum between</option><option value="2">Second · load between</option><option value="3" selected>Third · effort between</option></select>
@@ -3577,12 +3591,13 @@
         }
         function renderLearning(){
             const mode=learning.mode;
-            ['learningNav','learningAnswers','learningMicroControls','learningFeedback','rideControls','hbControls','respLabControls','neuralControls','bioControls'].forEach(id=>lid(id).classList.add('hidden'));
+            ['learningNav','learningAnswers','learningMicroControls','learningFeedback','rideControls','hbControls','respLabControls','neuralControls','bioControls','injuryControls'].forEach(id=>lid(id).classList.add('hidden'));
             const body=lid('learningBody'),title=lid('learningTitle');body.replaceChildren();
             if(mode==='journey'||mode==='dissection'){
                 const steps=lessonSteps(),step=steps[learning.index];title.textContent=(mode==='journey'?'Oxygen journey':'Guided dissection')+' · '+step[0];body.textContent=step[1];
                 lid('learningNav').classList.remove('hidden');lid('learningProgress').textContent=(learning.index+1)+' / '+steps.length;
                 lid('learningBack').disabled=learning.index===0;lid('learningNext').disabled=false;lid('learningNext').textContent=learning.index===steps.length-1?'Finish':'Next';if(mode==='journey')applyJourneyStep();else applyDissectionStep();
+            }else if(mode==='injury'){lid('injuryControls').classList.remove('hidden');renderInjuryStage();
             }else if(mode==='biomech'){lid('bioControls').classList.remove('hidden');renderBioStage();
             }else if(mode==='neural'){lid('neuralControls').classList.remove('hidden');renderNeuralStage();
             }else if(mode==='resp'){title.textContent='Cellular respiration laboratory';body.textContent='Explore the pathways that regenerate ATP in animal cells. Use the stage menu to investigate each process, and vary oxygen supply or exercise demand.';lid('respLabControls').classList.remove('hidden');renderRespStage();
@@ -4025,6 +4040,115 @@
           function update(delta){if(bioState.playing)bioState.time+=Math.min(.05,Math.max(0,delta));const v=run();if(v!==last){lid('bioReadout').textContent=v;last=v;}}
           return {group,update,dispose(){geos.forEach(g=>g.dispose());mats.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());}};
         }
+        // V18: teaching comparisons, not clinical simulations or exercise prescriptions.
+        const injuryData={
+          muscle:{title:'Muscle strain and fibre disruption',text:'A strain can disrupt muscle fibres and connective tissue. Inflammation, repair and remodelling overlap. Regenerating fibres and connective tissue can contribute to recovery, but outcomes depend on injury extent and location.',legend:'Red = muscle fibre bundles; cream = connective tissue; violet = illustrated damage; green = repairing tissue.',q:['What is disrupted in a muscle strain?',['Muscle fibres and associated tissue','Only the joint cartilage','Only the motor neurone'],0,'A strain can damage muscle fibres and connective tissue.']},
+          tendon:{title:'Tendon injury and collagen repair',text:'Tendons transmit muscle force to bone. Fibre disruption can reduce force transmission. In repair, cells deposit collagen; its organisation changes during remodelling. A healed tendon need not return to its original structure or strength.',legend:'Cream = aligned collagen bundles; violet = disruption; green = provisional repair tissue.',q:['What does a tendon connect?',['Bone to bone','Muscle to bone','Nerve to nerve'],1,'Tendons transmit muscle force to bone.']},
+          bone:{title:'Fracture and secondary bone healing',text:'A fracture interrupts bone continuity. Secondary healing commonly involves a haematoma, inflammation, soft callus, hard callus and remodelling. These processes overlap. Other forms of healing may occur with different fracture stability.',legend:'Ivory = cortical bone; gold = trabecular bone; violet = haematoma; green = soft callus; cream = mineralised callus.',q:['What provides an early bridge in secondary fracture healing?',['A soft callus','A new ligament','Articular cartilage from another joint'],0,'A soft callus can bridge the fracture before mineralised callus formation.']},
+          ligament:{title:'ACL injury and joint stability',text:'The anterior cruciate ligament helps restrain anterior translation of the tibia relative to the femur and contributes to rotational stability. A damaged ACL can alter joint mechanics. This schematic displacement is not a diagnostic laxity test.',legend:'Ivory = bone; blue = cartilage; cream = ACL; violet = interrupted fibres. Movement is deliberately exaggerated.',q:['Which structure helps restrain anterior tibial translation?',['Achilles tendon','Anterior cruciate ligament','Patella alone'],1,'The ACL helps restrain anterior translation and contributes to rotational stability.']},
+          cartilage:{title:'Osteoarthritis and articular cartilage',text:'Osteoarthritis is a whole-joint condition. Articular cartilage can thin and become irregular, while underlying bone and other tissues may change. Joint symptoms do not correspond perfectly to the appearance of structural damage.',legend:'Blue = articular cartilage; ivory = bone; gold = illustrated marginal bone changes. Severity is a visual control, not a clinical grade.',q:['Which statement best describes osteoarthritis?',['It is always a simple muscle tear','It involves multiple joint tissues','Cartilage changes predict pain exactly'],1,'Osteoarthritis affects multiple joint tissues and symptoms vary.']},
+          recovery:{title:'Recovery, movement and function',text:'Recovery involves biological healing and functional adaptation. Tissue continuity, coordination and the ability to meet movement demands are distinct. This comparison uses qualitative teaching indices only; it cannot determine safe loading or readiness for sport.',legend:'Red = muscle; cream = tendon; cyan = illustrative movement demand; green = relative functional illustration.',q:['Can an animation establish safe return to sport?',['Yes, from elapsed time alone','No, individual clinical and functional assessment is needed','Yes, from one pain score'],1,'Recovery and return decisions require individual assessment, not an illustrative model.']}
+        };
+        const injuryState={playing:true,time:0};
+        function injuryFrame(severity,stage,demand=0){
+          const damage=Math.max(0,Math.min(1,severity)),h=Math.max(0,Math.min(3,stage)),repair=[0,0,.52,.80][h];
+          return {damage,stage:h,gap:damage*(1-repair),inflammation:damage*[.65,1,.3,.05][h],bridge:damage*repair,continuity:1-damage*(1-repair),demand:Math.max(0,Math.min(1,demand))};
+        }
+        function renderInjuryStage(){
+          if(learning.mode!=='injury')return;
+          if(learning.lab){scene.remove(learning.lab.group);learning.lab.dispose();}
+          const stage=lid('injuryStage').value,d=injuryData[stage];
+          lid('learningTitle').textContent=d.title;lid('learningBody').textContent=d.text;lid('injuryLegend').textContent=d.legend;
+          const healing=['muscle','tendon','bone','recovery'].includes(stage);
+          lid('injuryHealingRow').classList.toggle('hidden',!healing);
+          lid('injuryLoadRow').classList.toggle('hidden',!['muscle','tendon','ligament','recovery'].includes(stage));
+          lid('injuryQuestion').textContent=d.q[0];lid('injuryFeedback').textContent='';const choices=lid('injuryChoices');choices.replaceChildren();
+          d.q[1].forEach((v,i)=>{const b=document.createElement('button');b.className='block w-full text-left bg-slate-700 hover:bg-slate-600 rounded px-2 py-1.5';b.textContent=v;b.addEventListener('click',()=>{const ok=i===d.q[2];lid('injuryFeedback').textContent=(ok?'Correct. ':'Not quite. ')+d.q[3];if(ok){b.classList.add('bg-emerald-800');[...choices.children].forEach(x=>x.disabled=true);}else b.classList.add('bg-rose-800');});choices.appendChild(b);});
+          injuryState.playing=true;injuryState.time=0;lid('injuryPlay').textContent='Pause';
+          learning.lab=buildInjuryLab(stage);scene.add(learning.lab.group);focusAvianCamera(new THREE.Vector3(0,0,0),new THREE.Vector3(2,2.1,Math.max(16,16/camera.aspect)),false);learning.lab.update(0);
+        }
+        lid('injuryStage').addEventListener('change',renderInjuryStage);
+        lid('injuryPlay').addEventListener('click',()=>{injuryState.playing=!injuryState.playing;lid('injuryPlay').textContent=injuryState.playing?'Pause':'Play';});
+        lid('injuryReset').addEventListener('click',()=>{lid('injurySeverity').value=55;lid('injuryHealing').value=0;lid('injuryLoad').value=40;injuryState.time=0;});
+        function buildInjuryLab(stage){
+          const group=new THREE.Group(),geos=new Set(),mats=new Set(),textures=new Set(),labels=[],V=(x,y,z)=>new THREE.Vector3(x,y,z);
+          const mat=(color,extra={})=>{const m=new THREE.MeshPhysicalMaterial({color,roughness:.72,...extra});mats.add(m);return m;};
+          const mesh=(geo,m,parent=group)=>{geos.add(geo);const o=new THREE.Mesh(geo,m);parent.add(o);return o;};
+          const muscle=mat(0xb9534d),muscleLight=mat(0xd07a65),tendon=mat(0xd9c7a4),bone=mat(0xe7d8b9),trab=mat(0xbda57b),cart=mat(0x80becf,{clearcoat:.25}),damage=mat(0x8f567f,{transparent:true,opacity:.68,depthWrite:false}),repair=mat(0x87b99a),soft=mat(0xa2be96,{transparent:true,opacity:.7,depthWrite:false}),cyan=mat(0x66c9d5),muted=mat(0x566575);
+          const sphere=new THREE.SphereGeometry(1,24,16),cyl=new THREE.CylinderGeometry(1,1,1,16);
+          function oval(parent,p,s,m){const o=mesh(sphere,m,parent);o.position.copy(p);o.scale.set(...s);return o;}
+          function rod(parent,m){return mesh(cyl,m,parent);}
+          function place(o,a,b,r){const d=b.clone().sub(a);o.position.copy(a).lerp(b,.5);o.scale.set(r,Math.max(.001,d.length()),r);if(d.length()>1e-8)o.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());}
+          function tube(parent,pts,r,m){return mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,r,8,false),m,parent);}
+          function label(txt,p,size=.76){const c=document.createElement('canvas');c.width=512;c.height=128;const x=c.getContext('2d');x.fillStyle='#172331';x.fillRect(0,0,512,128);x.font='bold 42px Arial';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#eef2f7';x.fillText(txt,256,64,490);const t=new THREE.CanvasTexture(c);textures.add(t);const m=new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false});mats.add(m);const o=new THREE.Sprite(m);o.position.copy(p);o.scale.set(size*2.6,size*.65,1);group.add(o);labels.push(o);return o;}
+          const healthy=new THREE.Group(),affected=new THREE.Group();group.add(healthy,affected);healthy.position.x=-3.25;affected.position.x=3.25;
+          label('HEALTHY',V(-3.25,3,0),1);label('AFFECTED / REPAIR',V(3.25,3,0),1);
+          group.add(new THREE.HemisphereLight(0xf6efe4,0x49384a,.9));
+          let run=()=>'',last='';
+          const stages=['Initial injury','Inflammatory response','Repair / new tissue','Remodelling'];
+          if(['muscle','tendon','recovery'].includes(stage)){
+            const isTendon=stage==='tendon',m=isTendon?tendon:muscle;
+            function fibres(parent){
+              const parts=[];for(let i=0;i<25;i++){const a=i*2.399963,r=.64*Math.sqrt((i+.4)/25),x=r*Math.cos(a),z=r*Math.sin(a),aRod=rod(parent,i%3===0&&!isTendon?muscleLight:m),bRod=rod(parent,m),join=rod(parent,repair);parts.push({x,z,aRod,bRod,join});}
+              oval(parent,V(0,2.05,0),[.46,.22,.45],tendon);oval(parent,V(0,-2.05,0),[.46,.22,.45],tendon);
+              const cloud=oval(parent,V(0,0,0),[.75,.55,.65],damage);cloud.visible=false;return {parts,cloud};
+            }
+            const h=fibres(healthy),a=fibres(affected);
+            label(isTendon?'Collagen bundles':'Muscle fascicles',V(-3.25,-2.72,0),.8);label('Disruption and repair',V(3.25,-2.72,0),.8);
+            function pose(rig,k,wave){rig.parts.forEach(({x,z,aRod,bRod,join},i)=>{
+              const injured=i<Math.round(k.damage*25),gap=injured?k.gap*.65:0,shrink=isTendon?.03*wave:.16*wave;
+              const mid=.13*Math.sin(i*2.399),end=1.92-shrink,off=injured?.12*k.gap:0;
+              place(aRod,V(x,-end,z),V(x+off,mid-gap,z),isTendon?.075:.105);place(bRod,V(x-off,mid+gap,z),V(x,end,z),isTendon?.075:.105);
+              join.visible=injured&&k.bridge>.01;if(join.visible)place(join,V(x+off,mid-gap,z),V(x-off,mid+gap,z),.065+ k.bridge*.02);
+            });rig.cloud.visible=k.inflammation>.02;rig.cloud.scale.set(.25+k.inflammation*.65,.16+k.inflammation*.55,.30+k.inflammation*.60);}
+            run=(k)=>{const wave=(.5+.5*Math.sin(injuryState.time*2.8))*k.demand;pose(h,injuryFrame(0,0),wave);pose(a,k,wave*k.continuity);return stages[k.stage]+' · '+(k.damage===0?'No disruption selected.':k.stage===0?'Interrupted bundles.':k.stage===1?'Inflammatory response shown around injury.':k.stage===2?'Provisional repair tissue bridges parts of the disruption.':'Fibre organisation changes during remodelling; complete restoration is not assumed.')+(stage==='recovery'?' Movement is illustrative, not a readiness or load-tolerance assessment.':' Force transmission may be altered; this is not a strength prediction.');};
+          }else if(stage==='bone'){
+            // Two irregular cortical ends with marrow/trabecular detail and stage-specific callus.
+            function segment(parent,sign){
+              const g=new THREE.Group();parent.add(g);
+              const pos=[],idx=[],n=40,rings=20;
+              for(let i=0;i<=rings;i++)for(let j=0;j<=n;j++){
+                const t=i/rings,a=j/n*2*Math.PI,r=.58+.07*Math.sin(t*Math.PI);
+                const y=sign*(t*1.96+(1-t)*(.065*Math.sin(a*5)+.055*Math.cos(a*3)));
+                pos.push(r*Math.cos(a),y,r*Math.sin(a));
+                if(i<rings&&j<n){const k=i*(n+1)+j;idx.push(k,k+1,k+n+1,k+1,k+n+2,k+n+1);}
+              }
+              const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setIndex(idx);geo.computeVertexNormals();
+              const shell=mat(0xe7d8b9,{side:THREE.DoubleSide});mesh(geo,shell,g);
+              for(let i=0;i<14;i++){const a=i*2.399,r=.43*Math.sqrt((i+.5)/14);const o=rod(g,trab);place(o,V(r*Math.cos(a),sign*.06,r*Math.sin(a)),V(r*Math.cos(a+.5),sign*.53,r*Math.sin(a+.5)),.045);}
+              oval(g,V(0,sign*1.96,0),[.64,.24,.63],bone);return g;
+            }
+            function bonePair(parent){const top=segment(parent,1),bottom=segment(parent,-1),haem=oval(parent,V(),[.7,.35,.7],damage),callus=oval(parent,V(),[.78,.5,.76],soft),hard=oval(parent,V(),[.72,.5,.70],bone);return {top,bottom,haem,callus,hard};}
+            const h=bonePair(healthy),a=bonePair(affected);label('Cortex / internal struts',V(-3.25,-2.7,0));label('Fracture repair',V(3.25,-2.7,0));
+            function pose(r,k){r.top.position.y=k.gap*.36;r.bottom.position.y=-k.gap*.36;r.top.rotation.z=-k.gap*.13;r.bottom.rotation.z=k.gap*.11;r.haem.visible=k.inflammation>.02;r.haem.scale.set(.60+.2*k.inflammation,.19+.4*k.inflammation,.61+.2*k.inflammation);r.callus.visible=k.stage===2&&k.damage>.01;r.callus.scale.set(.64+k.damage*.27,.32+k.damage*.36,.64+k.damage*.27);r.hard.visible=k.stage===3&&k.damage>.01;r.hard.scale.set(.60+k.damage*.13,.25+k.damage*.22,.60+k.damage*.13);}
+            run=k=>{pose(h,injuryFrame(0,0));pose(a,k);return stages[k.stage]+' · '+['Fracture gap and disrupted continuity.','Haematoma and inflammatory response.','Illustrative soft callus bridges the gap; mineralisation follows.','Mineralised callus and remodelling illustrated.'][k.stage]+' Stages overlap; no healing time or union assessment is implied.';};
+          }else{
+            // Two simplified knee joints; ACL and cartilage are independent pathology views.
+            function knee(parent){
+              const upper=new THREE.Group(),lower=new THREE.Group();parent.add(upper,lower);
+              oval(upper,V(0,1.48,0),[.53,1.02,.53],bone);oval(lower,V(0,-1.48,0),[.57,1.05,.55],bone);
+              for(const side of [-1,1])oval(upper,V(side*.40,.63,0),[.47,.54,.60],bone);
+              oval(lower,V(0,-.52,0),[.91,.29,.62],bone);
+              const c1=[],c2=[],spurs=[];for(let i=0;i<13;i++){const x=-.74+1.48*i/12;c1.push(oval(upper,V(x,.25,.12*Math.cos(i)),[.14,.12,.52],cart));c2.push(oval(lower,V(x,-.25,.12*Math.cos(i)),[.14,.11,.52],cart));}
+              for(const side of [-1,1])spurs.push(oval(lower,V(side*.88,-.40,0),[.24,.16,.29],trab));
+              const lig=[];for(let i=0;i<9;i++)lig.push({a:rod(parent,tendon),b:rod(parent,tendon),bridge:rod(parent,repair)});
+              const pcl=rod(parent,muted);return {upper,lower,c1,c2,spurs,lig,pcl};
+            }
+            const h=knee(healthy),a=knee(affected);label('Articular surfaces',V(-3.25,-2.7,0));label(stage==='ligament'?'ACL fibres':'Cartilage changes',V(3.25,-2.7,0));
+            function pose(r,k){
+              const acl=stage==='ligament',s=k.damage,slip=acl?s*k.demand*(.3+.2*Math.sin(injuryState.time*2)):0;
+              r.lower.position.z=slip;r.lower.rotation.x=acl?slip*.20:0;
+              r.c1.forEach((o,i)=>{const thin=acl?0:s*(.45+.50*Math.sin(i*2.1)**2);o.scale.y=.12*(1-thin);});
+              r.c2.forEach((o,i)=>{const thin=acl?0:s*(.45+.50*Math.cos(i*1.7)**2);o.scale.y=.11*(1-thin);});
+              r.spurs.forEach(o=>{o.visible=!acl&&s>.25;o.scale.set(.12+s*.20,.07+s*.12,.16+s*.17);});
+              r.lig.forEach(({a,b,bridge},i)=>{const x=(i-4)*.045,broken=acl&&i<Math.round(s*9),gap=broken?.29*s:0;place(a,V(x,.68,-.35),V(x,.02+gap,0),.033);place(b,V(x,-.02-gap,slip*.5),V(x,-.58,.37+slip),.033);bridge.visible=!broken;if(!broken)place(bridge,V(x,.02+gap,0),V(x,-.02-gap,slip*.5),.032);});
+              place(r.pcl,V(.25,.65,.35),V(.25,-.55,-.35+slip),.075);
+            }
+            run=k=>{pose(h,injuryFrame(0,0,k.demand));pose(a,k);return stage==='ligament'?'ACL fibre interruption and exaggerated anterior movement vary with the illustrative controls. Not a diagnostic stability test.':'Cartilage thinning and irregularity with illustrative marginal bone changes. No pain score or clinical osteoarthritis grade is calculated.';};
+          }
+          function update(delta){if(injuryState.playing)injuryState.time+=Math.min(.05,Math.max(0,delta));const k=injuryFrame(Number(lid('injurySeverity').value)/100,Number(lid('injuryHealing').value),Number(lid('injuryLoad').value)/100);labels.forEach(o=>o.visible=lid('injuryLabels').checked);const text=run(k);if(text!==last){lid('injuryReadout').textContent=text;last=text;}}
+          return {group,update,dispose(){geos.forEach(g=>g.dispose());mats.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());}};
+        }
         function buildHbLab(){
             const group=new THREE.Group(),geos=new Set(),mats=new Set(),V=(x,y,z)=>new THREE.Vector3(x,y,z);
             function material(opts){const m=new THREE.MeshPhysicalMaterial(opts);mats.add(m);return m;}
@@ -4328,11 +4452,12 @@
         function openLearning(mode){
             closeLearning();if(isQuizMode)endQuiz();closeInspector();
             learning.mode=mode;learning.index=0;learning.score=0;learning.answered=false;learning.saved=saveLearningState();
-            if(mode==='journey'||mode==='micro'||mode==='dissection'||mode==='ride'||mode==='hb'||mode==='resp'||mode==='neural'||mode==='biomech'){
+            if(mode==='journey'||mode==='micro'||mode==='dissection'||mode==='ride'||mode==='hb'||mode==='resp'||mode==='neural'||mode==='biomech'||mode==='injury'){
                 learningToggle('toggleXray',false);learningToggle('toggleSlice',false);learningToggle('toggleBones',true);learningToggle('toggleConn',true);learningToggle('toggleMuscles',true);
                 explodeFactor=0;autoExplodeActive=false;lid('explodeSlider').value=0;lid('autoExplodeBtn').classList.remove('bg-blue-600');
             }
             if(mode==='quiz')learning.questions=[...speciesQuestions[currentModel],...learningQuestions];
+            if(mode==='injury'){avianCameraTransition=null;lid('injuryStage').value='muscle';lid('injurySeverity').value=55;lid('injuryHealing').value=0;lid('injuryLoad').value=40;lid('injuryLabels').checked=true;controls.enabled=true;controls.autoRotate=false;currentRig.group.visible=false;}
             if(mode==='biomech'){avianCameraTransition=null;lid('bioStage').value='lever';lid('bioCompare').value=currentModel==='bird'?'fish':'bird';controls.enabled=true;controls.autoRotate=false;currentRig.group.visible=false;}
             if(mode==='neural'){avianCameraTransition=null;lid('neuralStage').value='neuron';lid('neuralFrequency').value=5;lid('neuralDrive').value=50;lid('neuralATP').value=100;lid('neuralRepeat').checked=true;controls.enabled=true;controls.autoRotate=false;currentRig.group.visible=false;}
             if(mode==='resp'){avianCameraTransition=null;lid('respLabStage').value='glycolysis';lid('respLabOxygen').value=100;lid('respLabDemand').value=60;respLabState.playing=true;respLabState.recovery=false;controls.enabled=true;controls.autoRotate=false;currentRig.group.visible=false;}
@@ -4347,6 +4472,7 @@
         lid('learningResp').addEventListener('click',()=>openLearning('resp'));
         lid('learningNeural').addEventListener('click',()=>openLearning('neural'));
         lid('learningBiomech').addEventListener('click',()=>openLearning('biomech'));
+        lid('learningInjury').addEventListener('click',()=>openLearning('injury'));
         lid('hbPreset').addEventListener('click',()=>{const slider=lid('hbLevel');slider.value=Number(slider.value)>50?15:95;lid('hbPreset').textContent=Number(slider.value)>50?'Compare low oxygen':'Compare high oxygen';});
         lid('learningMicro').addEventListener('click',()=>openLearning('micro'));
         lid('learningQuiz').addEventListener('click',()=>openLearning('quiz'));
@@ -4409,7 +4535,7 @@
                 document.getElementById('explodeSlider').value = explodeFactor;
             }
             
-            if(isAutoRotate && controls && !['ride','rideComplete','hb','resp','neural','biomech'].includes(learning.mode)) {
+            if(isAutoRotate && controls && !['ride','rideComplete','hb','resp','neural','biomech','injury'].includes(learning.mode)) {
                 controls.update();
             }
             
@@ -4534,7 +4660,7 @@
             }
             
             if(learning.mode==='ride'&&learning.rideFirstPerson){avianCameraTransition=null;}
-            else{if(avianCameraTransition)updateAvianCamera();if(!isAutoRotate||learning.mode==='ride'||learning.mode==='rideComplete'||learning.mode==='hb'||learning.mode==='resp'||learning.mode==='neural'||learning.mode==='biomech')controls.update();}
+            else{if(avianCameraTransition)updateAvianCamera();if(!isAutoRotate||learning.mode==='ride'||learning.mode==='rideComplete'||learning.mode==='hb'||learning.mode==='resp'||learning.mode==='neural'||learning.mode==='biomech'||learning.mode==='injury')controls.update();}
             renderer.render(scene, camera);
         }
 
