@@ -2233,6 +2233,7 @@
             const sectionRing=mesh(slice,new THREE.RingGeometry(.72,1,48),labCutMat,'Cortical Bone',null);sectionRing.rotation.y=Math.PI/2;
             const sectionCore=mesh(slice,new THREE.CircleGeometry(.70,48),airMat,'Pneumatic Cavity',null);sectionCore.rotation.y=Math.PI/2;
             const sliceMarker=mesh(slice,new THREE.TorusGeometry(1.05,.018,8,48),localMat({color:0xffd28b,emissive:0x624617,emissiveIntensity:.2}),'Cortical Bone',null);sliceMarker.rotation.y=Math.PI/2;
+            let lastSlicePosition=-1;
             function updateLabs(){
                 if(jointLab.visible){
                     const angle=Number(document.getElementById('avianJointFlex').value);
@@ -2249,7 +2250,13 @@
                     const marrow=document.getElementById('avianBoneMarrow').checked;
                     cavityAir.visible=!marrow;cavityMarrow.visible=marrow;
                     slice.position.set(x,0,0);slice.scale.set(1,r,r*.88);
-                    sectionCore.material=marrow?marrowMat:airMat;
+                    if(percent!==lastSlicePosition){
+                        const inner=(r-wallAt(x))/r;
+                        sectionRing.geometry.dispose();sectionRing.geometry=new THREE.RingGeometry(inner,1,48);
+                        sectionCore.geometry.dispose();sectionCore.geometry=new THREE.CircleGeometry(inner*.99,48);
+                        lastSlicePosition=percent;
+                    }
+                    if(selectedObject!==sectionCore)sectionCore.material=marrow?marrowMat:airMat;
                     sectionCore.userData.name=marrow?'Bone Marrow':'Pneumatic Cavity';
                     const data=anatomyDB[sectionCore.userData.name];sectionCore.userData.type=data.type;sectionCore.userData.detail=data.detail;
                     const el=document.getElementById('avianBoneReadout'),label=percent+'% along shaft · '+(marrow?'marrow-filled example':'air-filled example')+' · magnified, not to scale';
