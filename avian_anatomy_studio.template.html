@@ -4239,6 +4239,7 @@
           const p=target.clone().add(view==='side'?new THREE.Vector3(d,0,0):new THREE.Vector3(0,0,view==='back'?-d:d));focusAvianCamera(target,p,false);
         }
         function humanPreset(p){
+          if(p!=='skeleton'&&p!=='custom'&&lid('humanStructure').value==='bone_section'){lid('humanStructure').value='';lid('humanIsolate').checked=false;lid('humanRegion').value='all';humanFocus('all');humanDescribe('');}
           if(p==='muscles'||p==='overview')lid('humanMuscleDetail').value='surface';
           lid('humanPreset').value=p;
           document.querySelectorAll('[data-human-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.humanView===p)));
@@ -5121,7 +5122,7 @@
         lid('learningHuman').addEventListener('click',()=>openLearning('human'));
         lid('humanDirect').addEventListener('click',()=>openLearning('human'));
         lid('humanExit').addEventListener('click',()=>closeLearning());
-        document.querySelectorAll('[data-human-view]').forEach(b=>b.addEventListener('click',()=>{if(learning.mode!=='human')return;humanEndQuiz();lid('humanStructure').value='';lid('humanIsolate').checked=false;lid('humanSection').checked=false;humanPreset(b.dataset.humanView);humanDescribe('');}));
+        document.querySelectorAll('[data-human-view]').forEach(b=>b.addEventListener('click',()=>{if(learning.mode!=='human')return;humanEndQuiz();lid('humanStructure').value='';lid('humanIsolate').checked=false;lid('humanSection').checked=false;humanPreset(b.dataset.humanView);if(lid('humanRegion').value==='boneSection'){lid('humanRegion').value='all';humanFocus('all');}humanDescribe('');}));
         lid('humanViewOnly').addEventListener('click',()=>{document.body.classList.add('human-view-only');handleResize();});
         lid('humanReturnControls').addEventListener('click',()=>{document.body.classList.remove('human-view-only');handleResize();});
         lid('hbPreset').addEventListener('click',()=>{const slider=lid('hbLevel');slider.value=Number(slider.value)>50?15:95;lid('hbPreset').textContent=Number(slider.value)>50?'Compare low oxygen':'Compare high oxygen';});
