@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Avian Anatomy Studio V26.1 | AQA Science</title>
+    <title>Avian Anatomy Studio V27 | AQA Science</title>
 <script id="avianMeshLibrary" type="application/json">__AVIAN_MESH_LIBRARY__</script>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -57,7 +57,9 @@
         .z-line { transition: right 0.1s linear, left 0.1s linear; }
         #humanWorkspace { display:none; }
         #respDirect {position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:90;background:#126560;color:white;border:1px solid #69c6b9;border-radius:8px;padding:10px 15px;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 3px 12px #0007;}
-        body.human-workspace #respDirect {display:none;}
+        body.human-workspace #respDirect,body.human-workspace #digestDirect {display:none;}
+        #digestDirect {position:fixed;top:58px;left:50%;transform:translateX(-50%);z-index:90;background:#126560;color:white;border:1px solid #69c6b9;border-radius:8px;padding:9px 15px;font-weight:700;font-size:14px;cursor:pointer;}
+        #humanDigestLab:not(.hidden){display:block;min-height:42px;background:#126560;border:1px solid #69c6b9;color:#fff;padding:10px;border-radius:8px;}
         #humanWorkspace > * {flex-shrink:0;}
         #humanWorkspace .hidden {display:none!important;}
         #humanRespLab:not(.hidden){display:block;min-height:42px;background:#126560;border:1px solid #69c6b9;color:#fff;padding:10px;border-radius:8px;}
@@ -89,8 +91,8 @@
 
     <div id="canvas-container"></div>
     <div id="tooltip"></div>
-    <button id="respDirect" type="button">Lungs &amp; breathing · V26.1</button><div id="respOpenError" role="alert" hidden></div>
-    <aside id="humanWorkspace" aria-label="Human anatomy controls"><div class="text-lg font-bold text-teal-100">Human anatomy · V26.1</div><div class="text-xs text-slate-400">Drag to rotate · scroll to zoom · click a structure</div><div id="humanQuick"><button data-human-view="overview">Overview</button><button data-human-view="skeleton">Skeleton</button><button data-human-view="muscles">Muscles</button><button data-human-view="organs">Organs</button><button data-human-view="blood">Blood vessels</button><button data-human-view="nerves">Nerves</button></div><button id="humanRespLab" class="rounded bg-teal-800 p-2 text-sm font-bold mt-1">Lungs &amp; breathing laboratory</button><button id="humanHeartLab" class="rounded bg-teal-800 p-2 text-sm font-bold">Heart &amp; blood cell journey</button><div id="humanRespControls" class="hidden space-y-2 rounded bg-slate-900 p-3"><div class="text-lg font-bold text-teal-100">Respiratory laboratory</div><div class="grid grid-cols-2 gap-1"><button data-resp-view="lungs" class="rounded bg-slate-700 p-2">Lungs &amp; airways</button><button data-resp-view="breathing" class="rounded bg-slate-700 p-2">Breathing mechanics</button><button data-resp-view="alveoli" class="rounded bg-slate-700 p-2">Alveoli</button><button data-resp-view="journey" class="rounded bg-teal-800 p-2">Airway journey</button></div><div id="respHumanStage" class="font-bold text-teal-200"></div><div id="respHumanExplain" class="text-sm leading-relaxed"></div><label class="block">Breathing rate (breaths/min) <span id="respHumanRateValue">12</span><input id="respHumanRate" type="range" min="6" max="30" value="12" class="w-full accent-teal-400"></label><label class="block">Breath depth <input id="respHumanDepth" type="range" min="20" max="100" value="55" class="w-full accent-teal-400"></label><label class="flex gap-2 items-center"><input id="respHumanCut" type="checkbox" checked> Transparent lung surfaces</label><label class="flex gap-2 items-center"><input id="respHumanLabels" type="checkbox" checked> Labels</label><div id="respHumanRideTools" class="hidden"><label class="flex gap-2 items-center"><input id="respHumanInside" type="checkbox" checked> First-person airway view</label><label class="block">Journey progress <input id="respHumanProgress" type="range" min="0" max="1000" value="0" class="w-full accent-teal-400"></label></div><div id="respHumanPhase" class="rounded bg-slate-800 p-2 text-sm"></div><button id="respHumanPlay" class="w-full rounded bg-teal-800 p-2">Pause</button><button id="respHumanReset" class="w-full rounded bg-slate-700 p-2">Restart</button><button id="respHumanExport" class="w-full rounded bg-slate-700 p-2">Export respiratory model for Blender</button><div id="respHumanExportStatus" class="text-xs text-slate-300"></div><div class="text-xs text-slate-400">Magnified teaching reconstruction. Movement, airways and exchange particles are illustrative, not clinical measurements.</div><button id="respHumanExit" class="w-full rounded bg-slate-700 p-2">Return to whole body</button></div><div id="humanCardioControls" class="hidden space-y-2 rounded bg-slate-900 p-3"><div class="text-lg font-bold text-teal-100">Cardiovascular lab</div><div id="cardioAssetStatus" class="text-xs text-slate-400">__HEART_ASSET_SOURCE__</div><div class="grid grid-cols-2 gap-1"><button data-cardio-scene="heart" class="bg-slate-700 rounded p-2">Heart section</button><button data-cardio-scene="lung" class="bg-slate-700 rounded p-2">Alveolus</button><button data-cardio-scene="tissue" class="bg-slate-700 rounded p-2">Body tissue</button><button data-cardio-scene="journey" class="bg-teal-800 rounded p-2">Follow blood cell</button></div><button data-cardio-scene="ride" class="w-full rounded bg-teal-800 p-2 font-bold">Immersive blood vessel journey</button><div id="cardioRideTools" class="hidden space-y-1"><label class="flex items-center gap-2"><input id="cardioRideInside" type="checkbox" checked> First-person view inside blood vessels</label><label class="block">Circuit progress <input id="cardioRideProgress" type="range" min="0" max="1000" step="1" value="0" class="w-full accent-teal-400"></label><div id="cardioRideLap" class="text-xs text-slate-300"></div><div class="text-xs text-slate-400">Connected schematic route: chamber, vessel and capillary sizes are magnified for visibility. Not a literal body-scale reconstruction.</div></div><div id="cardioStage" class="font-bold text-teal-200"></div><div id="cardioExplanation" class="text-sm leading-relaxed"></div><div id="cardioOxygen" class="text-sm font-semibold"></div><div id="cardioPhase" class="text-sm text-slate-300"></div><label class="flex gap-2 items-center"><input type="checkbox" id="cardioLabels" checked> Structure labels</label><label class="flex gap-2 items-center"><input type="checkbox" id="cardioFollow"> Follow cell with camera</label><label class="block">Animation speed <input type="range" id="cardioSpeed" min="25" max="200" value="100" class="w-full accent-teal-400"></label><div class="flex gap-1"><button id="cardioBack" class="flex-1 rounded bg-slate-700 p-2">Previous</button><button id="cardioPlay" class="flex-1 rounded bg-teal-800 p-2">Pause</button><button id="cardioNext" class="flex-1 rounded bg-slate-700 p-2">Next</button></div><button id="cardioReset" class="w-full rounded bg-slate-700 p-2">Restart circuit</button><div class="text-xs text-slate-400">Anterior teaching cutaway: anatomical right is on your left. Blue represents oxygen-poor blood; real blood is never blue. Timing and scale are illustrative.</div><button id="cardioExit" class="w-full rounded bg-slate-700 p-2">Return to whole body</button></div><div id="humanWorkspaceContent"></div><button id="humanViewOnly">Full-screen model view</button><button id="humanExit" class="mt-2 rounded bg-slate-700 p-2 text-sm">Return to animal models</button></aside>
+    <button id="respDirect" type="button">Lungs &amp; breathing · V27</button><button id="digestDirect" type="button">Digestive system</button><div id="respOpenError" role="alert" hidden></div>
+    <aside id="humanWorkspace" aria-label="Human anatomy controls"><div class="text-lg font-bold text-teal-100">Human anatomy · V27</div><div class="text-xs text-slate-400">Drag to rotate · scroll to zoom · click a structure</div><div id="humanQuick"><button data-human-view="overview">Overview</button><button data-human-view="skeleton">Skeleton</button><button data-human-view="muscles">Muscles</button><button data-human-view="organs">Organs</button><button data-human-view="blood">Blood vessels</button><button data-human-view="nerves">Nerves</button></div><button id="humanRespLab" class="rounded bg-teal-800 p-2 text-sm font-bold mt-1">Lungs &amp; breathing laboratory</button><button id="humanHeartLab" class="rounded bg-teal-800 p-2 text-sm font-bold">Heart &amp; blood cell journey</button><button id="humanDigestLab" class="rounded bg-teal-800 p-2 text-sm font-bold mt-1">Digestive system laboratory</button><div id="humanDigestControls" class="hidden space-y-2 rounded bg-slate-900 p-3"><div class="text-lg font-bold text-teal-100">Digestive system laboratory</div><div class="grid grid-cols-2 gap-1"><button data-digest-view="organs" class="rounded bg-slate-700 p-2">Digestive organs</button><button data-digest-view="journey" class="rounded bg-slate-700 p-2">Food journey</button><button data-digest-view="enzymes" class="rounded bg-slate-700 p-2">Enzyme action</button><button data-digest-view="villus" class="rounded bg-slate-700 p-2">Villus &amp; absorption</button></div><div id="digestStage" class="font-bold text-teal-200"></div><div id="digestExplain" class="text-sm leading-relaxed"></div><label class="flex gap-2 items-center"><input id="digestLabels" type="checkbox" checked> Labels</label><label class="flex gap-2 items-center"><input id="digestCut" type="checkbox" checked> Transparent organ walls</label><div id="digestJourneyTools" class="hidden"><label class="flex gap-2 items-center"><input id="digestInside" type="checkbox"> First-person tract view</label><label>Food journey progress <input id="digestProgress" type="range" min="0" max="1000" value="0" class="w-full accent-teal-400"></label></div><div id="digestEnzymeTools" class="hidden"><label>Enzyme <select id="digestEnzyme" class="w-full rounded bg-slate-800 p-2"><option value="amylase">Amylase · starch</option><option value="protease">Protease · protein</option><option value="lipase">Lipase · lipid</option></select></label><label>pH <span id="digestPHValue">7</span><input id="digestPH" type="range" min="1" max="12" step=".5" value="7" class="w-full accent-teal-400"></label><label>Temperature (°C) <span id="digestTempValue">37</span><input id="digestTemp" type="range" min="10" max="80" value="37" class="w-full accent-teal-400"></label><div class="text-xs text-slate-400">Representative enzyme activity model, not measured kinetic data. Protease example: pepsin.</div></div><label>Animation speed <input id="digestSpeed" type="range" min="25" max="200" value="100" class="w-full accent-teal-400"></label><div id="digestStatus" class="rounded bg-slate-800 p-2 text-sm"></div><div class="flex gap-1"><button id="digestPlay" class="flex-1 rounded bg-teal-800 p-2">Pause</button><button id="digestReset" class="flex-1 rounded bg-slate-700 p-2">Restart</button></div><button id="digestExport" class="w-full rounded bg-slate-700 p-2">Export digestive models for Blender</button><div id="digestExportStatus" class="text-xs text-slate-300"></div><div class="text-xs text-slate-400">Magnified schematic teaching model; scale and transit time are illustrative.</div><button id="digestExit" class="w-full rounded bg-slate-700 p-2">Return to whole body</button></div><div id="humanRespControls" class="hidden space-y-2 rounded bg-slate-900 p-3"><div class="text-lg font-bold text-teal-100">Respiratory laboratory</div><div class="grid grid-cols-2 gap-1"><button data-resp-view="lungs" class="rounded bg-slate-700 p-2">Lungs &amp; airways</button><button data-resp-view="breathing" class="rounded bg-slate-700 p-2">Breathing mechanics</button><button data-resp-view="alveoli" class="rounded bg-slate-700 p-2">Alveoli</button><button data-resp-view="journey" class="rounded bg-teal-800 p-2">Airway journey</button></div><div id="respHumanStage" class="font-bold text-teal-200"></div><div id="respHumanExplain" class="text-sm leading-relaxed"></div><label class="block">Breathing rate (breaths/min) <span id="respHumanRateValue">12</span><input id="respHumanRate" type="range" min="6" max="30" value="12" class="w-full accent-teal-400"></label><label class="block">Breath depth <input id="respHumanDepth" type="range" min="20" max="100" value="55" class="w-full accent-teal-400"></label><label class="flex gap-2 items-center"><input id="respHumanCut" type="checkbox" checked> Transparent lung surfaces</label><label class="flex gap-2 items-center"><input id="respHumanLabels" type="checkbox" checked> Labels</label><div id="respHumanRideTools" class="hidden"><label class="flex gap-2 items-center"><input id="respHumanInside" type="checkbox" checked> First-person airway view</label><label class="block">Journey progress <input id="respHumanProgress" type="range" min="0" max="1000" value="0" class="w-full accent-teal-400"></label></div><div id="respHumanPhase" class="rounded bg-slate-800 p-2 text-sm"></div><button id="respHumanPlay" class="w-full rounded bg-teal-800 p-2">Pause</button><button id="respHumanReset" class="w-full rounded bg-slate-700 p-2">Restart</button><button id="respHumanExport" class="w-full rounded bg-slate-700 p-2">Export respiratory model for Blender</button><div id="respHumanExportStatus" class="text-xs text-slate-300"></div><div class="text-xs text-slate-400">Magnified teaching reconstruction. Movement, airways and exchange particles are illustrative, not clinical measurements.</div><button id="respHumanExit" class="w-full rounded bg-slate-700 p-2">Return to whole body</button></div><div id="humanCardioControls" class="hidden space-y-2 rounded bg-slate-900 p-3"><div class="text-lg font-bold text-teal-100">Cardiovascular lab</div><div id="cardioAssetStatus" class="text-xs text-slate-400">__HEART_ASSET_SOURCE__</div><div class="grid grid-cols-2 gap-1"><button data-cardio-scene="heart" class="bg-slate-700 rounded p-2">Heart section</button><button data-cardio-scene="lung" class="bg-slate-700 rounded p-2">Alveolus</button><button data-cardio-scene="tissue" class="bg-slate-700 rounded p-2">Body tissue</button><button data-cardio-scene="journey" class="bg-teal-800 rounded p-2">Follow blood cell</button></div><button data-cardio-scene="ride" class="w-full rounded bg-teal-800 p-2 font-bold">Immersive blood vessel journey</button><div id="cardioRideTools" class="hidden space-y-1"><label class="flex items-center gap-2"><input id="cardioRideInside" type="checkbox" checked> First-person view inside blood vessels</label><label class="block">Circuit progress <input id="cardioRideProgress" type="range" min="0" max="1000" step="1" value="0" class="w-full accent-teal-400"></label><div id="cardioRideLap" class="text-xs text-slate-300"></div><div class="text-xs text-slate-400">Connected schematic route: chamber, vessel and capillary sizes are magnified for visibility. Not a literal body-scale reconstruction.</div></div><div id="cardioStage" class="font-bold text-teal-200"></div><div id="cardioExplanation" class="text-sm leading-relaxed"></div><div id="cardioOxygen" class="text-sm font-semibold"></div><div id="cardioPhase" class="text-sm text-slate-300"></div><label class="flex gap-2 items-center"><input type="checkbox" id="cardioLabels" checked> Structure labels</label><label class="flex gap-2 items-center"><input type="checkbox" id="cardioFollow"> Follow cell with camera</label><label class="block">Animation speed <input type="range" id="cardioSpeed" min="25" max="200" value="100" class="w-full accent-teal-400"></label><div class="flex gap-1"><button id="cardioBack" class="flex-1 rounded bg-slate-700 p-2">Previous</button><button id="cardioPlay" class="flex-1 rounded bg-teal-800 p-2">Pause</button><button id="cardioNext" class="flex-1 rounded bg-slate-700 p-2">Next</button></div><button id="cardioReset" class="w-full rounded bg-slate-700 p-2">Restart circuit</button><div class="text-xs text-slate-400">Anterior teaching cutaway: anatomical right is on your left. Blue represents oxygen-poor blood; real blood is never blue. Timing and scale are illustrative.</div><button id="cardioExit" class="w-full rounded bg-slate-700 p-2">Return to whole body</button></div><div id="humanWorkspaceContent"></div><button id="humanViewOnly">Full-screen model view</button><button id="humanExit" class="mt-2 rounded bg-slate-700 p-2 text-sm">Return to animal models</button></aside>
     <button id="humanReturnControls">Show anatomy controls</button>
 
     <div id="fiberLegend" class="absolute left-6 top-1/4 glass-panel p-4 rounded-xl w-64 pointer-events-none transition-opacity duration-300 opacity-0 z-40">
@@ -1655,7 +1657,7 @@
                     
                     raycaster.setFromCamera(mouse, camera);
                     if(learning.mode==='human'&&learning.lab){
-                        if(humanState.quiz>=0||cardioLab||humanRespLab)return;
+                        if(humanState.quiz>=0||cardioLab||humanRespLab||humanDigestLab)return;
                         const visible=o=>{for(let p=o;p;p=p.parent)if(!p.visible)return false;return true;};
                         const targets=[];
                         for(const [id,e] of Object.entries(learning.lab.entries))e.g.traverse(o=>{if(o.isMesh&&visible(o))targets.push(o);});
@@ -3630,7 +3632,7 @@
         }
         function closeLearning(restore=true){
             if(!learning.mode)return;
-            if(cardioLab)closeCardioLab(false);if(humanRespLab)closeHumanRespLab(false);
+            if(cardioLab)closeCardioLab(false);if(humanRespLab)closeHumanRespLab(false);if(humanDigestLab)closeHumanDigestLab(false);
             if(learning.lab){scene.remove(learning.lab.group);learning.lab.dispose();learning.lab=null;}
             learning.ride=null;
             if(learning.saved){controls.enabled=learning.saved.controlsEnabled;controls.autoRotate=learning.saved.autoRotate;camera.near=learning.saved.near;camera.up.set(0,1,0);camera.updateProjectionMatrix();}
@@ -4682,12 +4684,12 @@
         function openCardioLab(){
           if(learning.mode!=='human'||!learning.lab||cardioLab||humanRespLab)return;
           cardioLab=buildCardioLab();scene.add(cardioLab.group);learning.lab.group.visible=false;
-          for(const id of ['humanWorkspaceContent','humanQuick','humanHeartLab','humanRespLab'])lid(id).classList.add('hidden');
+          for(const id of ['humanWorkspaceContent','humanQuick','humanHeartLab','humanRespLab','humanDigestLab'])lid(id).classList.add('hidden');
           lid('humanCardioControls').classList.remove('hidden');lid('cardioLabels').checked=true;lid('cardioFollow').checked=false;lid('cardioSpeed').value=100;lid('cardioRideInside').checked=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;cardioLab.choose('heart');
         }
         function closeCardioLab(restore=true){
           if(!cardioLab)return;scene.remove(cardioLab.group);cardioLab.dispose();cardioLab=null;
-          for(const id of ['humanWorkspaceContent','humanQuick','humanHeartLab','humanRespLab'])lid(id).classList.remove('hidden');
+          for(const id of ['humanWorkspaceContent','humanQuick','humanHeartLab','humanRespLab','humanDigestLab'])lid(id).classList.remove('hidden');
           lid('humanCardioControls').classList.add('hidden');if(restore&&learning.lab){learning.lab.group.visible=true;humanFocus(lid('humanRegion').value);}
         }
         function buildCardioLab(){
@@ -4903,12 +4905,12 @@
         function openHumanRespLab(){
           if(learning.mode!=='human'||cardioLab||humanRespLab)return;
           humanRespLab=buildHumanRespLab();scene.add(humanRespLab.group);if(learning.lab)learning.lab.group.visible=false;
-          for(const id of ['humanWorkspaceContent','humanQuick','humanHeartLab','humanRespLab'])lid(id).classList.add('hidden');
+          for(const id of ['humanWorkspaceContent','humanQuick','humanHeartLab','humanRespLab','humanDigestLab'])lid(id).classList.add('hidden');
           lid('humanRespControls').classList.remove('hidden');lid('respHumanRate').value=12;lid('respHumanDepth').value=55;lid('respHumanCut').checked=true;lid('respHumanLabels').checked=true;lid('respHumanInside').checked=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;lid('respHumanExportStatus').textContent='';humanRespLab.choose('lungs');
         }
         function closeHumanRespLab(restore=true){
           if(!humanRespLab)return;scene.remove(humanRespLab.group);humanRespLab.dispose();humanRespLab=null;
-          for(const id of ['humanWorkspaceContent','humanQuick','humanHeartLab','humanRespLab'])lid(id).classList.remove('hidden');
+          for(const id of ['humanWorkspaceContent','humanQuick','humanHeartLab','humanRespLab','humanDigestLab'])lid(id).classList.remove('hidden');
           lid('humanRespControls').classList.add('hidden');if(restore&&learning.lab){learning.lab.group.visible=true;humanFocus(lid('humanRegion').value);}else if(restore){closeLearning();openLearning('human');}
         }
         function buildHumanRespLab(){
@@ -5015,7 +5017,7 @@
           const error=lid('respOpenError');error.hidden=true;
           try{
             if(learning.mode!=='human')openLearning('human');
-            if(cardioLab)closeCardioLab();
+            if(cardioLab)closeCardioLab();if(humanDigestLab)closeHumanDigestLab();
             document.body.classList.remove('human-view-only');handleResize();
             openHumanRespLab();
             if(!humanRespLab)throw Error('Respiratory laboratory did not initialise');
@@ -5026,6 +5028,111 @@
         lid('humanRespLab').addEventListener('click',openRespDirect);lid('respHumanExit').addEventListener('click',()=>closeHumanRespLab());
         document.querySelectorAll('[data-resp-view]').forEach(b=>b.addEventListener('click',()=>humanRespLab?.choose(b.dataset.respView)));
         lid('respHumanPlay').addEventListener('click',()=>humanRespLab?.toggle());lid('respHumanReset').addEventListener('click',()=>humanRespLab?.reset());lid('respHumanProgress').addEventListener('input',e=>humanRespLab?.seek(Number(e.target.value)/1000));lid('respHumanInside').addEventListener('change',()=>humanRespLab?.focus());lid('respHumanExport').addEventListener('click',()=>{try{humanRespLab?.exportModel();}catch(e){lid('respHumanExportStatus').textContent='Export failed: '+e.message;}});
+
+
+        // V27 digestive laboratory: separate teaching views and static editable export.
+        let humanDigestLab=null;
+        function closeHumanDigestLab(restore=true){
+          if(!humanDigestLab)return;scene.remove(humanDigestLab.group);humanDigestLab.dispose();humanDigestLab=null;
+          for(const id of ['humanWorkspaceContent','humanQuick','humanHeartLab','humanRespLab','humanDigestLab'])lid(id).classList.remove('hidden');
+          lid('humanDigestControls').classList.add('hidden');if(restore&&learning.lab){learning.lab.group.visible=true;humanFocus(lid('humanRegion').value);}
+        }
+        function openHumanDigestLab(){
+          const error=lid('respOpenError');error.hidden=true;
+          try{
+            if(learning.mode!=='human')openLearning('human');if(cardioLab)closeCardioLab();if(humanRespLab)closeHumanRespLab();if(humanDigestLab)return;
+            if(learning.mode!=='human'||!learning.lab)throw Error('Human atlas unavailable');
+            document.body.classList.remove('human-view-only');humanDigestLab=buildHumanDigestLab();scene.add(humanDigestLab.group);learning.lab.group.visible=false;
+            for(const id of ['humanWorkspaceContent','humanQuick','humanHeartLab','humanRespLab','humanDigestLab'])lid(id).classList.add('hidden');
+            lid('humanDigestControls').classList.remove('hidden');lid('digestLabels').checked=true;lid('digestCut').checked=true;lid('digestInside').checked=false;lid('digestSpeed').value=100;lid('digestExportStatus').textContent='';handleResize();humanDigestLab.choose('organs');lid('humanWorkspace').scrollTop=0;
+          }catch(e){if(humanDigestLab)closeHumanDigestLab();error.textContent='Digestive lab: '+e.message;error.hidden=false;console.error(e);}
+        }
+        function buildHumanDigestLab(){
+          const group=new THREE.Group(),geos=new Set(),mats=new Set(),textures=new Set(),V=(x,y,z)=>new THREE.Vector3(x,y,z),near=camera.near;
+          const organs=new THREE.Group(),journey=new THREE.Group(),enzymes=new THREE.Group(),villus=new THREE.Group();group.add(organs,journey,enzymes,villus);
+          const mat=(color,opts={})=>{const m=new THREE.MeshPhysicalMaterial({color,roughness:.54,...opts});mats.add(m);return m;};
+          const gut=mat(0xc98976,{side:THREE.DoubleSide}),wall=mat(0xc27667,{side:THREE.DoubleSide,transparent:true,opacity:.48,depthWrite:false}),liverM=mat(0x833d32),panM=mat(0xd2a66f),bileM=mat(0x71864b),colonM=mat(0xb77b70),foldM=mat(0xa65a4d),blood=mat(0xbb4845),venous=mat(0x5278a5),lymph=mat(0x89bd78),nutrient=mat(0x7ce4c5,{emissive:0x265745}),lipid=mat(0xf0ba64,{emissive:0x62431a}),foodM=mat(0xd9a467),proteinM=mat(0x9c7bbf);
+          const sphere=new THREE.SphereGeometry(1,32,24),labels=[],dynamic=new Set();
+          function mesh(g,geo,m){geos.add(geo);const o=new THREE.Mesh(geo,m);g.add(o);return o;}
+          function oval(g,p,scale,m){const o=mesh(g,sphere,m);o.position.set(...p);o.scale.set(...scale);return o;}
+          const curve=pts=>new THREE.CatmullRomCurve3(pts.map(p=>V(...p)));
+          function tube(g,pts,r,m){const c=curve(pts);mesh(g,new THREE.TubeGeometry(c,Math.max(20,pts.length*8),r,12,false),m);return c;}
+          function label(g,name,p,w=2.1){const c=document.createElement('canvas');c.width=512;c.height=100;const x=c.getContext('2d');x.fillStyle='#142635';x.fillRect(0,0,512,100);x.fillStyle='#fff';x.font='bold 32px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText(name,256,50,490);const t=new THREE.CanvasTexture(c);textures.add(t);const m=new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true});mats.add(m);const o=new THREE.Sprite(m);o.position.set(...p);o.scale.set(w,w*.195,1);o.renderOrder=20;g.add(o);labels.push(o);return o;}
+          const light=new THREE.DirectionalLight(0xffe7cc,1.45);light.position.set(4,7,9);group.add(light,new THREE.HemisphereLight(0xffeee0,0x435466,1.0));
+          // Patient's right on viewer's left. Organs remain separate, not a single fused mesh.
+          const mouth=[[0,4.95,0],[0,4.55,0],[0,3.95,0]],oesPts=[[0,3.95,0],[0,3.2,-.1],[.15,2.55,-.1],[.62,2.05,.05]];
+          oval(organs,[0,4.80,0],[.73,.31,.44],gut);for(let i=0;i<10;i++)oval(organs,[-.46+i*.102,4.86,.33],[.051,.092,.06],mat(0xe4d7bd));
+          tube(organs,mouth,.19,gut);tube(organs,oesPts,.18,gut);label(organs,'Mouth and oesophagus',[-1.5,3.85,.5],2.6);
+          const stomachGroup=new THREE.Group();organs.add(stomachGroup);stomachGroup.position.set(.93,1.54,.05);
+          // Curved, widening stomach body and narrow pyloric outlet.
+          const stomachCurve=curve([[.62,2.05,.05],[.87,1.75,.05],[1.21,1.36,.10],[1.04,.94,.15],[.60,.72,.16],[.12,.84,.12]]);
+          function lumen(g,c,radius,m,N=100,S=32){const frames=c.computeFrenetFrames(N,false),pos=[],uv=[],idx=[];
+            for(let i=0;i<=N;i++){const t=i/N,p=c.getPointAt(t),r=radius(t);for(let j=0;j<=S;j++){const a=j/S*Math.PI*2,rr=r*(1+.035*Math.sin(a*9+t*22)),q=p.clone().addScaledVector(frames.normals[i],Math.cos(a)*rr).addScaledVector(frames.binormals[i],Math.sin(a)*rr);pos.push(q.x,q.y,q.z);uv.push(j/S,t);if(i<N&&j<S){const k=i*(S+1)+j;idx.push(k,k+S+1,k+1,k+1,k+S+1,k+S+2);}}}
+            const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals();return {object:mesh(g,geo,m),frames};
+          }
+          lumen(organs,stomachCurve,t=>.19+.53*Math.pow(Math.sin(Math.PI*t),1.25),wall);
+          for(let j=0;j<7;j++){const a=j/7*Math.PI*2,pts=[];for(let i=1;i<19;i++){const t=i/20,p=stomachCurve.getPointAt(t),r=.19+.48*Math.pow(Math.sin(Math.PI*t),1.25);p.x+=r*.70*Math.cos(a);p.z+=r*.8*Math.sin(a);pts.push([p.x,p.y,p.z]);}tube(organs,pts,.035,foldM);}
+          const liver=oval(organs,[-1.03,1.77,-.23],[1.26,.70,.66],liverM);liver.rotation.z=.20;oval(organs,[.03,1.94,-.38],[.58,.39,.47],liverM);
+          oval(organs,[-.89,1.09,.30],[.16,.29,.16],bileM);tube(organs,[[-.89,1.12,.30],[-.50,.92,.25],[-.28,.68,.18]],.052,bileM);
+          for(let i=0;i<12;i++)oval(organs,[-.64+i*.115,.70+.08*Math.sin(i*.4),-.25],[.16,.18,.16],panM);
+          tube(organs,[[-.28,.68,.18],[.0,.50,.20],[.35,.25,.24]],.18,gut);
+          label(organs,'Liver',[-1.34,2.55,.6],1.3);label(organs,'Stomach',[1.76,1.82,.7],1.65);label(organs,'Gallbladder',[-1.60,.97,.7],1.8);label(organs,'Pancreas',[.10,.65,1.0],1.65);
+          const small=[];for(let i=0;i<=160;i++){const t=i/160,a=t*Math.PI*10;small.push([.96*Math.sin(a),.26-2.32*t+.075*Math.sin(2*a),.34+.14*Math.cos(a)]);}
+          const smallCurve=tube(organs,small,.13,gut);
+          const colonPts=[[-1.65,-2.12,.21],[-1.67,-.92,.20],[-1.56,.30,.23],[-.94,.52,.27],[.45,.53,.27],[1.57,.36,.25],[1.67,-.98,.21],[1.54,-2.0,.25],[.90,-2.40,.16],[.22,-2.48,.08],[0,-2.89,0]];
+          const colonCurve=curve(colonPts);lumen(organs,colonCurve,t=>.24+.033*Math.cos(t*95),colonM,160,28);tube(organs,[small[small.length-1],[-.80,-2.08,.25],colonPts[0]],.13,gut);
+          tube(organs,[colonPts[0],[-1.55,-2.40,.21],[-1.43,-2.58,.15]],.085,colonM);
+          label(organs,'Small intestine',[.0,-.91,1.0],2.1);label(organs,'Large intestine',[1.83,-1.14,.65],2);label(organs,'Rectum',[0,-3.22,.3],1.4);
+          // A distinct, connected tract route, preserving order rather than physical body scale.
+          const routePts=[[0,0,7],[0,-.4,4],[0,-.6,0],[.55,-.4,-3],[2.0,-.5,-5.0],[3.2,-1.2,-7],[1.7,-2.1,-10],[-.6,-2.0,-12],[-2.4,-2.5,-15],[-1.1,-3.1,-18],[.4,-3.6,-21]],route=curve(routePts);
+          const stages=[['Mouth','Chewing breaks food into smaller pieces; salivary amylase begins starch digestion.'],['Oesophagus','Peristalsis pushes the bolus towards the stomach.'],['Stomach','Muscle contractions churn food. Acid provides an acidic environment for pepsin to digest protein.'],['Duodenum','Bile emulsifies lipids and helps neutralise acid; pancreatic enzymes enter the small intestine.'],['Small intestine','Enzymes complete digestion. Soluble nutrients are absorbed through villi.'],['Large intestine','Water and electrolytes are absorbed; remaining material forms faeces.'],['Rectum and anus','Faeces are stored in the rectum before egestion through the anus.']];
+          const thresholds=[0,.11,.28,.43,.53,.79,.94];function stageAt(t){let i=6;while(i>0&&t<thresholds[i])i--;return i;}
+          const rideM=mat(0xaf6c61,{side:THREE.DoubleSide,transparent:true,opacity:.40,depthWrite:false,emissive:0x331916});
+          function rideRadius(t){return .52+.72*Math.exp(-Math.pow((t-.35)/.085,2))+.15*Math.exp(-Math.pow((t-.84)/.10,2));}
+          const N=260,{frames}=lumen(journey,route,rideRadius,rideM,N,36),rings=[];
+          for(let i=0;i<55;i++){const t=(i+.5)/55,p=route.getPointAt(t),r=rideRadius(t),o=mesh(journey,new THREE.TorusGeometry(r*.94,.045,8,32),foldM);o.position.copy(p);o.quaternion.setFromUnitVectors(V(0,0,1),route.getTangentAt(t));rings.push({o,t});}
+          const bolus=oval(journey,[0,0,0],[.23,.25,.21],foodM);dynamic.add(bolus);const lamp=new THREE.PointLight(0xffd8a6,2.1,7,1.3);journey.add(lamp);
+          const routeLabels=[];for(let i=0;i<stages.length;i++){const p=route.getPointAt(Math.min(.99,thresholds[i]+.02));routeLabels.push(label(journey,stages[i][0],[p.x,p.y+1.4,p.z],2.3));}
+          // Enzyme model: substrate chain approaches a fixed active site and separates into products.
+          const enzymeM=mat(0x6b9ca7),substrate=[],products=[];
+          oval(enzymes,[0,0,-.12],[1.65,.81,.65],enzymeM);oval(enzymes,[-.90,.57,.1],[.65,.54,.50],enzymeM);oval(enzymes,[.90,.57,.1],[.65,.54,.50],enzymeM);
+          for(let i=0;i<6;i++){const o=oval(enzymes,[0,0,0],[.20,.20,.20],foodM);substrate.push(o);dynamic.add(o);const p=oval(enzymes,[0,0,0],[.18,.18,.18],nutrient);products.push(p);dynamic.add(p);}
+          label(enzymes,'Enzyme active site',[0,1.48,.6],2.2);label(enzymes,'Substrate → products',[0,-1.42,.6],2.5);
+          // Villus: single epithelial layer, brush border, capillary loop and central lacteal.
+          const villusShell=mat(0xd9a28e,{transparent:true,opacity:.30,depthWrite:false,side:THREE.DoubleSide});
+          const body=oval(villus,[0,.10,0],[1.15,2.18,.85],villusShell);
+          const epithelium=mat(0xd9ad95);for(let i=0;i<15;i++){const y=-1.55+i*.235,w=1.10*Math.sqrt(Math.max(.08,1-Math.pow((y-.1)/2.18,2)));for(const sign of [-1,1]){oval(villus,[sign*w,y,.12],[.12,.115,.22],epithelium);for(let j=0;j<3;j++)tube(villus,[[sign*w,y,.22],[sign*(w+.14),y+(j-1)*.052,.27]],.023,epithelium);}}
+          const capIn=[[-.57,-2.08,.11],[-.62,-.84,.14],[-.62,.83,.17],[-.35,1.65,.12],[0,1.87,.08]],capOut=[[0,1.87,.08],[.43,1.50,.15],[.63,.55,.17],[.58,-.80,.14],[.57,-2.08,.11]];
+          tube(villus,capIn,.12,blood);tube(villus,capOut,.12,venous);for(let i=0;i<4;i++){const y=-.8+i*.56;tube(villus,[[-.62,y,.12],[0,y+.12,.28],[.60,y,.12]],.047,blood);}
+          tube(villus,[[0,-2.12,-.10],[0,-.8,-.11],[0,.75,-.10],[0,1.40,-.09]],.18,lymph);
+          label(villus,'Microvilli',[-1.82,1.40,.7],1.65);label(villus,'Thin epithelium',[1.78,1.26,.7],2.1);label(villus,'Blood capillaries',[-1.65,-.55,.7],2.1);label(villus,'Lacteal',[1.65,-.65,.7],1.45);
+          const absorbed=[];for(let i=0;i<24;i++){const fat=i%3===0,o=oval(villus,[0,0,0],[.07,.07,.07],fat?lipid:nutrient);absorbed.push({o,fat,i});dynamic.add(o);}
+          let mode='organs',time=0,progress=0,playing=true,enzymeProgress=0,lastInside=null;
+          const names={organs:'Digestive organs',journey:'Food journey',enzymes:'Digestive enzyme action',villus:'Villus and nutrient absorption'};
+          const descriptions={organs:'Follow the alimentary canal from mouth to rectum. The liver produces bile, the gallbladder stores it and the pancreas secretes digestive enzymes into the duodenum.',journey:'Follow one representative route through the digestive tract. Contraction waves illustrate peristalsis, not actual transit speed.',enzymes:'Enzymes catalyse digestion. Amylase breaks starch into smaller sugars such as maltose, proteases break proteins into peptides (ultimately amino acids), and lipase breaks lipids into fatty acids and glycerol. Different enzymes have different optimum pH values.',villus:'Villi and microvilli increase surface area. A thin epithelium and good blood supply support absorption. Sugars and amino acids enter blood; most long-chain dietary lipids are packaged into chylomicrons and enter lacteals.'};
+          function restoreCamera(){camera.near=near;camera.updateProjectionMatrix();camera.up.set(0,1,0);controls.enabled=true;controls.autoRotate=false;avianCameraTransition=null;lastInside=null;}
+          function focus(){if(mode==='journey'){const inside=lid('digestInside').checked;camera.near=inside?.025:near;camera.updateProjectionMatrix();controls.enabled=!inside;lastInside=inside;if(!inside)focusAvianCamera(V(0,-1,-7),V(18,16,20),false);return;}
+            const target=mode==='organs'?V(0,.75,0):V(0,0,0),height=mode==='organs'?9:5.5,d=Math.max(height/(2*Math.tan(camera.fov*Math.PI/360)),5.8/(2*Math.tan(camera.fov*Math.PI/360)*Math.max(.15,camera.aspect)))+1.8;focusAvianCamera(target,target.clone().add(V(0,0,d)),false);}
+          function choose(v){restoreCamera();mode=v;time=progress=enzymeProgress=0;playing=true;organs.visible=v==='organs';journey.visible=v==='journey';enzymes.visible=v==='enzymes';villus.visible=v==='villus';lid('digestJourneyTools').classList.toggle('hidden',v!=='journey');lid('digestEnzymeTools').classList.toggle('hidden',v!=='enzymes');lid('digestStage').textContent=names[v];lid('digestExplain').textContent=descriptions[v];lid('digestPlay').textContent='Pause';document.querySelectorAll('[data-digest-view]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.digestView===v));b.style.background=b.dataset.digestView===v?'#126560':'';});focus();update(0);}
+          function activity(){const kind=lid('digestEnzyme').value,ph=Number(lid('digestPH').value),temp=Number(lid('digestTemp').value),opt=kind==='protease'?2:kind==='lipase'?8:7,phFactor=Math.exp(-Math.pow((ph-opt)/1.8,2)),heat=temp<=37?Math.exp(-Math.pow((temp-37)/20,2)):Math.exp(-Math.pow((temp-37)/13,2));return phFactor*heat;}
+          function update(dt){dt=Math.min(.07,Math.max(0,dt))*Number(lid('digestSpeed').value)/100;if(playing){time+=dt;if(mode==='journey')progress=Math.min(1,progress+dt*.028);if(mode==='enzymes')enzymeProgress=(enzymeProgress+dt*.22*activity())%1;}
+            labels.forEach(o=>o.visible=lid('digestLabels').checked);const cut=lid('digestCut').checked;for(const m of [wall,villusShell]){if(m.transparent!==cut){m.transparent=cut;m.depthWrite=!cut;m.needsUpdate=true;}m.opacity=cut?.36:1;}
+            if(mode==='journey'){const inside=lid('digestInside').checked;if(inside!==lastInside)focus();rideM.opacity=inside?1:.40;rideM.depthWrite=inside;bolus.visible=!inside;routeLabels.forEach(o=>o.visible=!inside&&lid('digestLabels').checked);
+              for(const {o,t} of rings)o.scale.setScalar(1-.20*Math.pow(Math.max(0,Math.cos(t*60-time*3)),4));
+              const t=Math.min(.995,progress),p=route.getPointAt(t),look=route.getPointAt(Math.min(1,t+.026));bolus.position.copy(p);lamp.position.copy(p);if(inside){camera.position.copy(p);camera.up.set(0,1,0);controls.target.copy(look);camera.lookAt(look);}
+              const i=stageAt(t);lid('digestStage').textContent=(i+1)+' / 7 · '+stages[i][0];lid('digestExplain').textContent=stages[i][1];lid('digestProgress').value=Math.round(progress*1000);lid('digestStatus').textContent='Illustrative transit · '+Math.round(progress*100)+'%';if(progress>=1&&playing){playing=false;lid('digestPlay').textContent='Play';}
+            }else if(mode==='enzymes'){const act=activity(),kind=lid('digestEnzyme').value,ph=Number(lid('digestPH').value),temp=Number(lid('digestTemp').value);lid('digestPHValue').textContent=ph;lid('digestTempValue').textContent=temp;
+              substrate.forEach((o,i)=>{o.material=kind==='protease'?proteinM:kind==='lipase'?lipid:foodM;o.visible=enzymeProgress<.58;o.position.set((i-2.5)*.32,2.5-2.0*Math.min(1,enzymeProgress/.48),.55);});
+              products.forEach((o,i)=>{o.visible=enzymeProgress>=.58;o.position.set((i-2.5)*(.32+.48*(enzymeProgress-.58)),.55+2.2*(enzymeProgress-.58),.55);});
+              lid('digestStatus').textContent='Relative activity (illustrative): '+Math.round(act*100)+'% · '+(temp>=60?'High temperature can denature enzymes':act>.8?'Near model optimum':'Away from model optimum');
+            }else if(mode==='villus'){for(const {o,fat,i} of absorbed){const t=(time*.30+i/24)%1,sign=i%2?1:-1,y=-1.05+(i%8)*.29,w=1.12*Math.sqrt(Math.max(.08,1-Math.pow((y-.1)/2.18,2)));o.position.set(sign*(w+.48)*(1-t)+sign*(fat?0:.57)*t,y,.52-.3*t);}lid('digestStatus').textContent='Teal: sugars and amino acids → blood · Amber: lipid transport → lacteal';}
+            else lid('digestStatus').textContent='Rotate and zoom · toggle transparent organ walls to inspect stomach folds.';
+          }
+          function exportModel(){group.updateMatrixWorld(true);const out={schema:1,muscles:[]},p=V(0,0,0);for(const [name,g] of [['organs',organs],['villus',villus]]){const item={id:name,name,depth:name,parts:[]};g.traverse(o=>{if(!o.isMesh||dynamic.has(o))return;const a=o.geometry.attributes.position,u=o.geometry.attributes.uv,position=[],uv=[];for(let i=0;i<a.count;i++){p.fromBufferAttribute(a,i).applyMatrix4(o.matrixWorld);position.push(p.x,p.y,p.z);uv.push(u?u.getX(i):0,u?u.getY(i):0);}const index=o.geometry.index?Array.from(o.geometry.index.array):Array.from({length:a.count},(_,i)=>i);item.parts.push({position,uv,index,color:o.material.color.getHex()});});out.muscles.push(item);}const url=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='human_digestive_atlas.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);lid('digestExportStatus').textContent='Exported. Run BUILD_DIGESTIVE_IN_BLENDER.bat.';}
+          return {group,choose,focus,update,exportModel,seek(t){progress=Math.max(0,Math.min(1,t));update(0);},reset(){choose(mode);},toggle(){if(mode==='journey'&&progress>=1)progress=0;playing=!playing;lid('digestPlay').textContent=playing?'Pause':'Play';},dispose(){restoreCamera();geos.forEach(g=>g.dispose());mats.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());}};
+        }
+        lid('humanDigestLab').addEventListener('click',openHumanDigestLab);lid('digestDirect').addEventListener('click',openHumanDigestLab);lid('digestExit').addEventListener('click',()=>closeHumanDigestLab());document.querySelectorAll('[data-digest-view]').forEach(b=>b.addEventListener('click',()=>humanDigestLab?.choose(b.dataset.digestView)));
+        lid('digestPlay').addEventListener('click',()=>humanDigestLab?.toggle());lid('digestReset').addEventListener('click',()=>humanDigestLab?.reset());lid('digestProgress').addEventListener('input',e=>humanDigestLab?.seek(Number(e.target.value)/1000));lid('digestInside').addEventListener('change',()=>humanDigestLab?.focus());lid('digestExport').addEventListener('click',()=>{try{humanDigestLab?.exportModel();}catch(e){lid('digestExportStatus').textContent='Export failed: '+e.message;}});
 
         function buildHbLab(){
             const group=new THREE.Group(),geos=new Set(),mats=new Set(),V=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -5428,7 +5535,7 @@
             try {
                 updateVisibility(); 
 
-                if(humanRespLab)humanRespLab.update(delta);else if(cardioLab)cardioLab.update(delta);else if (learning.lab) learning.lab.update(delta);
+                if(humanDigestLab)humanDigestLab.update(delta);else if(humanRespLab)humanRespLab.update(delta);else if(cardioLab)cardioLab.update(delta);else if (learning.lab) learning.lab.update(delta);
                 else if (currentRig) currentRig.update(animationTime);
                 
                 if (explodeFactor === 0 && !isZenMode) {
@@ -5558,7 +5665,7 @@
             camera.aspect = width / height;
             camera.updateProjectionMatrix();
             renderer.setSize(width, height);
-            if(humanRespLab)humanRespLab.focus();else if(cardioLab)cardioLab.focus();else if(learning.mode==='human'&&learning.lab)humanFocus(lid('humanRegion').value);
+            if(humanDigestLab)humanDigestLab.focus();else if(humanRespLab)humanRespLab.focus();else if(cardioLab)cardioLab.focus();else if(learning.mode==='human'&&learning.lab)humanFocus(lid('humanRegion').value);
         }
         window.addEventListener('resize', handleResize);
 
@@ -5566,7 +5673,7 @@
             handleResize();
             updateOverview('bird');
             switchModel('bird');
-            if(new URLSearchParams(location.search).get('view')==='lungs'||location.hash==='#lungs')openRespDirect();
+            if(new URLSearchParams(location.search).get('view')==='lungs'||location.hash==='#lungs')openRespDirect();else if(new URLSearchParams(location.search).get('view')==='digestive'||location.hash==='#digestive')openHumanDigestLab();
             animate();
         } catch(err) {
             console.error("Initialization error:", err);
