@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Avian Anatomy Studio V21 | AQA Science</title>
+    <title>Avian Anatomy Studio V22 | AQA Science</title>
 <script id="avianMeshLibrary" type="application/json">__AVIAN_MESH_LIBRARY__</script>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -80,7 +80,7 @@
 
     <div id="canvas-container"></div>
     <div id="tooltip"></div>
-    <aside id="humanWorkspace" aria-label="Human anatomy controls"><div class="text-lg font-bold text-teal-100">Human anatomy · V21</div><div class="text-xs text-slate-400">Drag to rotate · scroll to zoom · click a structure</div><div id="humanQuick"><button data-human-view="overview">Overview</button><button data-human-view="skeleton">Skeleton</button><button data-human-view="muscles">Muscles</button><button data-human-view="organs">Organs</button><button data-human-view="blood">Blood vessels</button><button data-human-view="nerves">Nerves</button></div><button id="humanHeartLab" class="rounded bg-teal-800 p-2 text-sm font-bold">Heart &amp; blood cell journey</button><div id="humanCardioControls" class="hidden space-y-2 rounded bg-slate-900 p-3"><div class="text-lg font-bold text-teal-100">Cardiovascular lab</div><div class="grid grid-cols-2 gap-1"><button data-cardio-scene="heart" class="bg-slate-700 rounded p-2">Heart section</button><button data-cardio-scene="lung" class="bg-slate-700 rounded p-2">Alveolus</button><button data-cardio-scene="tissue" class="bg-slate-700 rounded p-2">Body tissue</button><button data-cardio-scene="journey" class="bg-teal-800 rounded p-2">Follow blood cell</button></div><div id="cardioStage" class="font-bold text-teal-200"></div><div id="cardioExplanation" class="text-sm leading-relaxed"></div><div id="cardioOxygen" class="text-sm font-semibold"></div><div id="cardioPhase" class="text-sm text-slate-300"></div><label class="flex gap-2 items-center"><input type="checkbox" id="cardioLabels" checked> Structure labels</label><label class="flex gap-2 items-center"><input type="checkbox" id="cardioFollow"> Follow cell with camera</label><label class="block">Animation speed <input type="range" id="cardioSpeed" min="25" max="200" value="100" class="w-full accent-teal-400"></label><div class="flex gap-1"><button id="cardioBack" class="flex-1 rounded bg-slate-700 p-2">Previous</button><button id="cardioPlay" class="flex-1 rounded bg-teal-800 p-2">Pause</button><button id="cardioNext" class="flex-1 rounded bg-slate-700 p-2">Next</button></div><button id="cardioReset" class="w-full rounded bg-slate-700 p-2">Restart circuit</button><div class="text-xs text-slate-400">Anterior teaching cutaway: anatomical right is on your left. Blue represents oxygen-poor blood; real blood is never blue. Timing and scale are illustrative.</div><button id="cardioExit" class="w-full rounded bg-slate-700 p-2">Return to whole body</button></div><div id="humanWorkspaceContent"></div><button id="humanViewOnly">Full-screen model view</button><button id="humanExit" class="mt-2 rounded bg-slate-700 p-2 text-sm">Return to animal models</button></aside>
+    <aside id="humanWorkspace" aria-label="Human anatomy controls"><div class="text-lg font-bold text-teal-100">Human anatomy · V22</div><div class="text-xs text-slate-400">Drag to rotate · scroll to zoom · click a structure</div><div id="humanQuick"><button data-human-view="overview">Overview</button><button data-human-view="skeleton">Skeleton</button><button data-human-view="muscles">Muscles</button><button data-human-view="organs">Organs</button><button data-human-view="blood">Blood vessels</button><button data-human-view="nerves">Nerves</button></div><button id="humanHeartLab" class="rounded bg-teal-800 p-2 text-sm font-bold">Heart &amp; blood cell journey</button><div id="humanCardioControls" class="hidden space-y-2 rounded bg-slate-900 p-3"><div class="text-lg font-bold text-teal-100">Cardiovascular lab</div><div id="cardioAssetStatus" class="text-xs text-slate-400">__HEART_ASSET_SOURCE__</div><div class="grid grid-cols-2 gap-1"><button data-cardio-scene="heart" class="bg-slate-700 rounded p-2">Heart section</button><button data-cardio-scene="lung" class="bg-slate-700 rounded p-2">Alveolus</button><button data-cardio-scene="tissue" class="bg-slate-700 rounded p-2">Body tissue</button><button data-cardio-scene="journey" class="bg-teal-800 rounded p-2">Follow blood cell</button></div><div id="cardioStage" class="font-bold text-teal-200"></div><div id="cardioExplanation" class="text-sm leading-relaxed"></div><div id="cardioOxygen" class="text-sm font-semibold"></div><div id="cardioPhase" class="text-sm text-slate-300"></div><label class="flex gap-2 items-center"><input type="checkbox" id="cardioLabels" checked> Structure labels</label><label class="flex gap-2 items-center"><input type="checkbox" id="cardioFollow"> Follow cell with camera</label><label class="block">Animation speed <input type="range" id="cardioSpeed" min="25" max="200" value="100" class="w-full accent-teal-400"></label><div class="flex gap-1"><button id="cardioBack" class="flex-1 rounded bg-slate-700 p-2">Previous</button><button id="cardioPlay" class="flex-1 rounded bg-teal-800 p-2">Pause</button><button id="cardioNext" class="flex-1 rounded bg-slate-700 p-2">Next</button></div><button id="cardioReset" class="w-full rounded bg-slate-700 p-2">Restart circuit</button><div class="text-xs text-slate-400">Anterior teaching cutaway: anatomical right is on your left. Blue represents oxygen-poor blood; real blood is never blue. Timing and scale are illustrative.</div><button id="cardioExit" class="w-full rounded bg-slate-700 p-2">Return to whole body</button></div><div id="humanWorkspaceContent"></div><button id="humanViewOnly">Full-screen model view</button><button id="humanExit" class="mt-2 rounded bg-slate-700 p-2 text-sm">Return to animal models</button></aside>
     <button id="humanReturnControls">Show anatomy controls</button>
 
     <div id="fiberLegend" class="absolute left-6 top-1/4 glass-panel p-4 rounded-xl w-64 pointer-events-none transition-opacity duration-300 opacity-0 z-40">
@@ -4583,16 +4583,43 @@
           function label(g,txt,p,w=1.8){const c=document.createElement('canvas');c.width=512;c.height=90;const x=c.getContext('2d');x.fillStyle='#132431';x.fillRect(0,0,512,90);x.strokeStyle='#9ac2cc';x.strokeRect(2,2,508,86);x.fillStyle='#ffffff';x.font='bold 34px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,256,45,490);const t=new THREE.CanvasTexture(c);textures.add(t);const m=new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true});mats.add(m);const o=new THREE.Sprite(m);o.position.set(...p);o.scale.set(w,w*90/512,1);o.renderOrder=20;g.add(o);labels.push(o);}
           const key=new THREE.DirectionalLight(0xffe9d1,1.5);key.position.set(3,5,7);group.add(new THREE.HemisphereLight(0xfff4e5,0x455369,1.05),key);
           const heart=views.heart,beat=new THREE.Group();heart.add(beat);
-          // Open bowl walls with inset cavities and variable myocardium thickness.
-          function chamber(cx,cy,rx,ry,d,thick,m){
-            const pos=[],idx=[],n=56,k=22;
-            for(const inner of [false,true]){const base=pos.length/3;for(let i=0;i<=k;i++){const u=i/k,rr=Math.sin(u*Math.PI/2);for(let j=0;j<=n;j++){const a=j/n*Math.PI*2;pos.push(cx+rr*(rx-(inner?thick:0))*Math.cos(a),cy+rr*(ry-(inner?thick:0))*Math.sin(a),-d*Math.cos(u*Math.PI/2)+(inner?thick:0));if(i<k&&j<n){const q=base+i*(n+1)+j;idx.push(q,q+1,q+n+1,q+1,q+n+2,q+n+1);}}}}
-            const offset=(k+1)*(n+1),rim=k*(n+1);for(let j=0;j<n;j++){const a=rim+j,b=a+offset;idx.push(a,b,a+1,a+1,b,b+1);}
-            const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setIndex(idx);geo.computeVertexNormals();mesh(beat,geo,wall);
-            oval(beat,[cx,cy,-d*.52],[rx-thick*1.25,ry-thick*1.25,.12],m);
+          // Phase 22: shaped cutaway myocardium with distinct outer, inner and cut-edge materials.
+          const outerM=mat(0x8c3833,{side:THREE.DoubleSide,roughness:.56}),innerM=mat(0xb66151,{side:THREE.DoubleSide,roughness:.39}),cutM=mat(0xd58a72,{side:THREE.DoubleSide,roughness:.64});
+          const reliefCanvas=document.createElement('canvas');reliefCanvas.width=reliefCanvas.height=128;const rc=reliefCanvas.getContext('2d'),pixels=rc.createImageData(128,128);
+          let seed=103;
+          for(let y=0;y<128;y++)for(let x=0;x<128;x++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const v=150+20*Math.sin(x*.9+.6*Math.sin(y*.16))+18*(seed/4294967296-.5),i=(y*128+x)*4;pixels.data[i]=pixels.data[i+1]=pixels.data[i+2]=v;pixels.data[i+3]=255;}
+          rc.putImageData(pixels,0,0);const relief=new THREE.CanvasTexture(reliefCanvas);relief.wrapS=relief.wrapT=THREE.RepeatWrapping;relief.repeat.set(3,2);textures.add(relief);
+          for(const [m,amount] of [[outerM,.028],[innerM,.015],[cutM,.037]]){m.bumpMap=relief;m.bumpScale=amount;}
+          let imported={};try{imported=JSON.parse(lid('avianMeshLibrary').textContent).heartLab||{};}catch(e){console.warn('Heart asset library unavailable',e);}
+          function wallData(cx,cy,rx,ry,d,thick,vent,side){
+            const position=[],uv=[],index=[],groups=[],n=64,k=30;
+            for(const inner of [false,true]){const base=position.length/3,start=index.length;
+              for(let i=0;i<=k;i++){const u=i/k,rr=Math.sin(u*Math.PI/2);for(let j=0;j<=n;j++){const a=j/n*Math.PI*2,sa=Math.sin(a),ca=Math.cos(a),taper=1+(vent?.22:.06)*sa,perturb=1+.035*Math.cos(3*a+.6*side)+.016*Math.sin(7*a+u*4);
+                position.push(cx+(rx-(inner?thick:0))*rr*ca*taper*perturb+(vent?side*.18*(1-u):0),cy+(ry-(inner?thick:0))*rr*sa*(1+.025*Math.cos(5*a)),-d*Math.cos(u*Math.PI/2)+(inner?thick:0)+.035*rr*Math.sin(4*a));uv.push(j/n,u);
+                if(i<k&&j<n){const q=base+i*(n+1)+j,b=q+1,c=q+n+1,e=c+1;index.push(...(inner?[q,c,b,b,c,e]:[q,b,c,b,e,c]));}}}
+              groups.push([start,index.length-start,inner?1:0]);}
+            const off=(k+1)*(n+1),rim=k*(n+1),start=index.length;
+            for(let j=0;j<n;j++){const a=rim+j,b=a+off;index.push(a,b,a+1,a+1,b,b+1);}groups.push([start,index.length-start,2]);return {position,uv,index,groups};
           }
-          chamber(-1.14,1.02,.91,.79,.69,.12,poor);chamber(1.14,1.02,.91,.79,.69,.12,rich);
-          chamber(-.97,-.75,1.02,1.26,.98,.15,poor);chamber(1.02,-.79,1.07,1.43,1.08,.31,rich);
+          function validWall(a){return a&&Array.isArray(a.position)&&a.position.length>0&&a.position.length%3===0&&a.position.every(Number.isFinite)&&Array.isArray(a.uv)&&a.uv.length===a.position.length/3*2&&a.uv.every(Number.isFinite)&&Array.isArray(a.index)&&a.index.length%3===0&&a.index.every(i=>Number.isInteger(i)&&i>=0&&i<a.position.length/3)&&Array.isArray(a.groups)&&a.groups.length===3&&a.groups.every((g,i)=>Array.isArray(g)&&g.length===3&&g.every(Number.isInteger)&&g[0]>=0&&g[1]>0&&g[0]+g[1]<=a.index.length&&g[0]%3===0&&g[1]%3===0&&g[2]===i)&&a.groups[0][0]===0&&a.groups[1][0]===a.groups[0][1]&&a.groups[2][0]===a.groups[1][0]+a.groups[1][1]&&a.groups[2][0]+a.groups[2][1]===a.index.length;}
+          let usedWalls=0;
+          function chamber(name,cx,cy,rx,ry,d,thick,vent,side){
+            let a=imported[name];if(validWall(a))usedWalls++;else a=wallData(cx,cy,rx,ry,d,thick,vent,side);
+            const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(a.position,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(a.uv,2));g.setIndex(a.index);for(const [start,count,i] of a.groups)g.addGroup(start,count,i);g.computeVertexNormals();mesh(beat,g,[outerM,innerM,cutM]);
+          }
+          chamber('right_atrium',-1.14,1.02,.91,.79,.69,.12,false,-1);chamber('left_atrium',1.14,1.02,.91,.79,.69,.12,false,1);
+          chamber('right_ventricle',-.97,-.75,1.02,1.26,.98,.15,true,-1);chamber('left_ventricle',1.02,-.79,1.07,1.43,1.08,.31,true,1);
+          lid('cardioAssetStatus').textContent=usedWalls?'Blender build wall meshes: '+usedWalls+'/4':'Detailed procedural wall meshes · Blender build optional';
+          const chordMat=mat(0xe0c7a0,{roughness:.6}),papMat=mat(0xb35b4b,{roughness:.49});
+          for(const side of [-1,1]){
+            const cx=side;
+            for(let j=0;j<2;j++){const x=cx+(j-.5)*.46;
+              tube(beat,[[x,-1.45,-.42],[x,-1.05,-.32],[x,-.72,-.24]],.10,papMat);
+              for(let k=0;k<3;k++)tube(beat,[[x,-.72,-.24],[x+(k-1)*.10,-.35,-.13],[side*1.12+(k-1)*.14,.18,.03]],.014,chordMat);
+            }
+            for(let j=0;j<5;j++){const x=cx+(j-2)*.16;tube(beat,[[x,-1.62,-.45],[x+.05,-1.28,-.54],[x-.03,-1.08,-.57]],.036,papMat);}
+          }
+          label(heart,'Papillary muscles',[-2.15,-1.56,.65],1.55);label(heart,'Chordae tendineae',[2.11,-.45,.65],1.6);
           tube(beat,[[0,1.67,-.10],[0,.5,.07],[.03,-.55,.14],[.17,-1.50,.06],[.42,-2.06,-.08]],.20,muscle);
           tube(heart,[[-1.5,3,-.40],[-1.5,2.15,-.38],[-1.17,1.52,-.25]],.25,poor);
           tube(heart,[[-2.45,-2.5,-.6],[-2.45,-.15,-.55],[-1.74,.65,-.35]],.24,poor);
@@ -4618,8 +4645,10 @@
           const gases=[];
           for(const [g,kind] of [[lung,'lung'],[tissue,'tissue']]){for(let i=0;i<12;i++){const isO=i%2===0,o=oval(g,[0,0,0],[.07,.07,.07],isO?oxygen:carbon);gases.push({o,kind,isO,phase:i/12,x:-.95+(i%6)*.39});}label(g,kind==='lung'?'O₂ into blood':'O₂ into cells',[-1.40,.48,1.35],1.5);label(g,kind==='lung'?'CO₂ into air':'CO₂ into blood',[1.40,.48,1.35],1.6);}
           const cellMat=mat(0xb82e32,{emissive:0x411515,emissiveIntensity:.4}),profile=[];
-          for(let i=0;i<=24;i++){const t=i/24,r=Math.sin(Math.PI*t);profile.push(new THREE.Vector2(.25*r,(t<.5?1:-1)*.11*(.4+.6*Math.sin(Math.PI*r))));}
-          profile[0].set(0,.044);profile[24].set(0,-.044);const cell=mesh(group,new THREE.LatheGeometry(profile,40),cellMat);cell.rotation.x=.6;
+          for(let i=0;i<=20;i++){const r=i/20;profile.push(new THREE.Vector2(.25*r,.042+.055*Math.sin(r*Math.PI*.86)));}
+          for(let i=1;i<=10;i++){const a=i/10*Math.PI;profile.push(new THREE.Vector2(.25+.022*Math.sin(a),(.042+.055*Math.sin(Math.PI*.86))*Math.cos(a)));}
+          for(let i=19;i>=0;i--){const r=i/20;profile.push(new THREE.Vector2(.25*r,-(.042+.055*Math.sin(r*Math.PI*.86))));}
+          const cell=mesh(group,new THREE.LatheGeometry(profile,40),cellMat);cell.rotation.x=.6;
           const haloMat=new THREE.MeshBasicMaterial({color:0xffe3a2});mats.add(haloMat);const halo=mesh(group,new THREE.TorusGeometry(.33,.018,8,32),haloMat);
           const stages=[
             ['heart','Vena cava','Oxygen-poor blood returns from the body to the right atrium.',0,[[-1.5,2.85,-.2],[-1.5,2.1,.04],[-1.14,1.05,.16]]],
@@ -4635,7 +4664,7 @@
           function focus(){const target=V(0,.25,0),v=Math.tan(camera.fov*Math.PI/360),d=Math.max((active==='heart'?7.4:5.4)/(2*v),7.4/(2*v*Math.max(.15,camera.aspect)))+1.5;focusAvianCamera(target,target.clone().add(V(0,0,d)),false);}
           function describe(){const q=stages[step],next=mode==='journey'?q.view:mode,changed=next!==active;active=next;for(const [k,g] of Object.entries(views))g.visible=k===active;if(changed)focus();cell.visible=halo.visible=mode==='journey';
             lid('cardioStage').textContent=mode==='journey'?(step+1)+' / '+stages.length+' · '+q.title:mode==='heart'?'Four-chamber heart cutaway':mode==='lung'?'Alveolar gas exchange':'Systemic tissue exchange';
-            lid('cardioExplanation').textContent=mode==='journey'?q.detail:mode==='heart'?'Compare the four chambers, septum, thicker left ventricular wall and four valves. Watch filling and ventricular ejection.':mode==='lung'?'Oxygen diffuses into the blood; carbon dioxide diffuses into alveolar air. Teal particles are oxygen and amber particles are carbon dioxide.':'Oxygen leaves the blood for aerobic respiration and carbon dioxide moves from cells into blood.';
+            lid('cardioExplanation').textContent=mode==='journey'?q.detail:mode==='heart'?'Compare the four chambers, septum, thicker left ventricular wall and four valves. Papillary muscles and chordae tendineae help prevent AV valves prolapsing during ventricular contraction. Watch filling and ventricular ejection.':mode==='lung'?'Oxygen diffuses into the blood; carbon dioxide diffuses into alveolar air. Teal particles are oxygen and amber particles are carbon dioxide.':'Oxygen leaves the blood for aerobic respiration and carbon dioxide moves from cells into blood.';
             for(const id of ['cardioBack','cardioNext','cardioFollow'])lid(id).disabled=mode!=='journey';lid('cardioPlay').textContent=playing?'Pause':'Play';document.querySelectorAll('[data-cardio-scene]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cardioScene===mode)));
           }
           function choose(v){mode=v;step=0;progress=0;time=0;playing=true;followLast=false;describe();update(0);focus();}
