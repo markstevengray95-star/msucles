@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Avian Anatomy Studio V18 | AQA Science</title>
+    <title>Avian Anatomy Studio V19 | AQA Science</title>
 <script id="avianMeshLibrary" type="application/json">__AVIAN_MESH_LIBRARY__</script>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -257,7 +257,8 @@
                         <button id="learningResp" class="bg-emerald-800 hover:bg-emerald-700 rounded px-2 py-2">Cellular respiration</button>
                         <button id="learningNeural" class="bg-indigo-800 hover:bg-indigo-700 rounded px-2 py-2">Nervous system &amp; muscle control</button>
                         <button id="learningBiomech" class="bg-amber-800 hover:bg-amber-700 rounded px-2 py-2">Biomechanics laboratory</button>
-                        <button id="learningInjury" class="col-span-2 bg-rose-800 hover:bg-rose-700 rounded px-2 py-2">Injury &amp; recovery laboratory</button>
+                        <button id="learningInjury" class="bg-rose-800 hover:bg-rose-700 rounded px-2 py-2">Injury &amp; recovery laboratory</button>
+                        <button id="learningHuman" class="bg-teal-800 hover:bg-teal-700 rounded px-2 py-2">Human anatomy explorer</button>
                     </div>
                     <div id="learningContent" class="hidden rounded border border-slate-600 bg-slate-900/80 p-2 space-y-2">
                         <div class="flex items-center justify-between gap-2"><span id="learningTitle" class="text-sky-200 font-semibold"></span><button id="learningClose" class="text-slate-300 hover:text-white rounded px-1" aria-label="Close learning studio">Close</button></div>
@@ -281,7 +282,22 @@
                             <button id="hbPreset" class="w-full rounded bg-slate-700 px-2 py-1.5">Compare low oxygen</button>
                             <div class="text-[10px] text-slate-400">Four coloured globin subunits · gold haem sites · teal oxygen pairs. One idealised molecule, not a measured dissociation curve.</div>
                         </div>
-                        <div id="injuryControls" class="hidden space-y-2">
+                        <div id="humanControls" class="hidden space-y-2">
+<label for="humanPreset">Anatomy view</label><select id="humanPreset" class="w-full rounded bg-slate-800 border border-slate-600 p-1.5"><option value="skeleton">Skeleton</option><option value="muscles">Muscles</option><option value="organs">Internal organs</option><option value="blood">Cardiovascular system</option><option value="nerves">Nervous system</option><option value="skin">External body</option><option value="combined">Combined systems</option><option value="custom">Custom layers</option></select>
+<div class="grid grid-cols-2 gap-1 text-[11px]">
+<label><input id="humanSkin" type="checkbox"> Skin</label><label><input id="humanBones" type="checkbox" checked> Skeleton</label><label><input id="humanMuscles" type="checkbox"> Muscles</label><label><input id="humanOrgans" type="checkbox"> Organs</label><label><input id="humanBlood" type="checkbox"> Vessels</label><label><input id="humanNerves" type="checkbox"> Nerves</label>
+</div>
+<label for="humanRegion">Focus region</label><select id="humanRegion" class="w-full rounded bg-slate-800 p-1"><option value="all">Whole body</option><option value="head">Head and neck</option><option value="chest">Thorax</option><option value="abdomen">Abdomen</option><option value="arms">Upper limbs</option><option value="legs">Lower limbs</option></select>
+<div class="flex gap-1"><button id="humanFront" class="flex-1 bg-slate-700 rounded py-1.5">Front</button><button id="humanBack" class="flex-1 bg-slate-700 rounded py-1.5">Back</button><button id="humanSide" class="flex-1 bg-slate-700 rounded py-1.5">Side</button></div>
+<label for="humanStructure">Select a structure</label><select id="humanStructure" class="w-full rounded bg-slate-800 p-1"><option value="">Choose a structure</option></select>
+<label class="flex items-center gap-2"><input id="humanLabels" type="checkbox" checked> Selected structure label</label><label class="flex items-center gap-2"><input id="humanAnimate" type="checkbox" checked> Animate heart, breathing and flow</label>
+<div class="flex gap-1"><button id="humanGuide" class="flex-1 rounded bg-slate-700 px-2 py-1.5">Guided dissection</button><button id="humanQuiz" class="flex-1 rounded bg-teal-800 px-2 py-1.5">Identify structures</button></div>
+<div id="humanInfo" class="rounded bg-slate-800 p-2 text-teal-100 leading-relaxed"></div>
+<div id="humanGuideControls" class="hidden space-y-1"><div id="humanGuideText"></div><div class="flex gap-1"><button id="humanPrev" class="flex-1 rounded bg-slate-700 p-1.5">Previous</button><button id="humanNext" class="flex-1 rounded bg-slate-700 p-1.5">Next</button></div></div>
+<div id="humanQuizControls" class="hidden space-y-1"><div id="humanQuestion"></div><div id="humanChoices" class="space-y-1"></div><div id="humanFeedback" role="status"></div><button id="humanQuizNext" class="w-full rounded bg-slate-700 p-1.5" disabled>Next question</button></div>
+<div class="text-[10px] text-slate-400">Simplified adult teaching anatomy; representative major structures, not a clinical scan or an exhaustive anatomical atlas. Anatomical right is on the viewer’s left in front view.</div>
+</div>
+<div id="injuryControls" class="hidden space-y-2">
 <label for="injuryStage">Compare healthy and affected tissues</label>
 <select id="injuryStage" class="w-full rounded bg-slate-800 border border-slate-600 px-2 py-1.5"><option value="muscle">Muscle strain / tear</option><option value="tendon">Tendon injury</option><option value="bone">Fracture and bone repair</option><option value="ligament">ACL injury and stability</option><option value="cartilage">Osteoarthritis</option><option value="recovery">Recovery and function</option></select>
 <div id="injurySeverityRow"><label for="injurySeverity">Illustrative extent of tissue damage</label><input id="injurySeverity" type="range" min="0" max="100" value="55" class="w-full accent-rose-400"></div>
@@ -3591,12 +3607,13 @@
         }
         function renderLearning(){
             const mode=learning.mode;
-            ['learningNav','learningAnswers','learningMicroControls','learningFeedback','rideControls','hbControls','respLabControls','neuralControls','bioControls','injuryControls'].forEach(id=>lid(id).classList.add('hidden'));
+            ['learningNav','learningAnswers','learningMicroControls','learningFeedback','rideControls','hbControls','respLabControls','neuralControls','bioControls','injuryControls','humanControls'].forEach(id=>lid(id).classList.add('hidden'));
             const body=lid('learningBody'),title=lid('learningTitle');body.replaceChildren();
             if(mode==='journey'||mode==='dissection'){
                 const steps=lessonSteps(),step=steps[learning.index];title.textContent=(mode==='journey'?'Oxygen journey':'Guided dissection')+' · '+step[0];body.textContent=step[1];
                 lid('learningNav').classList.remove('hidden');lid('learningProgress').textContent=(learning.index+1)+' / '+steps.length;
                 lid('learningBack').disabled=learning.index===0;lid('learningNext').disabled=false;lid('learningNext').textContent=learning.index===steps.length-1?'Finish':'Next';if(mode==='journey')applyJourneyStep();else applyDissectionStep();
+            }else if(mode==='human'){lid('humanControls').classList.remove('hidden');renderHumanExplorer();
             }else if(mode==='injury'){lid('injuryControls').classList.remove('hidden');renderInjuryStage();
             }else if(mode==='biomech'){lid('bioControls').classList.remove('hidden');renderBioStage();
             }else if(mode==='neural'){lid('neuralControls').classList.remove('hidden');renderNeuralStage();
@@ -4149,6 +4166,175 @@
           function update(delta){if(injuryState.playing)injuryState.time+=Math.min(.05,Math.max(0,delta));const k=injuryFrame(Number(lid('injurySeverity').value)/100,['ligament','cartilage'].includes(stage)?0:Number(lid('injuryHealing').value),Number(lid('injuryLoad').value)/100);labels.forEach(o=>o.visible=lid('injuryLabels').checked);const text=run(k);if(text!==last){lid('injuryReadout').textContent=text;last=text;}}
           return {group,update,dispose(){geos.forEach(g=>g.dispose());mats.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());}};
         }
+        // V19: independently managed full-body teaching atlas. Anterior = +z.
+        const humanLayers={skin:'humanSkin',bones:'humanBones',muscles:'humanMuscles',organs:'humanOrgans',blood:'humanBlood',nerves:'humanNerves'};
+        const humanPresets={skeleton:['bones'],muscles:['bones','muscles'],organs:['organs'],blood:['organs','blood'],nerves:['nerves'],skin:['skin'],combined:['bones','organs','blood','nerves']};
+        const humanGuideSteps=[
+          ['skin','all','Observe body regions and anatomical left/right.'],
+          ['skeleton','all','Remove the skin to reveal the axial and appendicular skeleton. Locate the skull, vertebral column, ribs and pelvis.'],
+          ['muscles','arms','Inspect major limb muscles and the bones to which they attach. Compare antagonistic muscle groups.'],
+          ['organs','chest','Explore lungs, heart and diaphragm. Observe the magnified heartbeat and breathing movement.'],
+          ['organs','abdomen','Identify the liver, stomach, intestines and kidneys. Their functions differ but contribute to homeostasis.'],
+          ['blood','all','Follow major arterial and venous routes. Blue is a conventional representation of oxygen-poor systemic blood, not its actual colour.'],
+          ['nerves','all','Follow the brain, spinal cord and representative peripheral nerves.']
+        ];
+        const humanQuestions=[
+          ['heart',['Heart','Liver','Kidneys'],'The heart generates pressure to circulate blood.'],
+          ['lungs',['Diaphragm','Lungs','Stomach'],'The lungs exchange oxygen and carbon dioxide.'],
+          ['femur',['Humerus','Tibia','Femur'],'The femur is the long bone of the thigh.'],
+          ['brain',['Brain','Spinal cord','Liver'],'The brain coordinates nervous-system functions.'],
+          ['kidneys',['Spleen','Kidneys','Lungs'],'The kidneys regulate blood composition and form urine.'],
+          ['biceps',['Biceps brachii','Quadriceps','Gastrocnemius'],'Biceps brachii contributes to elbow flexion.'],
+          ['aorta',['Vena cava','Aorta','Spinal cord'],'The aorta carries blood from the left ventricle to the systemic circulation.'],
+          ['diaphragm',['Diaphragm','Pelvis','Small intestine'],'Diaphragm contraction increases thoracic volume during inspiration.']
+        ];
+        const humanState={guide:-1,quiz:-1,score:0,answered:false,view:'front'};
+        function humanFocus(region,view=humanState.view){
+          const info={all:[0,0,0,21],head:[0,6.7,0,6],chest:[0,3.2,0,9],abdomen:[0,.1,0,9],arms:[0,1.1,0,15],legs:[0,-4.5,0,12]}[region];
+          const target=new THREE.Vector3(info[0],info[1],info[2]),d=Math.max(info[3],info[3]/Math.max(.65,camera.aspect));
+          const p=target.clone().add(view==='side'?new THREE.Vector3(d,0,0):new THREE.Vector3(0,0,view==='back'?-d:d));focusAvianCamera(target,p);
+        }
+        function humanPreset(p){
+          lid('humanPreset').value=p;
+          if(p!=='custom')for(const [k,id] of Object.entries(humanLayers))lid(id).checked=humanPresets[p].includes(k);
+          if(learning.lab)learning.lab.refresh();
+        }
+        function humanDescribe(key){
+          const lab=learning.lab,entry=lab&&lab.entries[key];
+          lid('humanInfo').textContent=entry?entry.name+' — '+entry.detail:'Choose a structure from the list or select a layer to explore its major anatomy.';
+        }
+        function renderHumanExplorer(){
+          if(learning.mode!=='human')return;
+          humanState.guide=-1;humanState.quiz=-1;humanState.score=0;humanState.answered=false;humanState.view='front';
+          lid('learningTitle').textContent='Human anatomy explorer';lid('learningBody').textContent='Explore major structures from head to foot. Select systems, rotate the model, focus on a body region or test your anatomical knowledge.';
+          lid('humanGuideControls').classList.add('hidden');lid('humanQuizControls').classList.add('hidden');lid('humanLabels').checked=true;lid('humanAnimate').checked=true;
+          if(learning.lab){scene.remove(learning.lab.group);learning.lab.dispose();}
+          learning.lab=buildHumanAtlas();scene.add(learning.lab.group);
+          const select=lid('humanStructure');select.replaceChildren();const first=document.createElement('option');first.value='';first.textContent='Choose a structure';select.appendChild(first);
+          Object.entries(learning.lab.entries).sort((a,b)=>a[1].name.localeCompare(b[1].name)).forEach(([id,e])=>{const o=document.createElement('option');o.value=id;o.textContent=e.name;select.appendChild(o);});
+          select.value='';lid('humanRegion').value='all';humanPreset('skeleton');humanDescribe('');humanFocus('all');learning.lab.update(0);
+        }
+        function humanEndQuiz(){humanState.quiz=-1;humanState.answered=false;lid('humanQuizControls').classList.add('hidden');lid('humanStructure').disabled=false;lid('humanLabels').disabled=false;lid('humanLabels').checked=true;}
+        function humanShowGuide(){
+          humanEndQuiz();const step=humanGuideSteps[humanState.guide];lid('humanGuideControls').classList.remove('hidden');lid('humanGuideText').textContent=(humanState.guide+1)+' / '+humanGuideSteps.length+' · '+step[2];lid('humanPrev').disabled=humanState.guide===0;lid('humanNext').textContent=humanState.guide===humanGuideSteps.length-1?'Finish':'Next';
+          lid('humanStructure').value='';humanPreset(step[0]);lid('humanRegion').value=step[1];humanFocus(step[1]);humanDescribe('');
+        }
+        function humanShowQuiz(){
+          const state=humanState,lab=learning.lab;if(!lab)return;
+          lid('humanQuizControls').classList.remove('hidden');lid('humanGuideControls').classList.add('hidden');state.guide=-1;state.answered=false;
+          if(state.quiz>=humanQuestions.length){lid('humanQuestion').textContent='Finished: '+state.score+' / '+humanQuestions.length;lid('humanChoices').replaceChildren();lid('humanQuizNext').disabled=true;humanEndQuiz();lid('humanInfo').textContent='Identification score: '+state.score+' / '+humanQuestions.length+'. Select Identify structures to try again.';return;}
+          const q=humanQuestions[state.quiz],e=lab.entries[q[0]],p={bones:'skeleton',muscles:'muscles',organs:'organs',blood:'blood',nerves:'nerves',skin:'skin'}[e.layer];
+          lid('humanStructure').disabled=true;lid('humanLabels').checked=false;lid('humanLabels').disabled=true;lid('humanStructure').value=q[0];humanPreset(p);lid('humanRegion').value=e.region;humanFocus(e.region);
+          lid('humanInfo').textContent='Identify the highlighted structure.';lid('humanQuestion').textContent=(state.quiz+1)+' / '+humanQuestions.length+' · Which structure is highlighted?';lid('humanFeedback').textContent='';lid('humanQuizNext').disabled=true;
+          const options=lid('humanChoices');options.replaceChildren();q[1].forEach(v=>{const b=document.createElement('button');b.className='block w-full text-left bg-slate-700 rounded px-2 py-1.5';b.textContent=v;b.addEventListener('click',()=>{if(state.answered)return;state.answered=true;const ok=v===e.name;if(ok)state.score++;lid('humanFeedback').textContent=(ok?'Correct. ':'Answer: '+e.name+'. ')+q[2];[...options.children].forEach(o=>{o.disabled=true;if(o.textContent===e.name)o.classList.add('bg-emerald-800');});lid('humanQuizNext').disabled=false;});options.appendChild(b);});
+        }
+        lid('humanPreset').addEventListener('change',e=>{if(humanState.quiz>=0)humanEndQuiz();humanPreset(e.target.value);});
+        Object.values(humanLayers).forEach(id=>lid(id).addEventListener('change',()=>{if(humanState.quiz>=0)humanEndQuiz();lid('humanPreset').value='custom';if(learning.lab)learning.lab.refresh();}));
+        lid('humanRegion').addEventListener('change',e=>humanFocus(e.target.value));
+        for(const [id,v] of [['humanFront','front'],['humanBack','back'],['humanSide','side']])lid(id).addEventListener('click',()=>{humanState.view=v;humanFocus(lid('humanRegion').value,v);});
+        lid('humanStructure').addEventListener('change',e=>{const entry=learning.lab?.entries[e.target.value];if(entry){lid(humanLayers[entry.layer]).checked=true;lid('humanPreset').value='custom';lid('humanRegion').value=entry.region;humanFocus(entry.region);}humanDescribe(e.target.value);if(learning.lab)learning.lab.refresh();});
+        lid('humanGuide').addEventListener('click',()=>{humanState.guide=0;humanShowGuide();});
+        lid('humanPrev').addEventListener('click',()=>{if(humanState.guide>0){humanState.guide--;humanShowGuide();}});
+        lid('humanNext').addEventListener('click',()=>{if(humanState.guide>=humanGuideSteps.length-1){humanState.guide=-1;lid('humanGuideControls').classList.add('hidden');}else{humanState.guide++;humanShowGuide();}});
+        lid('humanQuiz').addEventListener('click',()=>{humanState.quiz=0;humanState.score=0;humanShowQuiz();});
+        lid('humanQuizNext').addEventListener('click',()=>{if(humanState.answered){humanState.quiz++;humanShowQuiz();}});
+        function buildHumanAtlas(){
+          const group=new THREE.Group(),geos=new Set(),mats=new Set(),textures=new Set(),entries={},layers={},V=(x,y,z)=>new THREE.Vector3(x,y,z);
+          for(const k of Object.keys(humanLayers)){layers[k]=new THREE.Group();group.add(layers[k]);}
+          const mat=(color,extra={})=>{const m=new THREE.MeshPhysicalMaterial({color,roughness:.7,...extra});mats.add(m);return m;};
+          const mesh=(parent,g,m)=>{geos.add(g);const o=new THREE.Mesh(g,m);parent.add(o);return o;};
+          const ivory=mat(0xe5d5b3),cart=mat(0xa7cdd1),red=mat(0xad4f46),red2=mat(0xc26b58),tendon=mat(0xd4bda2),skin=mat(0xb88f78,{transparent:true,opacity:.86}),pink=mat(0xc38b82),heartMat=mat(0xa84148),liverMat=mat(0x865047),stomachMat=mat(0xc59b82),gut=mat(0xb88c75),brainMat=mat(0xc9a99b),nerve=mat(0xe3c05a),artery=mat(0xd74e4a),vein=mat(0x547eb5),highlight=mat(0x9ceee1,{emissive:0x24645f,emissiveIntensity:.65});
+          const sphere=new THREE.SphereGeometry(1,24,16),cylinder=new THREE.CylinderGeometry(1,1,1,16);
+          function entry(id,name,layer,region,detail,at){const g=new THREE.Group();layers[layer].add(g);entries[id]={name,layer,region,detail,at:V(...at),g};return g;}
+          function oval(g,p,scale,m){const o=mesh(g,sphere,m);o.position.set(...p);o.scale.set(...scale);return o;}
+          function rod(g,a,b,r,m,r2=r){const p=V(...a),q=V(...b),d=q.clone().sub(p),o=mesh(g,cylinder,m);o.position.copy(p).lerp(q,.5);o.quaternion.setFromUnitVectors(V(0,1,0),d.clone().normalize());o.scale.set(r,d.length(),r2);return o;}
+          function tube(g,pts,r,m){const curve=new THREE.CatmullRomCurve3(pts.map(p=>V(...p)));return {mesh:mesh(g,new THREE.TubeGeometry(curve,Math.max(20,pts.length*12),r,10,false),m),curve};}
+          function spindle(g,a,b,w,d,m){const p=V(...a),q=V(...b),v=q.clone().sub(p),o=mesh(g,sphere,m);o.position.copy(p).lerp(q,.5);o.quaternion.setFromUnitVectors(V(0,1,0),v.clone().normalize());o.scale.set(w,v.length()*.55,d);return o;}
+          function boneLong(g,a,b,r){rod(g,a,b,r,ivory);oval(g,a,[r*1.35,r*1.4,r*1.3],ivory);oval(g,b,[r*1.3,r*1.3,r*1.35],ivory);}
+          function E(id,name,layer,region,detail,at){return entry(id,name,layer,region,detail,at);}
+          // Body landmarks: skull at +6.6, shoulders +4.6, hips -0.5, knees -4, feet -8.
+          const skull=E('skull','Skull','bones','head','Protects the brain and supports the face.',[0,6.6,.2]);oval(skull,[0,6.8,0],[.81,1.01,.75],ivory);oval(skull,[0,6.05,.29],[.59,.42,.53],ivory);
+          for(const sign of [-1,1])oval(skull,[sign*.32,6.62,.60],[.24,.22,.13],mat(0x5e6262));rod(skull,[-.47,6.01,.42],[.47,6.01,.42],.13,ivory);
+          const spine=E('spine','Vertebral column','bones','chest','Supports the body and protects the spinal cord.',[0,2,-.5]);
+          for(let i=0;i<24;i++){const y=5.7-i*.255,z=-.48+.10*Math.sin(i*.42);oval(spine,[0,y,z],[.27,.125,.25],ivory);oval(spine,[0,y-.12,z],[.24,.045,.23],cart);oval(spine,[0,y,z-.28],[.09,.08,.21],ivory);}
+          const ribs=E('ribs','Rib cage','bones','chest','Protects the heart and lungs and participates in ventilation.',[0,3.25,.6]);
+          for(let i=0;i<12;i++)for(const sign of [-1,1]){const y=4.55-i*.235,w=1.04+.42*Math.sin((i+1)/13*Math.PI);tube(ribs,[[sign*.17,y,-.42],[sign*w*.77,y-.08,-.38],[sign*w,y-.22,.14],[sign*w*.65,y-.35,.65],[sign*(i<7?.14:.40+(i-7)*.10),y-.40,.63]],.061,ivory);}
+          const sternum=E('sternum','Sternum','bones','chest','Anterior chest bone to which ribs attach via cartilage.',[0,3.65,.75]);rod(sternum,[0,4.62,.65],[0,2.8,.73],.12,ivory);
+          const pelvis=E('pelvis','Pelvis','bones','abdomen','Transfers body weight to the lower limbs and protects pelvic structures.',[0,-.45,.0]);for(const sign of [-1,1]){oval(pelvis,[sign*.68,-.26,-.08],[.67,.62,.35],ivory);tube(pelvis,[[sign*.94,-.5,0],[sign*.72,-1.15,.1],[sign*.20,-.94,.24]],.17,ivory);}
+          const clav=E('clavicle','Clavicles','bones','arms','Connect the sternum to the shoulder girdle.',[0,4.8,.1]);const scap=E('scapula','Scapulae','bones','arms','Shoulder blades provide muscle attachments and contribute to shoulder movement.',[0,3.9,-.6]);
+          const hum=E('humerus','Humerus','bones','arms','Long bone of the upper arm.',[2.05,3.1,0]),rad=E('radius','Radius','bones','arms','Forearm bone on the thumb side in anatomical position.',[2.85,1.0,0]),ulna=E('ulna','Ulna','bones','arms','Forearm bone contributing to the elbow hinge.',[2.62,1.0,0]),hand=E('hand','Hand bones','bones','arms','Carpals, metacarpals and phalanges support hand movement.',[3.0,-.5,0]);
+          const fem=E('femur','Femur','bones','legs','Long bone of the thigh, transferring load from hip to knee.',[.78,-2.6,0]),tib=E('tibia','Tibia','bones','legs','Main weight-bearing bone of the lower leg.',[.75,-5.9,0]),fib=E('fibula','Fibula','bones','legs','Slender lateral lower-leg bone that supports ankle stability.',[1.0,-5.9,0]),pat=E('patella','Patella','bones','legs','Kneecap improves the mechanical leverage of the quadriceps tendon.',[.75,-4,.28]),foot=E('foot','Foot bones','bones','legs','Tarsals, metatarsals and phalanges contribute to support and push-off.',[.78,-7.7,.4]);
+          for(const sign of [-1,1]){
+            tube(clav,[[0,4.75,.25],[sign*.65,4.77,.25],[sign*1.65,4.53,.06]],.10,ivory);oval(scap,[sign*.95,3.95,-.54],[.58,.76,.12],ivory);
+            const sh=[sign*1.65,4.35,0],el=[sign*2.36,2.05,0],wr=[sign*2.85,.05,0];
+            boneLong(hum,sh,el,.19);boneLong(rad,[sign*2.51,2.03,.10],[sign*2.99,.08,.10],.11);boneLong(ulna,[sign*2.24,2.02,-.05],[sign*2.73,.08,-.05],.105);
+            for(let i=0;i<5;i++){const x=sign*(2.65+i*.13);boneLong(hand,[x,-.03,0],[x,-.46,0],.047);for(let j=0;j<3;j++)oval(hand,[x,-.53-j*.17,0],[.045,.09,.045],ivory);}
+            const hip=[sign*.67,-.82,0],knee=[sign*.78,-4.0,0],ank=[sign*.78,-7.35,0];
+            boneLong(fem,hip,knee,.26);boneLong(tib,knee,ank,.19);boneLong(fib,[sign*1.03,-4.17,-.08],[sign*1.0,-7.22,-.08],.105);oval(pat,[sign*.78,-4,.25],[.26,.28,.13],ivory);
+            for(let i=0;i<5;i++){const x=sign*(.52+i*.14);boneLong(foot,[x,-7.45,0],[x,-7.56,.63],.07);oval(foot,[x,-7.56,.79],[.07,.07,.17],ivory);}
+          }
+          // Representative major muscle groups, anterior and posterior.
+          const muscles=[
+            ['deltoid','Deltoid','arms','Abducts the arm at the shoulder.',[1.6,4.1,.2],[2.03,3.48,.1],.43,.37],
+            ['biceps','Biceps brachii','arms','Flexes the elbow and contributes to forearm supination.',[1.76,4.0,.33],[2.33,2.12,.29],.30,.25],
+            ['triceps','Triceps brachii','arms','Extends the elbow.',[1.76,4.0,-.34],[2.34,2.15,-.31],.31,.25],
+            ['forearm','Forearm flexors','arms','Contribute to wrist and finger flexion.',[2.35,1.97,.22],[2.84,.18,.17],.21,.20],
+            ['pectorals','Pectoralis major','chest','Adducts and medially rotates the upper arm.',[.12,4.20,.66],[1.55,3.90,.45],.58,.21],
+            ['trapezius','Trapezius','chest','Moves and stabilises the shoulder blades.',[.10,5.4,-.52],[1.38,3.62,-.64],.45,.22],
+            ['latissimus','Latissimus dorsi','chest','Extends and adducts the upper arm.',[1.25,3.72,-.58],[.55,.85,-.62],.42,.20],
+            ['abdominals','Rectus abdominis','abdomen','Flexes the trunk and helps support abdominal contents.',[.25,2.4,.75],[.28,-.15,.57],.26,.20],
+            ['gluteal','Gluteus maximus','abdomen','Extends the hip.',[.53,-.2,-.43],[.77,-1.65,-.4],.50,.38],
+            ['quadriceps','Quadriceps','legs','Extend the knee.',[.66,-1.0,.30],[.78,-3.85,.26],.42,.32],
+            ['hamstrings','Hamstrings','legs','Flex the knee and contribute to hip extension.',[.68,-1.05,-.33],[.78,-3.85,-.25],.39,.31],
+            ['calf','Gastrocnemius','legs','Contributes to plantarflexion and knee flexion.',[.78,-4.1,-.30],[.78,-6.5,-.29],.35,.29],
+            ['tibialis','Tibialis anterior','legs','Dorsiflexes the foot.',[.72,-4.22,.25],[.78,-7.10,.18],.20,.18]
+          ];
+          for(const [id,name,region,detail,a,b,w,d] of muscles){const g=E(id,name,'muscles',region,detail,a);for(const sign of [-1,1]){const aa=[a[0]*sign,a[1],a[2]],bb=[b[0]*sign,b[1],b[2]];spindle(g,aa,bb,w,d,red);for(let i=0;i<4;i++){const off=(i-1.5)*w*.25;spindle(g,[aa[0]+off,aa[1]-.05,aa[2]+.06],[bb[0]+off*.5,bb[1]+.08,bb[2]+.07],w*.22,d*.22,red2);}rod(g,bb,[bb[0],bb[1]-.16,bb[2]],w*.22,tendon);}}
+          // Thoracic, abdominal and cranial organs in their approximate relative positions.
+          const brain=E('brain','Brain','organs','head','Coordinates nervous activity and processes sensory information.',[0,6.85,0]);for(const sign of [-1,1]){oval(brain,[sign*.30,6.87,0],[.43,.67,.58],brainMat);for(let i=0;i<7;i++)tube(brain,[[sign*.15,6.38+i*.13,.48],[sign*.53,6.40+i*.13,.33],[sign*.63,6.45+i*.13,.02]],.035,stomachMat);}
+          const lungs=E('lungs','Lungs','organs','chest','Alveoli provide a surface for gas exchange.',[0,3.6,.15]),lungParts=[];
+          for(const sign of [-1,1]){const o=oval(lungs,[sign*.79,3.55,.08],[.65,1.05,.55],pink);lungParts.push(o);oval(lungs,[sign*.83,3.04,.09],[.56,.47,.52],pink);}
+          const trachea=E('trachea','Trachea and bronchi','organs','chest','Conduct air from the larynx into the lungs.',[0,4.9,.13]);tube(trachea,[[0,5.85,.14],[0,4.95,.15],[0,4.35,.17]],.115,cart);for(const sign of [-1,1])tube(trachea,[[0,4.35,.17],[sign*.42,4.10,.19],[sign*.76,3.72,.19]],.092,cart);
+          const heart=E('heart','Heart','organs','chest','Pumps blood through pulmonary and systemic circulations.',[.26,3.05,.53]);const heartBeat=new THREE.Group();heart.add(heartBeat);heartBeat.position.set(.24,3.13,.49);oval(heartBeat,[-.22,.12,0],[.35,.43,.33],heartMat);const h=oval(heartBeat,[.12,-.16,0],[.42,.64,.37],heartMat);h.rotation.z=.36;oval(heartBeat,[.1,.37,0],[.30,.29,.28],heartMat);
+          const diaphragm=E('diaphragm','Diaphragm','organs','chest','Contracts and flattens during inspiration to increase thoracic volume.',[0,2.27,.12]);const diaphragmMesh=oval(diaphragm,[0,2.23,.05],[1.20,.17,.68],tendon);
+          const liver=E('liver','Liver','organs','abdomen','Processes nutrients, produces bile and performs many metabolic functions.',[-.52,1.54,.38]);oval(liver,[-.50,1.55,.35],[.85,.49,.50],liverMat);oval(liver,[.35,1.59,.31],[.47,.32,.41],liverMat);
+          const stomach=E('stomach','Stomach','organs','abdomen','Mixes food and begins substantial protein digestion.',[.65,1.05,.35]);const st=oval(stomach,[.63,1.02,.33],[.49,.63,.40],stomachMat);st.rotation.z=-.45;
+          const pancreas=E('pancreas','Pancreas','organs','abdomen','Produces digestive enzymes and hormones including insulin.',[.15,.67,-.15]);spindle(pancreas,[-.45,.66,-.12],[.74,.76,-.12],.14,.18,tendon);
+          const spleen=E('spleen','Spleen','organs','abdomen','Filters blood and contributes to immune function.',[1.00,1.15,-.24]);oval(spleen,[1.00,1.15,-.24],[.25,.43,.22],liverMat);
+          const kidneys=E('kidneys','Kidneys','organs','abdomen','Filter blood, regulate water and ion balance, and form urine.',[0,.50,-.43]);for(const sign of [-1,1]){const o=oval(kidneys,[sign*.77,.51,-.42],[.31,.50,.27],liverMat);o.rotation.z=sign*.17;oval(kidneys,[sign*.57,.55,-.20],[.15,.20,.10],tendon);}
+          const intestine=E('intestine','Small intestine','organs','abdomen','Digests food and absorbs nutrients.',[0,-.15,.50]);for(let i=0;i<7;i++)tube(intestine,[[-.57,-.65+i*.17,.40],[-.12,-.54+i*.17,.55],[.52,-.60+i*.17,.43]],.087,gut);
+          const colon=E('colon','Large intestine','organs','abdomen','Absorbs water and forms faeces.',[0,-.55,.41]);tube(colon,[[-.88,-.81,.42],[-.90,.36,.42],[-.73,.62,.46],[.73,.62,.46],[.91,.35,.42],[.89,-.62,.43],[.35,-.87,.37],[0,-1.04,.22]],.15,stomachMat);
+          const bladder=E('bladder','Urinary bladder','organs','abdomen','Stores urine before excretion.',[0,-.96,.35]);oval(bladder,[0,-.95,.35],[.35,.30,.25],pink);
+          // Main systemic and pulmonary routes are simplified, not a capillary atlas.
+          const aorta=E('aorta','Aorta','blood','chest','Main artery carrying systemic blood from the left ventricle.',[.05,3.9,.28]);const routes=[];
+          function vessel(g,pts,r,m){const t=tube(g,pts,r,m);routes.push({curve:t.curve,mat:m});return t;}
+          vessel(aorta,[[.23,3.6,.48],[.18,4.25,.19],[-.13,4.45,-.02],[-.25,3.6,-.42],[-.23,.1,-.35],[0,-.65,-.12]],.095,artery);
+          const cava=E('cava','Vena cava','blood','chest','Returns systemic venous blood to the right atrium.',[-.23,3.2,-.2]);vessel(cava,[[.24,-.6,-.26],[.32,1,-.40],[.32,2.65,-.35],[-.08,3.36,.22]],.105,vein);vessel(cava,[[-.08,5.7,.01],[-.22,4.5,.05],[-.08,3.36,.22]],.075,vein);
+          const pulmonary=E('pulmonary','Pulmonary vessels','blood','chest','Pulmonary arteries carry oxygen-poor blood to lungs; pulmonary veins return oxygen-rich blood.',[0,3.95,.4]);for(const sign of [-1,1]){vessel(pulmonary,[[.18,3.49,.45],[0,3.98,.25],[sign*.80,3.70,.20]],.065,vein);vessel(pulmonary,[[sign*.80,3.50,.32],[sign*.36,3.31,.40],[.38,3.35,.50]],.052,artery);}
+          const arteries=E('arteries','Major systemic arteries','blood','all','Carry blood away from the heart to organs and limbs.',[0,0,0]),veins=E('veins','Major systemic veins','blood','all','Return blood towards the heart.',[0,0,0]);
+          for(const sign of [-1,1]){vessel(arteries,[[0,4.4,.1],[sign*1.45,4.31,.12],[sign*2.26,2.08,.12],[sign*2.82,.03,.12]],.045,artery);vessel(veins,[[sign*2.82,.03,-.12],[sign*2.26,2.08,-.12],[sign*1.45,4.31,-.12],[0,4.4,-.1]],.046,vein);vessel(arteries,[[0,-.65,-.1],[sign*.62,-1.03,.15],[sign*.78,-4,.17],[sign*.78,-7.4,.17]],.060,artery);vessel(veins,[[sign*.9,-7.4,-.1],[sign*.90,-4,-.1],[sign*.72,-1,-.14],[0,-.60,-.26]],.062,vein);vessel(arteries,[[0,4.4,.1],[sign*.23,5.4,.12],[sign*.26,6.5,.12]],.047,artery);}
+          const cord=E('cord','Spinal cord','nerves','chest','Transmits signals between the brain and peripheral nervous system.',[0,2.8,-.55]);tube(cord,[[0,6.25,-.30],[0,5.35,-.48],[0,3.1,-.55],[0,.50,-.45]],.105,nerve);
+          const peripheral=E('peripheral','Peripheral nerves','nerves','all','Carry sensory and motor signals between the CNS and tissues.',[0,0,0]);for(const sign of [-1,1]){tube(peripheral,[[0,4.8,-.52],[sign*.75,4.42,-.30],[sign*1.65,4.15,-.20],[sign*2.36,2.05,-.18],[sign*2.84,0,-.1]],.048,nerve);tube(peripheral,[[0,.75,-.45],[sign*.49,-.25,-.36],[sign*.72,-1.5,-.40],[sign*.78,-4,-.37],[sign*.78,-7.4,-.18]],.058,nerve);for(let i=0;i<10;i++)tube(peripheral,[[0,4.1-i*.31,-.55],[sign*.45,4.0-i*.31,-.48],[sign*1.10,3.9-i*.31,-.15]],.028,nerve);}
+          // External silhouette, neutral simplified adult body.
+          const exterior=E('skin','Skin and external body','skin','all','Skin protects underlying tissues and contributes to thermoregulation.',[0,0,0]);oval(exterior,[0,6.73,0],[.86,1.06,.82],skin);oval(exterior,[0,5.54,0],[.43,.59,.43],skin);oval(exterior,[0,3.35,0],[1.63,1.94,.77],skin);oval(exterior,[0,.66,0],[1.23,1.77,.70],skin);oval(exterior,[0,-.68,0],[1.19,.85,.65],skin);
+          for(const sign of [-1,1]){spindle(exterior,[sign*1.55,4.47,0],[sign*2.36,2.03,0],.48,.46,skin);spindle(exterior,[sign*2.36,2.10,0],[sign*2.85,.02,0],.30,.32,skin);oval(exterior,[sign*2.85,-.35,0],[.33,.53,.20],skin);spindle(exterior,[sign*.65,-.68,0],[sign*.78,-4.0,0],.61,.58,skin);spindle(exterior,[sign*.78,-3.98,0],[sign*.78,-7.4,0],.40,.39,skin);oval(exterior,[sign*.78,-7.52,.35],[.39,.22,.70],skin);}
+          // Flow tracers are attached to their system and not shown when vessels are hidden.
+          const dots=new THREE.Group();layers.blood.add(dots);const tracerGeo=new THREE.SphereGeometry(.055,10,8),tracers=[];for(const r of routes)for(let i=0;i<3;i++){const o=mesh(dots,tracerGeo,r.mat);tracers.push({o,curve:r.curve,phase:i/3});}
+          const marker=mesh(group,new THREE.TorusGeometry(.22,.025,8,24),highlight);marker.visible=false;
+          const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128;const ctx=canvas.getContext('2d'),tex=new THREE.CanvasTexture(canvas);textures.add(tex);const sm=new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false});mats.add(sm);const selectedLabel=new THREE.Sprite(sm);selectedLabel.scale.set(2.8,.7,1);selectedLabel.visible=false;group.add(selectedLabel);
+          group.add(new THREE.HemisphereLight(0xf7f2df,0x394251,.75));
+          let selected='',t=0;const original=new Map();for(const e of Object.values(entries))e.g.traverse(o=>{if(o.isMesh)original.set(o,o.material);});
+          function refresh(){
+            for(const [k,id] of Object.entries(humanLayers))layers[k].visible=lid(id).checked;
+            const key=lid('humanStructure').value,e=entries[key];
+            if(key!==selected){for(const [o,m] of original)o.material=m;if(e)e.g.traverse(o=>{if(o.isMesh)o.material=highlight;});selected=key;
+              ctx.clearRect(0,0,512,128);ctx.fillStyle='#162331';ctx.fillRect(0,0,512,128);ctx.fillStyle='#f3f6f8';ctx.font='bold 39px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(e?e.name:'',256,64,490);tex.needsUpdate=true;}
+            marker.visible=!!e&&layers[e.layer].visible;selectedLabel.visible=marker.visible&&lid('humanLabels').checked;
+            if(e){marker.position.copy(e.at);marker.position.z+=.8;selectedLabel.position.copy(e.at);selectedLabel.position.y+=.7;selectedLabel.position.z+=1;}
+          }
+          function update(delta){refresh();if(lid('humanAnimate').checked)t+=Math.min(.05,Math.max(0,delta));const beat=1+.055*Math.pow(Math.max(0,Math.sin(t*7.5)),5),breath=1+.045*Math.sin(t*1.9);heartBeat.scale.set(beat,beat,beat);for(const o of lungParts)o.scale.set(.65*breath,1.05*breath,.55*breath);diaphragmMesh.position.y=2.23-.10*Math.sin(t*1.9);dots.visible=lid('humanAnimate').checked;for(const r of tracers)r.o.position.copy(r.curve.getPointAt((r.phase+t*.22)%1));}
+          return {group,entries,refresh,update,dispose(){geos.forEach(g=>g.dispose());mats.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());}};
+        }
         function buildHbLab(){
             const group=new THREE.Group(),geos=new Set(),mats=new Set(),V=(x,y,z)=>new THREE.Vector3(x,y,z);
             function material(opts){const m=new THREE.MeshPhysicalMaterial(opts);mats.add(m);return m;}
@@ -4452,11 +4638,12 @@
         function openLearning(mode){
             closeLearning();if(isQuizMode)endQuiz();closeInspector();
             learning.mode=mode;learning.index=0;learning.score=0;learning.answered=false;learning.saved=saveLearningState();
-            if(mode==='journey'||mode==='micro'||mode==='dissection'||mode==='ride'||mode==='hb'||mode==='resp'||mode==='neural'||mode==='biomech'||mode==='injury'){
+            if(mode==='journey'||mode==='micro'||mode==='dissection'||mode==='ride'||mode==='hb'||mode==='resp'||mode==='neural'||mode==='biomech'||mode==='injury'||mode==='human'){
                 learningToggle('toggleXray',false);learningToggle('toggleSlice',false);learningToggle('toggleBones',true);learningToggle('toggleConn',true);learningToggle('toggleMuscles',true);
                 explodeFactor=0;autoExplodeActive=false;lid('explodeSlider').value=0;lid('autoExplodeBtn').classList.remove('bg-blue-600');
             }
             if(mode==='quiz')learning.questions=[...speciesQuestions[currentModel],...learningQuestions];
+            if(mode==='human'){avianCameraTransition=null;controls.enabled=true;controls.autoRotate=false;currentRig.group.visible=false;}
             if(mode==='injury'){avianCameraTransition=null;lid('injuryStage').value='muscle';lid('injurySeverity').value=55;lid('injuryHealing').value=0;lid('injuryLoad').value=40;lid('injuryLabels').checked=true;controls.enabled=true;controls.autoRotate=false;currentRig.group.visible=false;}
             if(mode==='biomech'){avianCameraTransition=null;lid('bioStage').value='lever';lid('bioCompare').value=currentModel==='bird'?'fish':'bird';controls.enabled=true;controls.autoRotate=false;currentRig.group.visible=false;}
             if(mode==='neural'){avianCameraTransition=null;lid('neuralStage').value='neuron';lid('neuralFrequency').value=5;lid('neuralDrive').value=50;lid('neuralATP').value=100;lid('neuralRepeat').checked=true;controls.enabled=true;controls.autoRotate=false;currentRig.group.visible=false;}
@@ -4473,6 +4660,7 @@
         lid('learningNeural').addEventListener('click',()=>openLearning('neural'));
         lid('learningBiomech').addEventListener('click',()=>openLearning('biomech'));
         lid('learningInjury').addEventListener('click',()=>openLearning('injury'));
+        lid('learningHuman').addEventListener('click',()=>openLearning('human'));
         lid('hbPreset').addEventListener('click',()=>{const slider=lid('hbLevel');slider.value=Number(slider.value)>50?15:95;lid('hbPreset').textContent=Number(slider.value)>50?'Compare low oxygen':'Compare high oxygen';});
         lid('learningMicro').addEventListener('click',()=>openLearning('micro'));
         lid('learningQuiz').addEventListener('click',()=>openLearning('quiz'));
@@ -4535,7 +4723,7 @@
                 document.getElementById('explodeSlider').value = explodeFactor;
             }
             
-            if(isAutoRotate && controls && !['ride','rideComplete','hb','resp','neural','biomech','injury'].includes(learning.mode)) {
+            if(isAutoRotate && controls && !['ride','rideComplete','hb','resp','neural','biomech','injury','human'].includes(learning.mode)) {
                 controls.update();
             }
             
@@ -4660,7 +4848,7 @@
             }
             
             if(learning.mode==='ride'&&learning.rideFirstPerson){avianCameraTransition=null;}
-            else{if(avianCameraTransition)updateAvianCamera();if(!isAutoRotate||learning.mode==='ride'||learning.mode==='rideComplete'||learning.mode==='hb'||learning.mode==='resp'||learning.mode==='neural'||learning.mode==='biomech'||learning.mode==='injury')controls.update();}
+            else{if(avianCameraTransition)updateAvianCamera();if(!isAutoRotate||learning.mode==='ride'||learning.mode==='rideComplete'||learning.mode==='hb'||learning.mode==='resp'||learning.mode==='neural'||learning.mode==='biomech'||learning.mode==='injury'||learning.mode==='human')controls.update();}
             renderer.render(scene, camera);
         }
 
