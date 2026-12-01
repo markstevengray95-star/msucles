@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Avian Anatomy Studio V7 | AQA Science</title>
+    <title>Avian Anatomy Studio V8 | AQA Science</title>
 <script id="avianMeshLibrary" type="application/json">__AVIAN_MESH_LIBRARY__</script>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -264,9 +264,23 @@
                             <option value="muscle">Remove feathers · muscles</option>
                             <option value="fascicles">Open muscles · fascicle bundles</option>
                             <option value="skeleton">Remove soft tissue · skeleton</option>
+                            <option value="joint">Joint laboratory · elbow cutaway</option>
+                            <option value="bone">Bone laboratory · internal structure</option>
                             <option value="micro">Microscope · sliding filaments</option>
                         </select>
                         <div id="avianTissueNote" class="mt-1 text-[10px] leading-relaxed text-slate-300"></div>
+                        <div id="avianJointControls" class="hidden mt-2 space-y-1 text-[11px]">
+                            <label for="avianJointFlex">Elbow flexion (schematic)</label>
+                            <input id="avianJointFlex" type="range" min="0" max="85" value="30" class="w-full accent-sky-400">
+                            <label class="flex gap-1.5 items-center"><input id="avianJointCapsule" type="checkbox" checked class="accent-sky-400"> Show joint capsule</label>
+                            <div class="text-sky-200" id="avianJointReadout"></div>
+                        </div>
+                        <div id="avianBoneControls" class="hidden mt-2 space-y-1 text-[11px]">
+                            <label for="avianBoneSlice">Cross-section position along shaft</label>
+                            <input id="avianBoneSlice" type="range" min="0" max="100" value="50" class="w-full accent-amber-400">
+                            <label class="flex gap-1.5 items-center"><input id="avianBoneMarrow" type="checkbox" class="accent-rose-400"> Compare marrow-filled cavity</label>
+                            <div id="avianBoneReadout" class="text-amber-200"></div>
+                        </div>
                         <div id="avianMicroControls" class="hidden mt-2 space-y-1 text-[11px]">
                             <label class="flex items-center gap-1.5"><input id="avianMicroAuto" type="checkbox" checked class="accent-amber-400"> Animate contraction</label>
                             <label for="avianMicroActivation">Contraction (illustrative)</label>
@@ -539,6 +553,15 @@
             "Right Ventricle": {type:"Heart chamber",detail:"Pumps lower-oxygen blood into the pulmonary arteries toward the lungs."},
             "Left Atrium": {type:"Heart chamber",detail:"Receives oxygenated blood returning from the lungs through pulmonary veins."},
             "Left Ventricle": {type:"Heart chamber",detail:"Thick muscular ventricle pumping oxygenated blood into the systemic circulation."},
+            "Articular Cartilage": {type:"Joint surface",detail:"Smooth hyaline cartilage covers contacting bone surfaces, reducing friction and distributing load."},
+            "Avian Joint Capsule": {type:"Connective tissue",detail:"The capsule surrounds the synovial joint. In the avian elbow, a capsular membrane and muscle-tendon structures support the shallow articulation."},
+            "Radio-ulnar Ligament": {type:"Connective tissue",detail:"Transverse ligaments connect the radius and ulna, contributing to stability of the avian elbow."},
+            "Tendon Attachment": {type:"Enthesis",detail:"The transition between tendon and bone transfers muscular force. This enlarged patch indicates an approximate attachment region, not a histological section."},
+            "Cortical Bone": {type:"Compact bone",detail:"Dense outer bone provides stiffness and resistance to bending and torsion. Actual cortical thickness varies with species and bone."},
+            "Trabecular Bone": {type:"Spongy bone",detail:"A network of internal bony struts, particularly near joint ends, distributes forces. The lattice is schematic."},
+            "Pneumatic Cavity": {type:"Internal bone space",detail:"Some bird humeri contain air supplied by respiratory diverticula. Not every species or bone is pneumatized."},
+            "Bone Marrow": {type:"Internal tissue",detail:"Marrow may occupy the internal cavity in non-pneumatic bone, and red marrow produces blood cells."},
+            "Periosteum": {type:"Bone covering",detail:"A thin connective tissue covering the outer bone except at articular surfaces."},
             "Muscle Fascicle": {type:"Skeletal muscle architecture",detail:"A bundle of muscle fibres surrounded by perimysium. Fascicles transmit force through connective tissue to tendons. This view magnifies their separation."},
             "Muscle Fibre": {type:"Muscle cell",detail:"A long multinucleated cell containing many myofibrils made of repeating sarcomeres."},
             "Actin Filament": {type:"Thin myofilament",detail:"Anchored at the Z-disc, actin slides relative to myosin during contraction. The filament itself does not shorten."},
@@ -2074,7 +2097,13 @@
                 const m=mesh(parent,geo,matBone,name,boneObjects);m.position.copy(start);m.quaternion.setFromUnitVectors(V(1,0,0),d.normalize());return m;
             }
             function oval(parent,name,pos,scale,mat,collection){const m=mesh(parent,new THREE.SphereGeometry(1,28,20),mat,name,collection);m.position.copy(pos);m.scale.copy(scale);return m;}
-            function joint(parent,at,r){const m=oval(parent,'Wing Joint',at,V(r*1.14,r*.88,r),matCartilage,connObjects);return m;}
+            const avianCartilage=localMat({color:0xa9d4d9,roughness:.40,clearcoat:.24,transparent:true,opacity:.88,depthWrite:true});
+            const attachmentMat=localMat({color:0xc2a690,roughness:.84,map:tendonFiberTex,bumpMap:tendonFiberTex,bumpScale:.04});
+            const avianCapsuleMat=localMat({color:0x9bc3c8,roughness:.65,transparent:true,opacity:.15,depthWrite:false,side:THREE.DoubleSide});
+            function joint(parent,at,r){
+                const m=oval(parent,'Articular Cartilage',at,V(r*1.08,r*.78,r*.90),avianCartilage,connObjects);
+                m.castShadow=false;return m;
+            }
             function curved(parent,name,points,r,mat,collection){return mesh(parent,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),36,r,12,false),mat,name,collection);}
             // Asymmetric cambered feathers with a 3D rachis and vertex-coloured fine barbs.
             function feather(parent,name,root,length,width,angle,layer,seed){
@@ -2112,6 +2141,121 @@
             bone(wrist,'Carpometacarpus',V(.08,.10,0),V(H,-.13,0),.085,.13,.8);
             bone(wrist,'Wing Digits',V(H,-.13),V(H+.52,-.19),.085,0,.8);
             bone(wrist,'Alula',V(.08,.13),V(.65,.47),.064,.02);
+            // In-situ stabilizers: radio-ulnar bridges, articular surfaces and approximate entheses.
+            joint(elbow,V(.03,-.16,.03),.19);joint(elbow,V(.12,.22,-.03),.115);
+            joint(elbow,V(F-.05,-.12,.03),.14);joint(elbow,V(F-.06,.17,-.03),.10);
+            for(const x of [.35,.95]){
+                for(let j=0;j<3;j++){
+                    const off=(j-1)*.045;
+                    curved(elbow,'Radio-ulnar Ligament',[V(x+off,-.19,.10),V(x+.09+off,.0,.15),V(x+.04+off,.24,.08)],.025,attachmentMat,connObjects);
+                }
+            }
+            const elbowCapsule=oval(upper,'Avian Joint Capsule',V(U,0,0),V(.44,.38,.36),avianCapsuleMat,connObjects);elbowCapsule.castShadow=false;
+            oval(upper,'Tendon Attachment',V(.78,-.30,.17),V(.40,.15,.10),attachmentMat,connObjects);
+            oval(upper,'Tendon Attachment',V(.56,.26,-.06),V(.25,.12,.09),attachmentMat,connObjects);
+
+            // Independent magnified laboratories keep whole-wing animation intact.
+            const jointLab=new THREE.Group(),boneLab=new THREE.Group();masterGroup.add(jointLab,boneLab);
+            jointLab.position.set(0,1,0);boneLab.position.set(0,1,0);jointLab.visible=boneLab.visible=false;
+            const labBoneMat=localMat({color:0xe5d7bb,map:boneDetailTex,bumpMap:boneDetailTex,bumpScale:.045,roughness:.81,side:THREE.DoubleSide});
+            const labCutMat=localMat({color:0xe9cfa8,roughness:.89,side:THREE.DoubleSide});
+            const trabMat=localMat({color:0xd1b58d,roughness:.94});
+            const periMat=localMat({color:0xe1b99c,roughness:.78,transparent:true,opacity:.45,depthWrite:false,side:THREE.DoubleSide});
+            const marrowMat=localMat({color:0x94424c,roughness:.82,side:THREE.DoubleSide});
+            const airMat=localMat({color:0x81c6df,transparent:true,opacity:.14,depthWrite:false,side:THREE.DoubleSide,roughness:.6});
+            function labBone(parent,key,name,start,end,r,bow=0){
+                const d=end.clone().sub(start),len=d.length();
+                const g=assetGeometry(key,(x,y,z)=>[x*len,y*r+Math.sin(x*Math.PI)*bow,z*r*.9]);
+                const m=mesh(parent,g,labBoneMat,name,null);m.position.copy(start);m.quaternion.setFromUnitVectors(V(1,0,0),d.normalize());return m;
+            }
+            labBone(jointLab,'bone_humerus','Humerus',V(-3.3,0),V(-.03,0),.42,-.08);
+            oval(jointLab,'Articular Cartilage',V(-.18,0,0),V(.39,.47,.40),avianCartilage,null);
+            const labFore=new THREE.Group();jointLab.add(labFore);
+            labBone(labFore,'bone_ulna','Ulna',V(.12,-.24,.02),V(3.1,-.28,.02),.30,-.12);
+            labBone(labFore,'bone_slender','Radius',V(.12,.32,-.03),V(3.0,.32,-.03),.19,.04);
+            oval(labFore,'Articular Cartilage',V(.20,-.24,.02),V(.30,.30,.31),avianCartilage,null);
+            oval(labFore,'Articular Cartilage',V(.18,.32,-.03),V(.19,.22,.20),avianCartilage,null);
+            for(const x of [.48,1.03])for(let i=0;i<5;i++){
+                const off=(i-2)*.04;
+                curved(labFore,'Radio-ulnar Ligament',[V(x+off,-.28,.26),V(x+.12+off,.03,.30),V(x+.03+off,.32,.17)],.032,attachmentMat,null);
+            }
+            const labCapsule=oval(jointLab,'Avian Joint Capsule',V(0,0,0),V(.82,.65,.58),avianCapsuleMat,null);labCapsule.castShadow=false;
+            const labFlexor=oval(jointLab,'Tendon Attachment',V(-1.12,.43,.20),V(.37,.13,.10),attachmentMat,null);
+            const labInsertion=oval(labFore,'Tendon Attachment',V(.85,.51,.20),V(.33,.10,.10),attachmentMat,null);
+            const labTendon=mesh(jointLab,new THREE.CylinderGeometry(.075,.075,1,14),attachmentMat,'Tendon (Insertion)',null);
+            const jointAxis=V(0,1,0),tendonStart=V(-1.12,.43,.20),tendonEnd=V();
+            // The cutaway is an open sector of a hollow long bone, with continuous inner/outer walls.
+            const a0=Math.PI*.52,a1=Math.PI*2-.14,steps=48,sides=48;
+            const radAt=x=>.48+.45*Math.exp(-Math.pow((Math.abs(x)-2.55)/.54,2))+.035*Math.cos(x*1.9);
+            const wallAt=x=>.135+.065*Math.exp(-Math.pow((Math.abs(x)-2.5)/.62,2));
+            const bonePoint=(x,a,inner=false)=>{const rr=radAt(x)-(inner?wallAt(x):0);return V(x,Math.cos(a)*rr,Math.sin(a)*rr*.88);};
+            function makeShaftSurface(inner){
+                const p=[],uv=[],idx=[];
+                for(let i=0;i<=steps;i++)for(let j=0;j<=sides;j++){
+                    const v=bonePoint(-2.85+i/steps*5.7,a0+(a1-a0)*j/sides,inner);p.push(v.x,v.y,v.z);uv.push(i/steps,j/sides);
+                    if(i<steps&&j<sides){const k=i*(sides+1)+j;idx.push(k,k+sides+1,k+1,k+1,k+sides+1,k+sides+2);}
+                }
+                const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g;
+            }
+            mesh(boneLab,makeShaftSurface(false),labBoneMat,'Cortical Bone',null);
+            mesh(boneLab,makeShaftSurface(true),labCutMat,'Cortical Bone',null);
+            for(const angle of [a0,a1]){
+                const p=[],idx=[];
+                for(let i=0;i<=steps;i++){const x=-2.85+i/steps*5.7;for(const inn of [false,true]){const v=bonePoint(x,angle,inn);p.push(v.x,v.y,v.z);}if(i<steps){const k=i*2;idx.push(k,k+1,k+2,k+1,k+3,k+2);}}
+                const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(idx);g.computeVertexNormals();mesh(boneLab,g,labCutMat,'Cortical Bone',null);
+            }
+            // Cancellous lattice near the two ends, with deterministic branching and varying strut thickness.
+            const strutGeo=new THREE.CylinderGeometry(1,1,1,7);
+            function strut(a,b,r){
+                const d=b.clone().sub(a);const m=mesh(boneLab,strutGeo,trabMat,'Trabecular Bone',null);
+                m.position.copy(a).lerp(b,.5);m.quaternion.setFromUnitVectors(jointAxis,d.clone().normalize());m.scale.set(r,d.length(),r);m.castShadow=false;
+            }
+            for(const sign of [-1,1]){
+                const nodes=[];
+                for(let i=0;i<5;i++){
+                    const x=sign*(1.78+i*.245),row=[];
+                    for(let j=0;j<8;j++){
+                        const a=j*Math.PI/4+i*.31,r=(radAt(x)-wallAt(x))*.72;
+                        row.push(V(x,r*Math.cos(a),r*.88*Math.sin(a)));
+                    }
+                    nodes.push(row);
+                }
+                for(let i=0;i<nodes.length;i++)for(let j=0;j<8;j++){
+                    strut(nodes[i][j],nodes[i][(j+1)%8],.025);
+                    if(i<4){strut(nodes[i][j],nodes[i+1][(j+1)%8],.028);strut(nodes[i][j],nodes[i+1][j],.022);}
+                }
+                const cap=oval(boneLab,'Articular Cartilage',V(sign*2.86,0,0),V(.15,.63,.55),avianCartilage,null);cap.castShadow=false;
+            }
+            const cavityAir=oval(boneLab,'Pneumatic Cavity',V(0,0,0),V(1.76,.31,.27),airMat,null);
+            const cavityMarrow=oval(boneLab,'Bone Marrow',V(0,0,0),V(1.76,.32,.28),marrowMat,null);
+            const peri=mesh(boneLab,new THREE.CylinderGeometry(.53,.53,2.2,36,1,true,a0,a1-a0),periMat,'Periosteum',null);peri.rotation.z=Math.PI/2;peri.castShadow=false;
+            const slice=new THREE.Group();boneLab.add(slice);
+            const sectionRing=mesh(slice,new THREE.RingGeometry(.72,1,48),labCutMat,'Cortical Bone',null);sectionRing.rotation.y=Math.PI/2;
+            const sectionCore=mesh(slice,new THREE.CircleGeometry(.70,48),airMat,'Pneumatic Cavity',null);sectionCore.rotation.y=Math.PI/2;
+            const sliceMarker=mesh(slice,new THREE.TorusGeometry(1.05,.018,8,48),localMat({color:0xffd28b,emissive:0x624617,emissiveIntensity:.2}),'Cortical Bone',null);sliceMarker.rotation.y=Math.PI/2;
+            function updateLabs(){
+                if(jointLab.visible){
+                    const angle=Number(document.getElementById('avianJointFlex').value);
+                    labFore.rotation.z=-THREE.MathUtils.degToRad(angle);
+                    labCapsule.visible=document.getElementById('avianJointCapsule').checked;
+                    tendonEnd.copy(labInsertion.position).applyEuler(labFore.rotation);
+                    const d=tendonEnd.clone().sub(tendonStart);
+                    labTendon.position.copy(tendonStart).lerp(tendonEnd,.5);labTendon.scale.y=d.length();labTendon.quaternion.setFromUnitVectors(jointAxis,d.normalize());
+                    const el=document.getElementById('avianJointReadout'),label=angle+'° illustrative flexion · radius and ulna move together; pale blue = cartilage';
+                    if(el.textContent!==label)el.textContent=label;
+                }
+                if(boneLab.visible){
+                    const percent=Number(document.getElementById('avianBoneSlice').value),x=-2.65+5.3*percent/100,r=radAt(x);
+                    const marrow=document.getElementById('avianBoneMarrow').checked;
+                    cavityAir.visible=!marrow;cavityMarrow.visible=marrow;
+                    slice.position.set(x,0,0);slice.scale.set(1,r,r*.88);
+                    sectionCore.material=marrow?marrowMat:airMat;
+                    sectionCore.userData.name=marrow?'Bone Marrow':'Pneumatic Cavity';
+                    const data=anatomyDB[sectionCore.userData.name];sectionCore.userData.type=data.type;sectionCore.userData.detail=data.detail;
+                    const el=document.getElementById('avianBoneReadout'),label=percent+'% along shaft · '+(marrow?'marrow-filled example':'air-filled example')+' · magnified, not to scale';
+                    if(el.textContent!==label)el.textContent=label;
+                }
+            }
             // Soft leading-edge wing profile, hidden with feathers for dissection.
             function panel(parent,pts){const shape=new THREE.Shape();shape.moveTo(...pts[0]);pts.slice(1).forEach(p=>shape.lineTo(...p));shape.closePath();const m=mesh(parent,new THREE.ShapeGeometry(shape,12),membraneMat,'Patagium',null);m.position.z=-.08;feathers.push(m);}
             panel(upper,[[0,.12],[1.1,.58],[3.1,.47],[U,.14],[U,-.48],[1,-.76],[0,-.42]]);
@@ -2431,23 +2575,27 @@
             function refreshVisuals(targetName){
                 const tissue=document.getElementById('avianDissection').value;
                 const micro=tissue==='micro'&&!isIsolated, bundles=tissue==='fascicles'&&!isIsolated, skeletal=tissue==='skeleton'&&!isIsolated;
-                const breathing=document.getElementById('avianBreathing').checked&&!micro&&!skeletal;
+                const jointStudy=tissue==='joint'&&!isIsolated,boneStudy=tissue==='bone'&&!isIsolated,lab=jointStudy||boneStudy;
+                const breathing=document.getElementById('avianBreathing').checked&&!micro&&!skeletal&&!lab;
                 const organOnly=document.getElementById('avianOrganOnly').checked&&!isIsolated;
                 const focus=(showBlood||breathing)&&document.getElementById('avianVascularFocus').checked;
                 const featherOn=document.getElementById('avianFeathers').checked&&!showXray&&!focus&&!organOnly&&tissue==='normal';
-                if(organOnly||micro){[...boneObjects,...connObjects,...muscleObjects,...synovialObjects,...leverObjects].forEach(o=>{if(o)o.visible=false;});}
+                if(organOnly||micro||lab){[...boneObjects,...connObjects,...muscleObjects,...synovialObjects,...leverObjects].forEach(o=>{if(o)o.visible=false;});}
                 if(skeletal){[...connObjects,...muscleObjects,...synovialObjects].forEach(o=>{if(o)o.visible=false;});boneObjects.forEach(o=>o.visible=true);}
                 if(tissue==='muscle'&&!isIsolated&&!organOnly){muscleObjects.forEach(o=>o.visible=true);connObjects.forEach(o=>o.visible=true);}
                 if(bundles)flightMuscles.forEach(m=>m.belly.visible=false);
                 fascicleSets.forEach(({g})=>g.visible=bundles&&!organOnly&&!showXray);
                 microGroup.visible=micro&&!showXray;
+                jointLab.visible=jointStudy&&!showXray;boneLab.visible=boneStudy&&!showXray;
+                document.getElementById('avianJointControls').classList.toggle('hidden',!jointStudy);
+                document.getElementById('avianBoneControls').classList.toggle('hidden',!boneStudy);
                 document.getElementById('avianMicroControls').classList.toggle('hidden',!micro);
-                const tissueNotes={normal:'Use the manual layer controls to explore the wing.',muscle:'Feathers removed. Inspect the flight muscles and their tendon attachments.',fascicles:'Muscle surfaces removed to reveal magnified fascicles that follow muscle deformation.',skeleton:'Soft tissues removed to expose the articulated wing skeleton.',micro:'Magnified sarcomere model. Actin moves with Z-discs; the thick and thin filaments keep their lengths.'};
+                const tissueNotes={normal:'Use the manual layer controls to explore the wing.',muscle:'Feathers removed. Inspect the flight muscles and their tendon attachments.',fascicles:'Muscle surfaces removed to reveal magnified fascicles that follow muscle deformation.',skeleton:'Soft tissues removed to expose the articulated wing skeleton.',joint:'Magnified elbow with cartilage, transverse radio-ulnar ligaments and a capsule. Adjust the flexion slider.',bone:'Open long bone with dense cortex, trabecular ends and a selectable internal cavity. Compare pneumatic and marrow-filled examples.',micro:'Magnified sarcomere model. Actin moves with Z-discs; the thick and thin filaments keep their lengths.'};
                 const note=document.getElementById('avianTissueNote');if(note.textContent!==tissueNotes[tissue])note.textContent=tissueNotes[tissue];
-                document.getElementById('bloodLegend').style.opacity=showBlood&&!micro&&!skeletal?'1':'0';
+                document.getElementById('bloodLegend').style.opacity=showBlood&&!micro&&!skeletal&&!lab?'1':'0';
                 feathers.forEach(g=>{g.visible=featherOn&&!isIsolated; if(isIsolated)g.visible=!!targetName&&(g.userData.name===targetName||g.children?.some(c=>c.userData.name===targetName));});
-                vascular.visible=(showBlood||showCapillaries)&&!isIsolated&&!showXray&&!micro&&!skeletal;
-                const pulmonary=showBlood&&document.getElementById('avianPulmonary').checked&&!micro&&!skeletal;
+                vascular.visible=(showBlood||showCapillaries)&&!isIsolated&&!showXray&&!micro&&!skeletal&&!lab;
+                const pulmonary=showBlood&&document.getElementById('avianPulmonary').checked&&!micro&&!skeletal&&!lab;
                 pulmonaryGroup.visible=pulmonary;
                 respiratoryGroup.visible=breathing&&!isIsolated&&!showXray;
                 lungMeshes.forEach(m=>m.visible=(pulmonary||breathing)&&!isIsolated&&!showXray);
@@ -2472,12 +2620,12 @@
                 biceps.update([pt(anchor(upper,.65,.27,.1)),pt(anchor(elbow,.45,.22,.1))],4.5,up*.55);
                 triceps.update([pt(anchor(upper,.85,-.30,-.1)),pt(anchor(elbow,.33,-.29,-.07))],4.4,down*.55);
                 globalATP=Math.max(pAct,sAct);globalAngle=(Math.abs(shoulder.rotation.z)*180/Math.PI).toFixed(1);
-                updateTissueDetail(time);
-                if(microGroup.visible||document.getElementById('avianOrganOnly').checked||document.getElementById('avianDissection').value==='skeleton')flightMuscles.forEach(m=>m.vectorArrow.visible=false);
+                updateTissueDetail(time);updateLabs();
+                if(microGroup.visible||jointLab.visible||boneLab.visible||document.getElementById('avianOrganOnly').checked||document.getElementById('avianDissection').value==='skeleton')flightMuscles.forEach(m=>m.vectorArrow.visible=false);
                 updateBreathing(time);
                 if(showBlood||showCapillaries){heart.scale.copy(heartBase).multiplyScalar(1+.05*Math.sin(time*12));masterGroup.updateMatrixWorld(true);chamberMeshes.forEach((m,i)=>m.position.copy(pt(chamberSpecs[i][0])));updateHeartCutaway(time);vessels.forEach(f=>{if(f.tube.visible)updateFlow(f,time,globalATP);});}
                 if(showLevers){fulcrum.position.copy(pt(anchor(shoulder,0,0,0)));effort.position.copy(d<0?pI:sI);load.position.copy(pt(anchor(wrist,H+.4,-.1,0)));}
-                document.getElementById('avianPhase').textContent=microGroup.visible?'Microscope · schematic sliding filament model':explodeFactor>0?'Dissection view':down>up?'Downstroke · pectoralis contracts':'Upstroke · supracoracoideus contracts';
+                document.getElementById('avianPhase').textContent=jointLab.visible?'Joint laboratory · manual flexion':boneLab.visible?'Bone laboratory · internal structure':microGroup.visible?'Microscope · schematic sliding filament model':explodeFactor>0?'Dissection view':down>up?'Downstroke · pectoralis contracts':'Upstroke · supracoracoideus contracts';
                 // Reassert avian overlay after generic muscle animation.
                 flightMuscles.forEach(m=>{m.matCapillary.opacity=0;if(m.capillaryMats)m.capillaryMats.forEach(x=>x.opacity=0);});
             };
@@ -2656,8 +2804,8 @@
         document.getElementById('avianDissection').addEventListener('change',e=>{
             clearSelectionHighlight();
             document.getElementById('avianOrganOnly').checked=false;
-            if(e.target.value==='micro'){
-                controls.target.set(0,-.10,.4);camera.position.set(1.6,1.7,Math.max(8,8/camera.aspect));controls.update();
+            if(['micro','joint','bone'].includes(e.target.value)){
+                controls.target.set(0,0,0);camera.position.set(e.target.value==='bone'?3.7:1.6,2.1,Math.max(10,10/camera.aspect));controls.update();
             }else fitAvianWing();
             updateVisibility();
         });
