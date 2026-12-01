@@ -3492,7 +3492,7 @@
             if(!learning.mode)return;
             if(learning.lab){scene.remove(learning.lab.group);learning.lab.dispose();learning.lab=null;}
             learning.ride=null;
-            if(learning.saved){controls.enabled=learning.saved.controlsEnabled;controls.autoRotate=learning.saved.autoRotate;camera.near=learning.saved.near;camera.updateProjectionMatrix();}
+            if(learning.saved){controls.enabled=learning.saved.controlsEnabled;controls.autoRotate=learning.saved.autoRotate;camera.near=learning.saved.near;camera.up.set(0,1,0);camera.updateProjectionMatrix();}
             if(currentRig)currentRig.group.visible=true;
             const saved=learning.saved;learning.mode=null;learning.saved=null;
             lid('learningContent').classList.add('hidden');
@@ -3656,6 +3656,154 @@
             if(key==='cell'&&species==='insect')result.text='Follow an oxygen molecule into a magnified insect muscle cell. Mitochondria carry out key stages of aerobic respiration; ATP supports muscle contraction.';
             return result;
         }
+        function buildRideScene(kind,species,key){
+            const group=new THREE.Group(),geometries=new Set(),materials=new Set();
+            const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+            const physical=opts=>{const m=new THREE.MeshPhysicalMaterial(opts);materials.add(m);return m;};
+            const basic=opts=>{const m=new THREE.MeshBasicMaterial(opts);materials.add(m);return m;};
+            function mesh(g,m,parent=group){geometries.add(g);const o=new THREE.Mesh(g,m);parent.add(o);return o;}
+            function oval(parent,at,scale,mat){
+                const o=mesh(new THREE.SphereGeometry(1,24,16),mat,parent);o.position.copy(at);o.scale.copy(scale);return o;
+            }
+            const air=kind==='air',cell=kind==='cell',tracheole=kind==='tracheole',gas=air||tracheole||cell;
+            const exchange=kind==='load'||kind==='unload'||tracheole;
+            const rich=kind==='artery'||(kind==='heart'&&species!=='fish');
+            const vesselRadius=kind==='heart'?1.75:exchange?.82:1.38;
+            const radius=cell?2.4:air?1.50:vesselRadius;
+            const path=new THREE.CatmullRomCurve3([V(0,0,5),V(.25,.06,2.5),V(-.28,.18,0),V(.65,-.12,-3),V(.25,.16,-6),V(-.25,0,-9)]);
+            const frameCount=100,frames=path.computeFrenetFrames(frameCount,false);
+            function sample(t){
+                const u=THREE.MathUtils.clamp(t,0,1),i=Math.min(frameCount,Math.round(u*frameCount));
+                return {p:path.getPointAt(u),t:path.getTangentAt(u).normalize(),n:frames.normals[i],b:frames.binormals[i]};
+            }
+            function at(t,r,a){const f=sample(t);return f.p.clone().addScaledVector(f.n,r*Math.cos(a)).addScaledVector(f.b,r*Math.sin(a));}
+            const wallMat=physical({color:cell?0xd9a68a:gas?0xb48b75:kind==='artery'?0xb85c54:0xa16b68,roughness:.72,side:THREE.DoubleSide,transparent:true,opacity:.39,depthWrite:false});
+            const ringMat=physical({color:gas?0xd8bd9c:0xd69b8a,roughness:.78,side:THREE.DoubleSide,transparent:true,opacity:.48,depthWrite:false});
+            // Thin vessel walls are shown schematically; a cutaway in orbit exposes the interior.
+            function sweptWall(radius,cutaway){
+                const sides=40,n=90,positions=[],uv=[],indices=[],a0=cutaway?.37:0,a1=cutaway?Math.PI*1.47:Math.PI*2;
+                for(let i=0;i<=n;i++)for(let j=0;j<=sides;j++){
+                    const t=i/n,a=a0+(a1-a0)*j/sides;
+                    const r=radius*(1+.035*Math.sin(t*21+a*4)+(kind==='heart'?.20*Math.sin(Math.PI*t):0));
+                    const q=at(t,r,a);positions.push(q.x,q.y,q.z);uv.push(j/sides,t);
+                    if(i<n&&j<sides){const k=i*(sides+1)+j;indices.push(k,k+sides+1,k+1,k+1,k+sides+1,k+sides+2);}
+                }
+                const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(indices);g.computeVertexNormals();return g;
+            }
+            const fullWall=mesh(sweptWall(radius,false),wallMat),cutWall=mesh(sweptWall(radius,true),wallMat);
+            const boundaries=new THREE.Group();group.add(boundaries);
+            const ringGeo=new THREE.TorusGeometry(radius*.99,.045,7,40);
+            for(let i=0;i<17;i++){
+                const f=sample((i+.35)/17),o=mesh(ringGeo,ringMat,boundaries);o.position.copy(f.p);o.quaternion.setFromUnitVectors(V(0,0,1),f.t);
+            }
+            if(air||tracheole){
+                // Cartilage-like or cuticular rings are intentionally generic, not histological structures.
+                const branchMat=physical({color:0xc5ac90,roughness:.72,transparent:true,opacity:.38,side:THREE.DoubleSide,depthWrite:false});
+                for(const side of [-1,1]){
+                    const c=new THREE.CatmullRomCurve3([V(.45,0,-5),V(side*1.0,.3,-6),V(side*2.7,.9,-7.4)]);
+                    mesh(new THREE.TubeGeometry(c,24,.52,16,false),branchMat);
+                }
+            }
+            const dark=physical({color:0x8d242e,roughness:.51,clearcoat:.12}),bright=physical({color:0xe54d49,roughness:.49,clearcoat:.16});
+            const nucleus=physical({color:0x672831,roughness:.64});
+            const gold=basic({color:0xffda82,transparent:true,opacity:.82,depthWrite:false});
+            const oxygen=basic({color:0x7fffee}),co2=basic({color:0xffbc70});
+            const redCells=new THREE.Group();group.add(redCells);
+            const nucleated=species!=='mammal'&&species!=='insect';
+            const rbcGeo=nucleated?new THREE.SphereGeometry(1,22,14):new THREE.LatheGeometry([[0,.055],[.13,.055],[.27,.13],[.40,.14],[.47,.045],[.47,-.045],[.40,-.14],[.27,-.13],[.13,-.055],[0,-.055]].map(p=>new THREE.Vector2(...p)),28);
+            const nucleusGeo=new THREE.SphereGeometry(1,14,10);
+            const rbcList=[];
+            function makeRbc(tracked=false){
+                const g=new THREE.Group();redCells.add(g);const body=mesh(rbcGeo,dark,g);
+                if(nucleated){body.scale.set(.47,.125,.30);const n=mesh(nucleusGeo,nucleus,g);n.scale.set(.19,.13,.13);}
+                if(tracked){const h=mesh(new THREE.TorusGeometry(.57,.025,7,32),gold,g);h.rotation.x=Math.PI/2;}
+                return {g,body};
+            }
+            if(!gas)for(let i=0;i<19;i++)rbcList.push(makeRbc(i===0));
+            const tracer=gas?oval(group,V(),V(.16,.16,.16),oxygen):null;
+            if(tracer){const halo=mesh(new THREE.TorusGeometry(.26,.027,8,32),gold,tracer);halo.scale.setScalar(1/.16);}
+            const particleGeo=new THREE.SphereGeometry(.053,10,8),molecules=[];
+            for(let i=0;i<52;i++){
+                const isCO=i>=36,m=mesh(particleGeo,isCO?co2:oxygen);molecules.push({m,isCO,i});
+            }
+            // Exchange surfaces are adjacent to the passage, not on the red cell trajectory.
+            const support=new THREE.Group();group.add(support);
+            const tissueMat=physical({color:0xd3a17c,roughness:.72,transparent:true,opacity:.70,depthWrite:false});
+            const mitoMat=physical({color:0xb9583d,roughness:.62}),cristaMat=physical({color:0xf5bf8a,roughness:.60});
+            const membraneMat=physical({color:0xe4d1ac,roughness:.79,transparent:true,opacity:.67,depthWrite:false});
+            function mitochondrion(parent,p,scale=1){
+                const g=new THREE.Group();parent.add(g);g.position.copy(p);g.scale.setScalar(scale);
+                oval(g,V(),V(.73,.39,.34),mitoMat);
+                // Raised cristae folds visible in an illustrative cutaway.
+                for(let j=0;j<6;j++){
+                    const x=-.49+j*.19;
+                    const c=new THREE.CatmullRomCurve3([V(x,-.16,.31),V(x+.055,.05,.36),V(x-.04,.22,.27)]);
+                    mesh(new THREE.TubeGeometry(c,9,.028,6,false),cristaMat,g);
+                }
+                return g;
+            }
+            if(exchange){
+                for(let i=0;i<13;i++){
+                    const t=.09+i*.065,f=sample(t),p=at(t,radius+.30,Math.PI*.68);
+                    const slab=oval(support,p,V(.38,.22,.43),membraneMat);slab.quaternion.setFromUnitVectors(V(0,0,1),f.t);
+                    if(kind==='unload'||tracheole){
+                        const q=at(t,radius+1.10,Math.PI*.68);oval(support,q,V(.54,.44,.60),tissueMat);
+                        if(i%2===0)mitochondrion(support,q.clone().add(V(0,.13,.24)),.54);
+                    }
+                }
+            }
+            let mitochondria=[];
+            if(cell){
+                fullWall.visible=false;boundaries.visible=false;
+                for(let i=0;i<9;i++){
+                    const p=at(.13+i*.09,1.05+(i%2)*.45,i*2.12);
+                    mitochondria.push(mitochondrion(support,p,.85));
+                }
+                const nuclearMat=physical({color:0x85738f,roughness:.72,transparent:true,opacity:.72});
+                oval(support,V(-1.6,.2,.6),V(.63,.48,.87),nuclearMat);
+                const target=mitochondrion(support,V(-.25,0,-9.5),1.2);mitochondria.push(target);
+            }
+            let lastLabel='',lastView=null,elapsed=0;
+            function update(delta){
+                elapsed+=Math.min(.05,delta);
+                if(learning.ridePlaying){
+                    learning.rideProgress=Math.min(1,learning.rideProgress+Math.min(.05,delta)*Number(lid('rideSpeed').value)/13);
+                    if(learning.rideProgress>=1){learning.ridePlaying=false;lid('ridePlay').textContent='Replay';}
+                }
+                const p=learning.rideProgress,trackedT=.065+.84*p;
+                lid('ridePosition').value=Math.round(p*1000);
+                if(lastView!==learning.rideFirstPerson){
+                    fullWall.visible=learning.rideFirstPerson&&!cell;cutWall.visible=!learning.rideFirstPerson||cell;lastView=learning.rideFirstPerson;
+                }
+                rbcList.forEach(({g,body},i)=>{
+                    const t=i===0?trackedT:((i*.173+p*.68)%1+.001)%1;
+                    const f=sample(t),angle=i*2.39+elapsed*.22,r=i===0?0:radius*(.18+.28*((i*.271)%1));
+                    g.position.copy(at(t,r,angle));g.quaternion.setFromUnitVectors(V(0,1,0),f.t);
+                    g.rotateY(i*.72+elapsed*.4);
+                    const oxygenated=kind==='load'?t>.54:kind==='unload'?t<.53:rich;body.material=oxygenated?bright:dark;
+                });
+                if(tracer){tracer.position.copy(at(trackedT,0,0));tracer.rotation.y=elapsed;}
+                molecules.forEach(({m,isCO,i})=>{
+                    const t=(i*.137+elapsed*.056)%1,a=Math.PI*.68+.14*Math.sin(i*2.6),u=(i*.197+elapsed*.23)%1;
+                    let rr=radius*(.18+.55*((i*.618)%1)),angle=i*2.4;
+                    if(exchange){
+                        const intoBlood=kind==='load'?!isCO:isCO;
+                        rr=intoBlood?radius+1.05-u*(radius+.83):.19+u*(radius+.86);angle=a;
+                    }else if(cell){rr=.28+1.45*((i*.31)%1);}
+                    m.position.copy(at(t,rr,angle));m.visible=exchange||gas||(isCO?!rich:rich);
+                });
+                if(cell)mitochondria.forEach((m,i)=>{const f=1+.025*Math.sin(elapsed*2+i);m.scale.setScalar(i===mitochondria.length-1?f*1.2:f*.85);});
+                if(learning.rideFirstPerson){
+                    // Follow just behind the highlighted cell/parcel, looking along the passage.
+                    const f=sample(Math.max(.001,trackedT-.060)),look=sample(Math.min(.985,trackedT+.075));
+                    camera.position.copy(f.p).addScaledVector(f.n,.12);camera.up.set(0,1,0);camera.lookAt(look.p);controls.target.copy(look.p);
+                }
+                const label=Math.round(p*100)+'% · '+(gas?'Tracking oxygen parcel':kind==='load'?(p<.55?'Loading oxygen':'Oxygen-rich red blood cell'):kind==='unload'?(p<.53?'Oxygen-rich red blood cell':'Oxygen released to tissue'):rich?'Oxygen-rich red blood cell':'Oxygen-poor red blood cell');
+                if(label!==lastLabel){lid('rideStatus').textContent=label;lastLabel=label;}
+                if(p>=1)unlockRideQuestion();
+            }
+            return {group,update,dispose(){geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());}};
+        }
         function renderRideStage(){
             if(learning.lab){scene.remove(learning.lab.group);learning.lab.dispose();}
             const keys=rideStages(currentModel),key=keys[learning.index],stage=rideStageInfo(currentModel,key);
@@ -3683,7 +3831,7 @@
                 });answers.appendChild(b);
             }
         }
-        lid('ridePlay').addEventListener('click',()=>{if(learning.mode!=='ride')return;if(learning.rideProgress>=1)learning.rideProgress=0;learning.ridePlaying=!learning.ridePlaying||learning.rideProgress===0;lid('ridePlay').textContent=learning.ridePlaying?'Pause':'Play';});
+        lid('ridePlay').addEventListener('click',()=>{if(learning.mode!=='ride')return;if(learning.rideProgress>=1){learning.rideProgress=0;learning.ridePlaying=true;}else learning.ridePlaying=!learning.ridePlaying;lid('ridePlay').textContent=learning.ridePlaying?'Pause':'Play';});
         lid('ridePosition').addEventListener('input',e=>{if(learning.mode==='ride'){learning.rideProgress=Number(e.target.value)/1000;learning.ridePlaying=false;lid('ridePlay').textContent='Play';}});
         lid('rideCamera').addEventListener('click',()=>{if(learning.mode!=='ride')return;learning.rideFirstPerson=!learning.rideFirstPerson;controls.enabled=!learning.rideFirstPerson;avianCameraTransition=null;lid('rideCamera').textContent=learning.rideFirstPerson?'Switch to orbit':'Switch to first person';if(!learning.rideFirstPerson)focusAvianCamera(new THREE.Vector3(0,0,-2),new THREE.Vector3(8,5,10),false);});
         function openLearning(mode){
@@ -3694,7 +3842,7 @@
                 explodeFactor=0;autoExplodeActive=false;lid('explodeSlider').value=0;lid('autoExplodeBtn').classList.remove('bg-blue-600');
             }
             if(mode==='quiz')learning.questions=[...speciesQuestions[currentModel],...learningQuestions];
-            if(mode==='ride'){learning.rideProgress=0;learning.ridePlaying=true;learning.rideFirstPerson=true;learning.rideSolved=false;controls.autoRotate=false;avianCameraTransition=null;camera.near=.025;camera.updateProjectionMatrix();currentRig.group.visible=false;}
+            if(mode==='ride'){learning.rideProgress=0;learning.ridePlaying=true;learning.rideFirstPerson=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;learning.rideSolved=false;controls.autoRotate=false;avianCameraTransition=null;camera.near=.025;camera.updateProjectionMatrix();currentRig.group.visible=false;}
             if(mode==='micro'){learning.tissue=false;learning.lab=buildExchangeLab();scene.add(learning.lab.group);currentRig.group.visible=false;focusAvianCamera(new THREE.Vector3(0,0,0),new THREE.Vector3(3,2.2,Math.max(11,11/camera.aspect)));}
             lid('learningContent').classList.remove('hidden');renderLearning();
         }
