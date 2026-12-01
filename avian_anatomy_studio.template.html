@@ -251,6 +251,7 @@
                         <button id="learningMicro" class="bg-slate-700 hover:bg-slate-600 rounded px-2 py-2">Gas exchange lab</button>
                         <button id="learningQuiz" class="bg-slate-700 hover:bg-slate-600 rounded px-2 py-2">Knowledge check</button>
                         <button id="learningCompare" class="bg-slate-700 hover:bg-slate-600 rounded px-2 py-2">Compare animals</button>
+                        <button id="learningDissection" class="col-span-2 bg-slate-700 hover:bg-slate-600 rounded px-2 py-2">Guided dissection</button>
                     </div>
                     <div id="learningContent" class="hidden rounded border border-slate-600 bg-slate-900/80 p-2 space-y-2">
                         <div class="flex items-center justify-between gap-2"><span id="learningTitle" class="text-sky-200 font-semibold"></span><button id="learningClose" class="text-slate-300 hover:text-white rounded px-1" aria-label="Close learning studio">Close</button></div>
@@ -3427,6 +3428,23 @@
                 ['Venous return','Oxygen-poor blood returns to the right heart and is pumped back to the lungs. The heart and lungs are not included in the limb.','resp',[0,-3,0]]
             ]
         };
+        const dissectionLessons={
+            bird:[['External wing','Observe the overlapping coverts and flight feathers. Rotate the wing to compare both surfaces.','external'],['Skin and patagium','Remove the feathers and look at the flexible leading-edge fold.','skin'],['Flight muscles','Expose the pectoralis and supracoracoideus. Watch which muscle contracts during the downstroke and upstroke.','muscle'],['Fascicles','Open the muscle envelope to inspect schematic fibre bundles.','fascicles'],['Skeleton','Identify the humerus, radius, ulna and carpometacarpus.','skeleton'],['Joint laboratory','Move the elbow flexion slider and inspect cartilage and connective tissue.','joint'],['Bone laboratory','Move the section marker and compare an air-filled and marrow-filled example.','bone']],
+            other:[['External appearance','Inspect the outer covering and watch movement.','external'],['Movement structures','Reveal the internal movement structures and identify the main muscles or exoskeleton.','anatomy'],['Supporting structures','Hide the muscles to compare supporting structures and joints.','support'],['Oxygen delivery','Explore the way oxygen is delivered to active tissues.','respiration']]
+        };
+        function lessonSteps(){return learning.mode==='dissection'?dissectionLessons[currentModel==='bird'?'bird':'other']:oxygenLessons[currentModel];}
+        function applyDissectionStep(){
+            const step=lessonSteps()[learning.index],mode=step[2];
+            if(currentModel==='bird'){
+                learningToggle('toggleBlood',false);learningToggle('avianBreathing',false);learningToggle('avianOrganOnly',false);
+                lid('avianDissection').value=mode;lid('avianDissection').dispatchEvent(new Event('change'));
+            }else{
+                lid('comparativeView').value=mode==='support'?'anatomy':mode;
+                learningToggle('toggleBones',true);learningToggle('toggleConn',true);learningToggle('toggleMuscles',mode!=='support');
+                lid('comparativeView').dispatchEvent(new Event('change'));
+            }
+            updateVisibility();
+        }
         const learningQuestions=[
             ['What causes oxygen to diffuse across a respiratory surface?',['A difference in oxygen concentration or partial pressure','A muscle contracting','The colour of the blood'],0,'Diffusion is driven by a gradient; gases move down their partial-pressure gradient.'],
             ['Which change tends to increase the rate of diffusion?',['A thicker exchange barrier','A thinner exchange barrier','A smaller exchange area'],1,'A shorter diffusion distance tends to increase the rate.'],
@@ -3486,10 +3504,10 @@
             const mode=learning.mode;
             ['learningNav','learningAnswers','learningMicroControls','learningFeedback'].forEach(id=>lid(id).classList.add('hidden'));
             const body=lid('learningBody'),title=lid('learningTitle');body.replaceChildren();
-            if(mode==='journey'){
-                const steps=oxygenLessons[currentModel],step=steps[learning.index];title.textContent='Oxygen journey · '+step[0];body.textContent=step[1];
+            if(mode==='journey'||mode==='dissection'){
+                const steps=lessonSteps(),step=steps[learning.index];title.textContent=(mode==='journey'?'Oxygen journey':'Guided dissection')+' · '+step[0];body.textContent=step[1];
                 lid('learningNav').classList.remove('hidden');lid('learningProgress').textContent=(learning.index+1)+' / '+steps.length;
-                lid('learningBack').disabled=learning.index===0;lid('learningNext').textContent=learning.index===steps.length-1?'Finish':'Next';applyJourneyStep();
+                lid('learningBack').disabled=learning.index===0;lid('learningNext').textContent=learning.index===steps.length-1?'Finish':'Next';if(mode==='journey')applyJourneyStep();else applyDissectionStep();
             }else if(mode==='micro'){
                 title.textContent=learning.tissue?'Tissue exchange lab':'Respiratory exchange lab';
                 body.textContent=learning.tissue?'Oxygen moves from blood into cells, where it supports aerobic respiration.':'Oxygen moves from a respiratory medium into blood across a thin exchange barrier. Adjust the controls to investigate diffusion.';
@@ -3582,7 +3600,8 @@
                         o.position.set(x+.13*Math.sin(a*6.28+i),y,z);
                     }else{
                         const high=tissue?-1:1;
-                        const y=high*(.58+.97*((i*.137)%1));
+                        const fraction=(i-crossing+.5)/Math.max(1,oxygen.length-crossing),side=fraction<(1+gradient)/2?high:-high;
+                        const y=side*(.58+.97*((i*.137)%1));
                         o.position.set(x+.09*Math.sin(elapsed*1.3+i),y,z+.06*Math.cos(elapsed+i));
                     }
                 });
@@ -3592,7 +3611,7 @@
         function openLearning(mode){
             closeLearning();if(isQuizMode)endQuiz();closeInspector();
             learning.mode=mode;learning.index=0;learning.score=0;learning.answered=false;learning.saved=saveLearningState();
-            if(mode==='journey'||mode==='micro'){
+            if(mode==='journey'||mode==='micro'||mode==='dissection'){
                 learningToggle('toggleXray',false);learningToggle('toggleSlice',false);learningToggle('toggleBones',true);learningToggle('toggleConn',true);learningToggle('toggleMuscles',true);
                 explodeFactor=0;autoExplodeActive=false;lid('explodeSlider').value=0;lid('autoExplodeBtn').classList.remove('bg-blue-600');
             }
@@ -3604,10 +3623,11 @@
         lid('learningMicro').addEventListener('click',()=>openLearning('micro'));
         lid('learningQuiz').addEventListener('click',()=>openLearning('quiz'));
         lid('learningCompare').addEventListener('click',()=>openLearning('compare'));
+        lid('learningDissection').addEventListener('click',()=>openLearning('dissection'));
         lid('learningClose').addEventListener('click',()=>closeLearning());
-        lid('learningBack').addEventListener('click',()=>{if(learning.mode==='journey'&&learning.index>0){learning.index--;renderLearning();}});
+        lid('learningBack').addEventListener('click',()=>{if(['journey','dissection'].includes(learning.mode)&&learning.index>0){learning.index--;renderLearning();}});
         lid('learningNext').addEventListener('click',()=>{
-            if(learning.mode==='journey'){if(learning.index>=oxygenLessons[currentModel].length-1){closeLearning();return;}learning.index++;renderLearning();}
+            if(['journey','dissection'].includes(learning.mode)){if(learning.index>=lessonSteps().length-1){closeLearning();return;}learning.index++;renderLearning();}
             else if(learning.mode==='quiz'&&learning.answered){learning.index++;learning.answered=false;renderLearning();}
         });
         lid('learningTissue').addEventListener('click',()=>{learning.tissue=!learning.tissue;renderLearning();});
