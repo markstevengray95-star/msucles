@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Avian Anatomy Studio V5 | AQA Science</title>
+    <title>Avian Anatomy Studio V6 | AQA Science</title>
 <script id="avianMeshLibrary" type="application/json">__AVIAN_MESH_LIBRARY__</script>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -251,6 +251,11 @@
                         <button id="avianFit" class="rounded bg-slate-700 px-2 py-1 hover:bg-slate-600">Fit wing</button>
                     </div>
                     <label class="mt-2 flex items-center gap-1.5 cursor-pointer text-[11px]"><input id="avianPulmonary" type="checkbox" class="accent-sky-400"> Pulmonary circuit and heart chambers (enable Blood Flow)</label>
+                    <div class="mt-2 flex flex-wrap items-center gap-2 text-[11px]">
+                        <label class="flex items-center gap-1.5 cursor-pointer"><input id="avianBreathing" type="checkbox" class="accent-teal-400"> Breathing &amp; air sacs</label>
+                        <button id="avianFitOrgans" class="rounded bg-slate-700 px-2 py-1 hover:bg-slate-600">Focus organs</button>
+                    </div>
+                    <div id="avianBreathStatus" class="hidden mt-2 rounded border border-teal-800 bg-slate-900/70 p-2 text-[11px] text-teal-100" aria-live="off"></div>
                     <div id="avianPhase" class="mt-2 text-[10px] text-amber-200 font-semibold">Flight cycle</div>
                     <div id="avianAssetSource" class="mt-1 text-[10px] text-slate-400">__AVIAN_ASSET_SOURCE__</div>
                 </div>
@@ -515,6 +520,15 @@
             "Right Ventricle": {type:"Heart chamber",detail:"Pumps lower-oxygen blood into the pulmonary arteries toward the lungs."},
             "Left Atrium": {type:"Heart chamber",detail:"Receives oxygenated blood returning from the lungs through pulmonary veins."},
             "Left Ventricle": {type:"Heart chamber",detail:"Thick muscular ventricle pumping oxygenated blood into the systemic circulation."},
+            "Posterior Air Sacs": {type:"Ventilation",detail:"Expand during inspiration to receive fresh air and contract during expiration to drive air through the rigid lungs. No principal gas exchange occurs here."},
+            "Anterior Air Sacs": {type:"Ventilation",detail:"Receive air after it passes through the lungs and expel it on the following expiration."},
+            "Trachea": {type:"Airway",detail:"Conducts air to and from the respiratory system."},
+            "Primary Bronchus": {type:"Airway",detail:"Conducts air toward the posterior air sacs."},
+            "Parabronchi": {type:"Gas exchange region",detail:"Small tubes with associated air and blood capillaries; airflow in the palaeopulmonic parabronchi is predominantly one way."},
+            "Ventricular Septum": {type:"Heart wall",detail:"Muscular partition separating left and right ventricles."},
+            "Right AV Valve": {type:"Heart valve",detail:"A muscular flap in birds; helps prevent backflow from the right ventricle to the right atrium."},
+            "Left AV Valve": {type:"Heart valve",detail:"Membranous leaflets help prevent backflow into the left atrium."},
+            "Ventricular Wall": {type:"Myocardium",detail:"The left ventricular wall is thicker than the right; it generates pressure to drive systemic circulation."},
             "Avian Lung": {type:"Respiratory organ",detail:"Rigid lungs exchange gases across air and blood capillaries. Air sacs ventilate the lungs but are not the main gas-exchange surfaces."},
             "Atrioventricular Flow": {type:"Flow within the heart",detail:"Blood passes from an atrium to its corresponding ventricle during ventricular filling. This schematic does not simulate valve timing."},
             "Pulmonary Artery": {type:"Pulmonary vessel",detail:"Carries lower-oxygen blood from the right ventricle toward the lungs."},
@@ -2101,6 +2115,8 @@
             const heart=oval(vascular,'Avian Heart',V(.0,-.03,.72),V(.49,.72,.44),heartMat,null);heart.geometry.dispose();heart.geometry=assetGeometry('heart',(x,y,z)=>[x,y,z]);heart.rotation.z=-.25;
             const heartBase=heart.scale.clone();
             const pulmonaryGroup=new THREE.Group();vascular.add(pulmonaryGroup);
+            const respiratoryGroup=new THREE.Group();masterGroup.add(respiratoryGroup);
+            const breathingSacs=[],airTracks=[],lungMeshes=[];
             const ar=new THREE.Color(0xd94b45),ve=new THREE.Color(0x456eb5),cellAr=new THREE.Color(0xffb39d),cellVe=new THREE.Color(0xa9c7ff);
             const cellGeo=new THREE.SphereGeometry(1,18,12);
             const nucleusGeo=new THREE.SphereGeometry(1,12,8);
@@ -2139,11 +2155,110 @@
             const chambers=new THREE.Group();pulmonaryGroup.add(chambers);
             const chamberSpecs=[[RA,'Right Atrium',V(.20,.15,.17),chamberBlue],[RV,'Right Ventricle',V(.20,.25,.19),chamberBlue],[LA,'Left Atrium',V(.20,.15,.17),chamberRed],[LV,'Left Ventricle',V(.23,.30,.23),chamberRed]];
             const chamberMeshes=chamberSpecs.map(([a,n,sc,mat])=>oval(chambers,n,V(0,0),sc,mat,null));
-            const lungMat=localMat({color:0xbd777c,roughness:.78,transparent:true,opacity:.58,depthWrite:false});
+            const lungMat=localMat({color:0xb96c77,roughness:.74,transparent:true,opacity:.66,depthWrite:false});
+            const airwayMat=localMat({color:0x79cfc8,roughness:.50,transparent:true,opacity:.73,depthWrite:false});
+            const sacMat=localMat({color:0x91d8d2,roughness:.42,transparent:true,opacity:.25,side:THREE.DoubleSide,depthWrite:false});
+            const rimMat=localMat({color:0xbdede6,roughness:.55,transparent:true,opacity:.74,depthWrite:false});
+            const airDotMat=new THREE.MeshBasicMaterial({color:0xc9fff7});visualMaterials.push(airDotMat);
+            const airDotGeo=new THREE.SphereGeometry(.045,12,8);
+            const packetMat=new THREE.MeshBasicMaterial({color:0xffe18a});visualMaterials.push(packetMat);
+            const packet=new THREE.Mesh(new THREE.SphereGeometry(.085,16,12),packetMat);respiratoryGroup.add(packet);packet.renderOrder=8;
+            function organicOval(parent,name,pos,scale,mat,amplitude=.055){
+                const m=oval(parent,name,pos,scale,mat,null);
+                const a=m.geometry.attributes.position;
+                for(let i=0;i<a.count;i++){
+                    const x=a.getX(i),y=a.getY(i),z=a.getZ(i);
+                    const f=1+amplitude*(Math.sin(x*16+y*9)*Math.cos(z*12)+.45*Math.sin(y*25+z*6));
+                    a.setXYZ(i,x*f,y*f,z*f);
+                }
+                a.needsUpdate=true;m.geometry.computeVertexNormals();return m;
+            }
+            function sac(name,pos,scale){
+                const m=organicOval(respiratoryGroup,name,pos,scale,sacMat,.035);
+                const ribs=new THREE.Group();m.add(ribs);
+                for(let j=0;j<3;j++){
+                    const y=(j-1)*.43,rad=Math.sqrt(1-y*y);
+                    const loop=mesh(ribs,new THREE.TorusGeometry(rad,.012,6,40),rimMat,name,null);
+                    loop.rotation.x=Math.PI/2;loop.position.y=y;
+                }
+                breathingSacs.push({m,base:scale.clone()});return m;
+            }
+            function airTrack(name,pts,stage,r=.040,count=6,always=false){
+                const curve=new THREE.CatmullRomCurve3(pts);
+                mesh(respiratoryGroup,new THREE.TubeGeometry(curve,36,r,8,false),airwayMat,name,null);
+                const dots=Array.from({length:count},()=>{const dot=new THREE.Mesh(airDotGeo,airDotMat);respiratoryGroup.add(dot);dot.renderOrder=7;return dot;});
+                const t={curve,stage,dots,always};airTracks.push(t);return curve;
+            }
+            // A simplified two-breath tracer: the lungs stay rigid, while sacs ventilate.
+            const topAir=V(0,3.55,-.65),branch=V(0,2.0,-.65);
+            airTrack('Trachea',[topAir,V(0,2.75,-.65),branch],0,.083,8);
+            for(let j=0;j<10;j++){const ring=mesh(respiratoryGroup,new THREE.TorusGeometry(.093,.012,6,18),rimMat,'Trachea',null);ring.rotation.x=Math.PI/2;ring.position.copy(V(0,3.45-j*.14,-.65));}
+            const airRoutes=[];
+            for(const side of [-1,1]){
+                const post=V(side*.98,-1.52,-.82),ant=V(side*.86,2.08,-.84);
+                sac('Posterior Air Sacs',post,V(.64,.88,.53));
+                sac('Anterior Air Sacs',ant,V(.51,.49,.45));
+                const inlet=V(side*.96,.04,-.72),outlet=V(side*.92,1.45,-.72);
+                const p0=airTrack('Primary Bronchus',[branch,V(side*.53,1.35,-.48),V(side*.64,-.30,-.50),post],0,.055,8);
+                const p1=airTrack('Primary Bronchus',[post,V(side*1.06,-.70,-.95),inlet],1,.055,6);
+                const lungCurves=[];
+                for(let k=0;k<5;k++){
+                    const x=side*.92+(k-2)*.105;
+                    lungCurves.push(airTrack('Parabronchi',[inlet,V(x,.30,-.42),V(x,.92,-.42),outlet],1,.022,5,true));
+                }
+                const p2=airTrack('Primary Bronchus',[outlet,V(side*.95,1.75,-.72),ant],2,.055,5);
+                const p3=airTrack('Primary Bronchus',[ant,branch,V(0,2.75,-.65),topAir],3,.055,8);
+                airRoutes.push([new THREE.CatmullRomCurve3([topAir,branch,V(side*.53,1.35,-.48),V(side*.64,-.30,-.50),post]),new THREE.CatmullRomCurve3([post,V(side*1.06,-.70,-.95),inlet,V(side*.92,.55,-.42),outlet]),p2,p3]);
+            }
+            const breathLabels=[
+                '1 / 4 · First inspiration — fresh air enters posterior sacs.',
+                '2 / 4 · First expiration — the traced air moves through rigid lungs; oxygen diffuses into blood.',
+                '3 / 4 · Second inspiration — the traced air enters anterior sacs.',
+                '4 / 4 · Second expiration — anterior sacs expel the traced air.'
+            ];
+            function updateBreathing(time){
+                if(!respiratoryGroup.visible)return;
+                const cycle=((time*.30)%4+4)%4,stage=Math.floor(cycle),u=cycle-stage;
+                const expansion=(stage%2===0?u:1-u);
+                breathingSacs.forEach(({m,base})=>{m.scale.copy(base).multiplyScalar(.86+.22*expansion);});
+                airTracks.forEach(t=>t.dots.forEach((dot,i)=>{dot.visible=t.always||t.stage===stage; if(dot.visible)dot.position.copy(t.curve.getPointAt((u+i/t.dots.length)%1));}));
+                packet.position.copy(airRoutes[1][stage].getPointAt(u));
+                const status=document.getElementById('avianBreathStatus');
+                const label=breathLabels[stage]+' Gold = traced air parcel; teal = airflow. Simplified two-cycle model.';
+                if(status.textContent!==label)status.textContent=label;
+            }
+            // Cutaway chamber rims, muscular septum and AV valve flaps.
+            const heartWallMat=localMat({color:0x8b3440,roughness:.58,side:THREE.DoubleSide});
+            const valveMat=localMat({color:0xe5bcb3,roughness:.45,side:THREE.DoubleSide});
+            const cutaway=new THREE.Group();pulmonaryGroup.add(cutaway);
+            const heartShellGeo=heart.geometry.clone(),shellP=heartShellGeo.attributes.position,oldIndex=heartShellGeo.index.array,back=[];
+            for(let i=0;i<oldIndex.length;i+=3){const a=oldIndex[i],b=oldIndex[i+1],c=oldIndex[i+2];if(shellP.getZ(a)<=.05&&shellP.getZ(b)<=.05&&shellP.getZ(c)<=.05)back.push(a,b,c);}
+            heartShellGeo.setIndex(back);heartShellGeo.computeVertexNormals();
+            mesh(cutaway,heartShellGeo,heartWallMat,'Ventricular Wall',null);
+            oval(cutaway,'Ventricular Septum',V(0,-.24,.08),V(.10,.58,.39),heartWallMat,null);
+            const valvePivots=[];
+            for(const side of [-1,1]){
+                const ring=mesh(cutaway,new THREE.TorusGeometry(.35,side<0?.13:.075,12,36),heartWallMat,'Ventricular Wall',null);
+                ring.position.set(side*.40,-.28,.34);ring.scale.y=1.30;
+                const valveGroup=new THREE.Group();valveGroup.position.set(side*.43,.08,.12);cutaway.add(valveGroup);
+                const name=side>0?'Right AV Valve':'Left AV Valve';
+                const count=side>0?1:2;
+                for(let k=0;k<count;k++){
+                    const flap=oval(valveGroup,name,V((k-(count-1)/2)*.16,-.07,.15),V(side>0?.27:.14,.20,.045),side>0?heartWallMat:valveMat,null);
+                    flap.rotation.z=(k-(count-1)/2)*.5;
+                }
+                valvePivots.push(valveGroup);
+            }
+            function updateHeartCutaway(time){
+                cutaway.position.copy(heart.position);cutaway.quaternion.copy(heart.quaternion);cutaway.scale.copy(heart.scale);
+                const systole=Math.max(0,Math.sin(time*12));
+                valvePivots.forEach(g=>g.rotation.x=-.8*(1-systole));
+                chamberMeshes.forEach((m,i)=>m.scale.copy(chamberSpecs[i][2]).multiplyScalar(i%2===1?1-.13*systole:1+.06*systole));
+            }
             flow('Atrioventricular Flow',[RA,RV],.037,'vein',3,true);
             flow('Atrioventricular Flow',[LA,LV],.037,'artery',3,true);
             for(const side of [-1,1]){
-                const lung=oval(pulmonaryGroup,'Avian Lung',V(side*.92,.75,-.76),V(.40,.88,.36),lungMat,null);
+                const lung=organicOval(masterGroup,'Avian Lung',V(side*.92,.75,-.76),V(.40,.88,.36),lungMat,.072);lungMeshes.push(lung);
                 const inlet=anchor(lung,0,-.65,.82),outlet=anchor(lung,0,.70,.82);
                 flow('Pulmonary Artery',[RV,anchor(masterGroup,side*.38,.35,.14),inlet],.045,'vein',6,true);
                 flow('Pulmonary Vein',[outlet,anchor(masterGroup,side*.48,1.28,.12),LA],.039,'artery',6,true);
@@ -2203,12 +2318,16 @@
                 f.drops.forEach((c,i)=>{const t=((i/f.drops.length+phase)%1+1)%1;c.position.copy(curve.getPointAt(t));c.quaternion.setFromUnitVectors(axis,curve.getTangentAt(t).normalize());if(f.kind==='cap')c.material.color.copy(cellAr).lerp(cellVe,t);else if(f.kind==='lungcap')c.material.color.copy(cellVe).lerp(cellAr,t);});
             }
             function refreshVisuals(targetName){
-                const focus=showBlood&&document.getElementById('avianVascularFocus').checked;
+                const breathing=document.getElementById('avianBreathing').checked;
+                const focus=(showBlood||breathing)&&document.getElementById('avianVascularFocus').checked;
                 const featherOn=document.getElementById('avianFeathers').checked&&!showXray&&!focus;
                 feathers.forEach(g=>{g.visible=featherOn&&!isIsolated; if(isIsolated)g.visible=!!targetName&&(g.userData.name===targetName||g.children?.some(c=>c.userData.name===targetName));});
                 vascular.visible=(showBlood||showCapillaries)&&!isIsolated&&!showXray;
                 const pulmonary=showBlood&&document.getElementById('avianPulmonary').checked;
                 pulmonaryGroup.visible=pulmonary;
+                respiratoryGroup.visible=breathing&&!isIsolated&&!showXray;
+                lungMeshes.forEach(m=>m.visible=(pulmonary||breathing)&&!isIsolated&&!showXray);
+                document.getElementById('avianBreathStatus').classList.toggle('hidden',!respiratoryGroup.visible);
                 vessels.forEach(f=>{const visible=f.pulmonary?pulmonary:(showBlood||(showCapillaries&&f.kind==='cap'));f.tube.visible=visible;f.drops.forEach(c=>c.visible=showBlood&&visible);});
                 heart.visible=showBlood&&!pulmonary;
                 // Suppress the old generic shell/particles in avian view; bespoke vessels replace them.
@@ -2229,7 +2348,8 @@
                 biceps.update([pt(anchor(upper,.65,.27,.1)),pt(anchor(elbow,.45,.22,.1))],4.5,up*.55);
                 triceps.update([pt(anchor(upper,.85,-.30,-.1)),pt(anchor(elbow,.33,-.29,-.07))],4.4,down*.55);
                 globalATP=Math.max(pAct,sAct);globalAngle=(Math.abs(shoulder.rotation.z)*180/Math.PI).toFixed(1);
-                if(showBlood||showCapillaries){heart.scale.copy(heartBase).multiplyScalar(1+.05*Math.sin(time*12));masterGroup.updateMatrixWorld(true);chamberMeshes.forEach((m,i)=>m.position.copy(pt(chamberSpecs[i][0])));vessels.forEach(f=>{if(f.tube.visible)updateFlow(f,time,globalATP);});}
+                updateBreathing(time);
+                if(showBlood||showCapillaries){heart.scale.copy(heartBase).multiplyScalar(1+.05*Math.sin(time*12));masterGroup.updateMatrixWorld(true);chamberMeshes.forEach((m,i)=>m.position.copy(pt(chamberSpecs[i][0])));updateHeartCutaway(time);vessels.forEach(f=>{if(f.tube.visible)updateFlow(f,time,globalATP);});}
                 if(showLevers){fulcrum.position.copy(pt(anchor(shoulder,0,0,0)));effort.position.copy(d<0?pI:sI);load.position.copy(pt(anchor(wrist,H+.4,-.1,0)));}
                 document.getElementById('avianPhase').textContent=explodeFactor>0?'Dissection view':down>up?'Downstroke · pectoralis contracts':'Upstroke · supracoracoideus contracts';
                 // Reassert avian overlay after generic muscle animation.
@@ -2406,7 +2526,8 @@
             controls.update();
         }
         document.getElementById('avianFit').addEventListener('click', fitAvianWing);
-        ['avianFeathers','avianVascularFocus','avianPulmonary'].forEach(id=>document.getElementById(id).addEventListener('change',()=>updateVisibility()));
+        document.getElementById('avianFitOrgans').addEventListener('click',()=>{controls.target.set(0,-.25,-.3);camera.position.set(4.5,1.8,Math.max(10,10/camera.aspect));controls.update();});
+        ['avianFeathers','avianVascularFocus','avianPulmonary','avianBreathing'].forEach(id=>document.getElementById(id).addEventListener('change',()=>updateVisibility()));
         function switchModel(modelId) {
             clearSelectionHighlight();
             if (currentRig) scene.remove(currentRig.group);
