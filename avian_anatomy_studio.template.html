@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Avian Anatomy Studio V22 | AQA Science</title>
+    <title>Avian Anatomy Studio V23 | AQA Science</title>
 <script id="avianMeshLibrary" type="application/json">__AVIAN_MESH_LIBRARY__</script>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -80,7 +80,7 @@
 
     <div id="canvas-container"></div>
     <div id="tooltip"></div>
-    <aside id="humanWorkspace" aria-label="Human anatomy controls"><div class="text-lg font-bold text-teal-100">Human anatomy · V22</div><div class="text-xs text-slate-400">Drag to rotate · scroll to zoom · click a structure</div><div id="humanQuick"><button data-human-view="overview">Overview</button><button data-human-view="skeleton">Skeleton</button><button data-human-view="muscles">Muscles</button><button data-human-view="organs">Organs</button><button data-human-view="blood">Blood vessels</button><button data-human-view="nerves">Nerves</button></div><button id="humanHeartLab" class="rounded bg-teal-800 p-2 text-sm font-bold">Heart &amp; blood cell journey</button><div id="humanCardioControls" class="hidden space-y-2 rounded bg-slate-900 p-3"><div class="text-lg font-bold text-teal-100">Cardiovascular lab</div><div id="cardioAssetStatus" class="text-xs text-slate-400">__HEART_ASSET_SOURCE__</div><div class="grid grid-cols-2 gap-1"><button data-cardio-scene="heart" class="bg-slate-700 rounded p-2">Heart section</button><button data-cardio-scene="lung" class="bg-slate-700 rounded p-2">Alveolus</button><button data-cardio-scene="tissue" class="bg-slate-700 rounded p-2">Body tissue</button><button data-cardio-scene="journey" class="bg-teal-800 rounded p-2">Follow blood cell</button></div><div id="cardioStage" class="font-bold text-teal-200"></div><div id="cardioExplanation" class="text-sm leading-relaxed"></div><div id="cardioOxygen" class="text-sm font-semibold"></div><div id="cardioPhase" class="text-sm text-slate-300"></div><label class="flex gap-2 items-center"><input type="checkbox" id="cardioLabels" checked> Structure labels</label><label class="flex gap-2 items-center"><input type="checkbox" id="cardioFollow"> Follow cell with camera</label><label class="block">Animation speed <input type="range" id="cardioSpeed" min="25" max="200" value="100" class="w-full accent-teal-400"></label><div class="flex gap-1"><button id="cardioBack" class="flex-1 rounded bg-slate-700 p-2">Previous</button><button id="cardioPlay" class="flex-1 rounded bg-teal-800 p-2">Pause</button><button id="cardioNext" class="flex-1 rounded bg-slate-700 p-2">Next</button></div><button id="cardioReset" class="w-full rounded bg-slate-700 p-2">Restart circuit</button><div class="text-xs text-slate-400">Anterior teaching cutaway: anatomical right is on your left. Blue represents oxygen-poor blood; real blood is never blue. Timing and scale are illustrative.</div><button id="cardioExit" class="w-full rounded bg-slate-700 p-2">Return to whole body</button></div><div id="humanWorkspaceContent"></div><button id="humanViewOnly">Full-screen model view</button><button id="humanExit" class="mt-2 rounded bg-slate-700 p-2 text-sm">Return to animal models</button></aside>
+    <aside id="humanWorkspace" aria-label="Human anatomy controls"><div class="text-lg font-bold text-teal-100">Human anatomy · V23</div><div class="text-xs text-slate-400">Drag to rotate · scroll to zoom · click a structure</div><div id="humanQuick"><button data-human-view="overview">Overview</button><button data-human-view="skeleton">Skeleton</button><button data-human-view="muscles">Muscles</button><button data-human-view="organs">Organs</button><button data-human-view="blood">Blood vessels</button><button data-human-view="nerves">Nerves</button></div><button id="humanHeartLab" class="rounded bg-teal-800 p-2 text-sm font-bold">Heart &amp; blood cell journey</button><div id="humanCardioControls" class="hidden space-y-2 rounded bg-slate-900 p-3"><div class="text-lg font-bold text-teal-100">Cardiovascular lab</div><div id="cardioAssetStatus" class="text-xs text-slate-400">__HEART_ASSET_SOURCE__</div><div class="grid grid-cols-2 gap-1"><button data-cardio-scene="heart" class="bg-slate-700 rounded p-2">Heart section</button><button data-cardio-scene="lung" class="bg-slate-700 rounded p-2">Alveolus</button><button data-cardio-scene="tissue" class="bg-slate-700 rounded p-2">Body tissue</button><button data-cardio-scene="journey" class="bg-teal-800 rounded p-2">Follow blood cell</button></div><div id="cardioStage" class="font-bold text-teal-200"></div><div id="cardioExplanation" class="text-sm leading-relaxed"></div><div id="cardioOxygen" class="text-sm font-semibold"></div><div id="cardioPhase" class="text-sm text-slate-300"></div><label class="flex gap-2 items-center"><input type="checkbox" id="cardioLabels" checked> Structure labels</label><label class="flex gap-2 items-center"><input type="checkbox" id="cardioFollow"> Follow cell with camera</label><label class="block">Animation speed <input type="range" id="cardioSpeed" min="25" max="200" value="100" class="w-full accent-teal-400"></label><div class="flex gap-1"><button id="cardioBack" class="flex-1 rounded bg-slate-700 p-2">Previous</button><button id="cardioPlay" class="flex-1 rounded bg-teal-800 p-2">Pause</button><button id="cardioNext" class="flex-1 rounded bg-slate-700 p-2">Next</button></div><button id="cardioReset" class="w-full rounded bg-slate-700 p-2">Restart circuit</button><div class="text-xs text-slate-400">Anterior teaching cutaway: anatomical right is on your left. Blue represents oxygen-poor blood; real blood is never blue. Timing and scale are illustrative.</div><button id="cardioExit" class="w-full rounded bg-slate-700 p-2">Return to whole body</button></div><div id="humanWorkspaceContent"></div><button id="humanViewOnly">Full-screen model view</button><button id="humanExit" class="mt-2 rounded bg-slate-700 p-2 text-sm">Return to animal models</button></aside>
     <button id="humanReturnControls">Show anatomy controls</button>
 
     <div id="fiberLegend" class="absolute left-6 top-1/4 glass-panel p-4 rounded-xl w-64 pointer-events-none transition-opacity duration-300 opacity-0 z-40">
@@ -309,7 +309,7 @@
 <div class="text-[10px] text-slate-400">__HUMAN_ASSET_SOURCE__</div>
 <label class="flex items-center gap-2"><input id="humanSection" type="checkbox"> Anterior cutaway</label><div id="humanSectionRow" class="hidden"><label for="humanSectionDepth">Section depth (front to back)</label><input id="humanSectionDepth" type="range" min="-100" max="120" value="40" class="w-full accent-teal-400"></div>
 <label for="humanSkinOpacity">Skin opacity (%)</label><input id="humanSkinOpacity" type="range" min="10" max="100" value="90" class="w-full accent-teal-400">
-<label for="humanMuscleDetail">Muscle display</label><select id="humanMuscleDetail" class="w-full bg-slate-800 rounded p-1"><option value="surface">Full superficial anatomy</option><option value="deep">Deep muscles and attachments</option><option value="all">All muscle groups</option></select>
+<label for="humanMuscleDetail">Muscle display</label><select id="humanMuscleDetail" class="w-full bg-slate-800 rounded p-1"><option value="surface">Full superficial anatomy</option><option value="deep">Deep muscles and attachments</option><option value="all">All muscle groups</option></select><div id="humanMuscleTools" class="hidden space-y-2 rounded bg-slate-800 p-2"><label class="flex items-center gap-2"><input id="humanFiberDetail" type="checkbox" checked> Muscle fibre surface detail</label><label class="flex items-center gap-2"><input id="humanAttachments" type="checkbox"> Show selected muscle attachments</label><div id="humanAttachmentInfo" class="text-xs text-slate-300"></div><button id="humanExportMuscles" class="w-full rounded bg-teal-800 p-1.5">Export muscle meshes for Blender</button><div class="text-[10px] text-slate-400">Export includes superficial and deep layers. Attachment markers are representative teaching landmarks.</div></div>
 <label for="humanLighting">Lighting</label><select id="humanLighting" class="w-full bg-slate-800 rounded p-1"><option value="studio">Balanced studio</option><option value="detail">Surface relief</option><option value="classroom">Bright classroom</option></select>
 <label for="humanPreset">Anatomy view</label><select id="humanPreset" class="w-full rounded bg-slate-800 border border-slate-600 p-1.5"><option value="overview">Anatomy overview</option><option value="skeleton">Skeleton</option><option value="muscles">Muscles</option><option value="organs">Internal organs</option><option value="blood">Cardiovascular system</option><option value="nerves">Nervous system</option><option value="skin">External body</option><option value="combined">Combined systems</option><option value="custom">Custom layers</option></select>
 <div class="grid grid-cols-2 gap-1 text-[11px]">
@@ -4253,7 +4253,7 @@
           if(learning.mode!=='human')return;
           humanState.guide=-1;humanState.quiz=-1;humanState.score=0;humanState.answered=false;humanState.view='front';
           lid('learningTitle').textContent='Human anatomy explorer';lid('learningBody').textContent='Explore major structures from head to foot. Select systems, rotate the model, focus on a body region or test your anatomical knowledge.';
-          lid('humanGuideControls').classList.add('hidden');lid('humanQuizControls').classList.add('hidden');lid('humanLabels').checked=true;lid('humanAnimate').checked=true;lid('humanIsolate').checked=false;lid('humanSection').checked=false;lid('humanSectionDepth').value=40;lid('humanSkinOpacity').value=90;lid('humanMuscleDetail').value='surface';lid('humanLighting').value='studio';lid('humanFadeOrgans').checked=true;lid('humanStructure').disabled=false;lid('humanLabels').disabled=false;lid('humanStructureRow').classList.remove('hidden');
+          lid('humanGuideControls').classList.add('hidden');lid('humanQuizControls').classList.add('hidden');lid('humanLabels').checked=true;lid('humanAnimate').checked=true;lid('humanIsolate').checked=false;lid('humanSection').checked=false;lid('humanSectionDepth').value=40;lid('humanSkinOpacity').value=90;lid('humanMuscleDetail').value='surface';lid('humanFiberDetail').checked=true;lid('humanAttachments').checked=false;lid('humanLighting').value='studio';lid('humanFadeOrgans').checked=true;lid('humanStructure').disabled=false;lid('humanLabels').disabled=false;lid('humanStructureRow').classList.remove('hidden');
           if(learning.lab){scene.remove(learning.lab.group);learning.lab.dispose();}
           learning.lab=buildHumanAtlas();scene.add(learning.lab.group);
           const select=lid('humanStructure');lid('humanStructureRow').classList.remove('hidden');select.replaceChildren();const first=document.createElement('option');first.value='';first.textContent='Choose a structure';select.appendChild(first);
@@ -4284,6 +4284,7 @@
         lid('humanNext').addEventListener('click',()=>{if(humanState.guide>=humanGuideSteps.length-1){humanState.guide=-1;lid('humanGuideControls').classList.add('hidden');}else{humanState.guide++;humanShowGuide();}});
         lid('humanQuiz').addEventListener('click',()=>{humanState.quiz=0;humanState.score=0;humanShowQuiz();});
         lid('humanQuizNext').addEventListener('click',()=>{if(humanState.answered){humanState.quiz++;humanShowQuiz();}});
+        lid('humanExportMuscles').addEventListener('click',()=>{if(learning.mode!=='human'||!learning.lab)return;try{const n=learning.lab.exportMuscles();lid('humanAttachmentInfo').textContent='Exported '+n+' named muscle groups. Move the JSON into the repository folder and run BUILD_MUSCLES_IN_BLENDER.bat.';}catch(e){lid('humanAttachmentInfo').textContent='Export failed: '+e.message;console.error(e);}});
         function buildHumanAtlas(){
           const group=new THREE.Group(),geos=new Set(),mats=new Set(),textures=new Set(),entries={},layers={},V=(x,y,z)=>new THREE.Vector3(x,y,z);
           for(const k of Object.keys(humanLayers)){layers[k]=new THREE.Group();group.add(layers[k]);}
@@ -4308,7 +4309,12 @@
             x.putImageData(im,0,0);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,2);textures.add(t);return t;
           }
           const muscleRelief=relief('fiber'),boneRelief=relief('bone'),organRelief=relief('organ');
-          for(const m of [red,red2,tendon]){m.bumpMap=muscleRelief;m.bumpScale=.025;m.roughness=.62;m.side=THREE.DoubleSide;} 
+          // Longitudinal fascicle bands with fine transverse striation. UV-v follows the loft centreline.
+          const fc=document.createElement('canvas');fc.width=256;fc.height=256;const fx=fc.getContext('2d'),fi=fx.createImageData(256,256);let fseed=183;
+          for(let y=0;y<256;y++)for(let x=0;x<256;x++){fseed=(Math.imul(fseed,1664525)+1013904223)>>>0;const strand=.5+.5*Math.cos(x*.24+.6*Math.sin(y*.018)),fine=.5+.5*Math.cos(x*1.12),band=.5+.5*Math.cos(y*.79),v=.78+.14*strand+.05*fine-.035*band+.035*(fseed/4294967296-.5),i=(y*256+x)*4;fi.data[i]=255*v;fi.data[i+1]=255*v*.93;fi.data[i+2]=255*v*.90;fi.data[i+3]=255;}
+          fx.putImageData(fi,0,0);const fiberColor=new THREE.CanvasTexture(fc);fiberColor.wrapS=fiberColor.wrapT=THREE.RepeatWrapping;fiberColor.repeat.set(1,2);textures.add(fiberColor);
+          const muscleTendon=mat(0xe1c9a6,{roughness:.66,side:THREE.DoubleSide});muscleTendon.bumpMap=muscleRelief;muscleTendon.bumpScale=.009;
+          for(const m of [red,red2]){m.map=fiberColor;m.bumpMap=muscleRelief;m.bumpScale=.025;m.roughness=.54;m.side=THREE.DoubleSide;} 
           ivory.bumpMap=boneRelief;ivory.bumpScale=.024;ivory.roughness=.76;
           for(const m of [pink,heartMat,liverMat,stomachMat,gut,brainMat,skin]){m.bumpMap=organRelief;m.bumpScale=.018;m.roughness=.63;}
           heartMat.roughness=.48;liverMat.roughness=.55;skin.roughness=.79;skin.depthWrite=false;
@@ -4317,21 +4323,26 @@
           function rod(g,a,b,r,m,r2=r){const p=V(...a),q=V(...b),d=q.clone().sub(p),o=mesh(g,cylinder,m);o.position.copy(p).lerp(q,.5);o.quaternion.setFromUnitVectors(V(0,1,0),d.clone().normalize());o.scale.set(r,d.length(),r2);return o;}
           function tube(g,pts,r,m){const curve=new THREE.CatmullRomCurve3(pts.map(p=>V(...p)));return {mesh:mesh(g,new THREE.TubeGeometry(curve,Math.max(20,pts.length*12),r,10,false),m),curve};}
           function spindle(g,a,b,w,d,m){const p=V(...a),q=V(...b),v=q.clone().sub(p),o=mesh(g,m===red||m===red2?shape('human_muscle'):sphere,m);o.position.copy(p).lerp(q,.5);o.quaternion.setFromUnitVectors(V(0,1,0),v.clone().normalize());o.scale.set(w,v.length()*.55,d);return o;}
-          // Loft anatomical muscle volumes along curved attachment paths rather than layering ellipsoids.
+          // Anatomical loft: stable depth axis, smooth tapered profile and scalloped fascicle envelope.
           function muscleVolume(g,points,width,depth,m,profile=[.05,.62,1,.84,.39,.035]){
-            const curve=new THREE.CatmullRomCurve3(points.map(p=>V(...p))),n=28,sides=24,frames=curve.computeFrenetFrames(n,false),pos=[],uv=[],idx=[];
+            const curve=new THREE.CatmullRomCurve3(points.map(p=>V(...p))),n=40,sides=32,pos=[],uv=[],idx=[];
+            let previous=null;
             for(let i=0;i<=n;i++){
-              const t=i/n,u=t*(profile.length-1),j=Math.min(profile.length-2,Math.floor(u)),v=u-j,amp=profile[j]+(profile[j+1]-profile[j])*v,p=curve.getPointAt(t);
+              const t=i/n,u=t*(profile.length-1),j=Math.min(profile.length-2,Math.floor(u)),v=u-j,s=v*v*(3-2*v),amp=Math.max(.008,profile[j]+(profile[j+1]-profile[j])*s),p=curve.getPointAt(t),tangent=curve.getTangentAt(t).normalize();
+              let binormal=V(0,0,1).addScaledVector(tangent,-tangent.z);
+              if(binormal.lengthSq()<.001)binormal=V(1,0,0).addScaledVector(tangent,-tangent.x);
+              binormal.normalize();if(previous&&binormal.dot(previous)<0)binormal.negate();previous=binormal.clone();
+              const normal=V(0,0,0).crossVectors(tangent,binormal).normalize();
               for(let k=0;k<=sides;k++){
-                const a=2*Math.PI*k/sides,r=amp*(1+.045*Math.cos(a*6+t*8));
-                const q=p.clone().addScaledVector(frames.normals[i],Math.cos(a)*width*r).addScaledVector(frames.binormals[i],Math.sin(a)*depth*r);
+                const a=2*Math.PI*k/sides,r=amp*(1+.027*Math.cos(a*9+t*5)+.014*Math.sin(a*5-t*4));
+                const q=p.clone().addScaledVector(normal,Math.cos(a)*width*r).addScaledVector(binormal,Math.sin(a)*depth*r);
                 pos.push(q.x,q.y,q.z);uv.push(k/sides,t);
                 if(i<n&&k<sides){const x=i*(sides+1)+k;idx.push(x,x+1,x+sides+1,x+1,x+sides+2,x+sides+1);}
               }
             }
-            const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals();
-            // Two-sided material makes the thin taper visible even at oblique angles.
-            const o=mesh(g,geo,m);return o;
+            // Seal the two end rings; a very narrow tip avoids zero-area rings.
+            for(const [ring,reverse] of [[0,true],[n,false]]){const p=curve.getPointAt(ring/n),center=pos.length/3;pos.push(p.x,p.y,p.z);uv.push(.5,ring/n);for(let k=0;k<sides;k++){const a=ring*(sides+1)+k;idx.push(...(reverse?[center,a+1,a]:[center,a,a+1]));}}
+            const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals();return mesh(g,geo,m);
           }
           function muscleSheet(g,outline,z,thick,m){
             const points=outline.map(p=>V(p[0],p[1],z+(p[2]||0))),center=V(0,0,0);
@@ -4411,7 +4422,8 @@
                   const n=id==='quadriceps'?3:2;
                   for(let i=0;i<n;i++){const off=(i-(n-1)/2)*w*.64;muscleVolume(g,[[aa[0]+off*.65,aa[1]-.05,aa[2]],[middle[0]+off,middle[1],middle[2]+(a[2]>=0?.08:-.08)],[bb[0]+off*.2,bb[1]+.08,bb[2]]],w*.54,d*.60,i%2?red:red2);}
                 }
-                rod(g,bb,[bb[0],bb[1]-.16,bb[2]],w*.22,tendon);
+                const extension={deltoid:[2.10,3.18,.04],biceps:[2.47,1.85,.12],triceps:[2.36,2.02,-.20],forearm:[2.86,.03,.13],quadriceps:[.78,-4.22,.28],hamstrings:[.82,-4.22,-.17],calf:[.78,-7.48,-.19],tibialis:[.60,-7.50,.39],gluteal:[.85,-1.75,.02]}[id];
+                if(extension){const tip=[sign*extension[0],extension[1],extension[2]],from=bb.map((v,i)=>v+(aa[i]-v)*.09);muscleVolume(g,[from,bb,tip],Math.max(.033,w*.19),Math.max(.025,d*.19),muscleTendon,[.35,.85,1,.75,.55,.32]);}
               }
             }
           }
@@ -4435,14 +4447,40 @@
             ['sartorius','Sartorius','legs','Contributes to hip and knee flexion.',[1.01,-.40,.31],[.51,-3.94,.24],.13,.13,false],
             ['soleus','Soleus','legs','Plantarflexes the ankle beneath gastrocnemius.',[.81,-4.45,-.18],[.80,-7.12,-.20],.30,.25,true],
             ['fibularis','Fibularis muscles','legs','Evert the foot and assist plantarflexion.',[1.05,-4.34,.01],[1.02,-7.22,.02],.17,.17,false],
-            ['achilles','Achilles tendon','legs','Transmits calf muscle force to the calcaneus.',[.78,-6.46,-.30],[.78,-7.48,-.19],.12,.12,false]
+            ['achilles','Achilles tendon','legs','Transmits calf muscle force to the calcaneus.',[.78,-6.46,-.30],[.78,-7.48,-.19],.12,.12,false],
+            ['subscapularis','Subscapularis','arms','Medially rotates the humerus and stabilises the shoulder joint.',[.82,3.93,-.35],[1.63,4.31,.02],.23,.14,true],
+            ['teres_minor','Teres minor','arms','Laterally rotates the humerus and stabilises the shoulder joint.',[1.13,3.77,-.57],[1.67,4.32,-.31],.13,.11,true],
+            ['pronator_teres','Pronator teres','arms','Pronates the forearm.',[2.29,2.04,.18],[2.74,1.18,.13],.13,.12,false],
+            ['vastus_intermedius','Vastus intermedius','legs','Deep quadriceps muscle that extends the knee.',[.69,-1.14,.10],[.78,-3.85,.17],.28,.23,true],
+            ['gluteus_minimus','Gluteus minimus','legs','Abducts the hip and helps stabilise the pelvis.',[.78,.05,-.09],[.98,-1.10,-.04],.24,.20,true],
+            ['tibialis_posterior','Tibialis posterior','legs','Inverts and plantarflexes the foot; supports the medial arch.',[.82,-4.50,-.05],[.67,-7.38,-.08],.15,.13,true]
           ];
           for(const [id,name,region,detail,a,b,w,d,deep] of additions){const g=E(id,name,'muscles',region,detail,a);(deep?deepMuscles:surfaceMuscles).add(id);for(const sign of [-1,1]){
             const aa=[a[0]*sign,a[1],a[2]],bb=[b[0]*sign,b[1],b[2]],mid=[(aa[0]+bb[0])/2,(aa[1]+bb[1])/2,(aa[2]+bb[2])/2];
-            muscleVolume(g,[aa,mid,bb],w,d,id==='achilles'?tendon:red2,id==='achilles'?[.65,.85,1,1,.8,.55]:undefined);
+            muscleVolume(g,[aa,mid,bb],w,d,id==='achilles'?muscleTendon:red2,id==='achilles'?[.65,.85,1,1,.8,.55]:undefined);
             if(id==='serratus')for(let i=0;i<5;i++){const y=3.72-i*.25;muscleVolume(g,[[sign*1.31,y,.30],[sign*1.14,y-.13,.47],[sign*.89,y-.25,.56]],.095,.09,red2);}
           }}
           
+
+          // Mark only the selected structure's approximate origin and insertion (one side for clarity).
+          const attachmentSites={
+            biceps:[[[1.69,4.34,.10],[2.47,1.85,.12]],'Scapula → radial tuberosity'],
+            triceps:[[[1.68,4.32,-.18],[2.36,2.02,-.20]],'Scapula/posterior humerus → olecranon of ulna'],
+            deltoid:[[[1.58,4.52,.02],[2.10,3.18,.04]],'Clavicle and scapula → deltoid tuberosity of humerus'],
+            pectorals:[[[.14,4.19,.70],[1.78,4.0,.22]],'Clavicle, sternum and costal cartilages → humerus'],
+            quadriceps:[[[.66,-1.0,.30],[.78,-4.22,.28]],'Pelvis/femur → patella and tibial tuberosity via patellar ligament'],
+            hamstrings:[[[.61,-.89,-.32],[.82,-4.22,-.17]],'Ischial region/posterior femur → tibia or fibula'],
+            calf:[[[.78,-4.05,-.30],[.78,-7.48,-.19]],'Femoral condyles → calcaneus via Achilles tendon'],
+            soleus:[[[.81,-4.45,-.18],[.78,-7.48,-.19]],'Posterior tibia/fibula → calcaneus via Achilles tendon'],
+            achilles:[[[.78,-6.46,-.30],[.78,-7.48,-.19]],'Calf muscle complex → calcaneus'],
+            tibialis:[[[.72,-4.22,.25],[.60,-7.50,.39]],'Lateral tibia → medial cuneiform and first metatarsal'],
+            brachialis:[[[1.95,3.65,.10],[2.38,2.04,.12]],'Anterior humerus → ulna'],
+            gluteal:[[[.53,-.2,-.43],[.85,-1.75,.02]],'Posterior pelvis → iliotibial tract and femur'],
+            sartorius:[[[1.01,-.40,.31],[.51,-3.94,.24]],'Anterior superior iliac spine → medial proximal tibia']
+          };
+          const attachmentGroup=new THREE.Group();group.add(attachmentGroup);attachmentGroup.visible=false;
+          const originM=mat(0x78e5ad,{emissive:0x29653c,emissiveIntensity:.65,depthTest:false}),insertionM=mat(0xffc86f,{emissive:0x8a4c16,emissiveIntensity:.65,depthTest:false});
+          const originMarker=oval(attachmentGroup,[0,0,0],[.105,.105,.105],originM),insertionMarker=oval(attachmentGroup,[0,0,0],[.105,.105,.105],insertionM);originMarker.renderOrder=insertionMarker.renderOrder=22;
           // Thoracic, abdominal and cranial organs in their approximate relative positions.
           const brain=E('brain','Brain','organs','head','Coordinates nervous activity and processes sensory information.',[0,6.85,0]);group.add(brain);for(const sign of [-1,1]){sculpt(brain,'human_brain',[sign*.30,6.87,0],[.43,.67,.58],brainMat);}
           const lungs=E('lungs','Lungs','organs','chest','Alveoli provide a surface for gas exchange.',[0,3.6,.15]),lungParts=[];
@@ -4533,7 +4571,7 @@
           const marker=mesh(group,new THREE.TorusGeometry(.22,.025,8,24),highlight);marker.visible=false;
           const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128;const ctx=canvas.getContext('2d'),tex=new THREE.CanvasTexture(canvas);textures.add(tex);const sm=new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false});mats.add(sm);const selectedLabel=new THREE.Sprite(sm);selectedLabel.scale.set(2.8,.7,1);selectedLabel.visible=false;group.add(selectedLabel);
           const atlasFill=new THREE.HemisphereLight(0xf7f2df,0x394251,.55);group.add(atlasFill);const atlasRim=new THREE.DirectionalLight(0xc9e3ff,.62);atlasRim.position.set(-5,7,-6);group.add(atlasRim);const atlasSide=new THREE.DirectionalLight(0xffe9d0,.50);atlasSide.position.set(6,3,4);group.add(atlasSide);
-          let selected='',t=0,lastSection=null;const original=new Map();for(const e of Object.values(entries))e.g.traverse(o=>{if(o.isMesh)original.set(o,o.material);});
+          let selected='',t=0,lastSection=null,lastFiber=null,lastAttachmentText='';const original=new Map();for(const e of Object.values(entries))e.g.traverse(o=>{if(o.isMesh)original.set(o,o.material);});
           function refresh(){
             for(const [k,id] of Object.entries(humanLayers))layers[k].visible=lid(id).checked;
             const cut=lid('humanSection').checked;section.constant=Number(lid('humanSectionDepth').value)/100;lid('humanSectionRow').classList.toggle('hidden',!cut);if(cut!==lastSection){for(const m of mats){if(m.isMeshPhysicalMaterial){m.clippingPlanes=cut?sectionPlanes:[];m.needsUpdate=true;}}lastSection=cut;}skin.opacity=Number(lid('humanSkinOpacity').value)/100;skin.depthWrite=skin.opacity>=.98;
@@ -4543,6 +4581,12 @@
               const muscleVisible=entry.layer!=='muscles'||id===key||detail==='all'||(detail==='surface'?!deepMuscles.has(id):deepMuscles.has(id));
               entry.g.visible=(!isolate||key===id)&&muscleVisible&&(!['brain','cerebellum'].includes(id)||lid('humanOrgans').checked||lid('humanNerves').checked);
             }
+            lid('humanMuscleTools').classList.toggle('hidden',!layers.muscles.visible);
+            const fiber=lid('humanFiberDetail').checked;if(fiber!==lastFiber){for(const m of [red,red2]){m.map=fiber?fiberColor:null;m.bumpMap=fiber?muscleRelief:null;m.needsUpdate=true;}lastFiber=fiber;}
+            const site=attachmentSites[key],showSite=layers.muscles.visible&&lid('humanAttachments').checked&&!!site&&!cut&&!!e&&e.g.visible;
+            attachmentGroup.visible=showSite;if(showSite){originMarker.position.set(...site[0][0]);insertionMarker.position.set(...site[0][1]);}
+            const attachmentText=!lid('humanAttachments').checked?'':site?(cut?'Turn off anterior cutaway to see the attachment markers.':'Green: origin / proximal landmark. Amber: insertion / distal landmark. '+site[1]):'Select a supported muscle such as biceps, quadriceps or gastrocnemius.';
+            if(attachmentText!==lastAttachmentText){lid('humanAttachmentInfo').textContent=attachmentText;lastAttachmentText=attachmentText;}
             lid('humanBloodLegend').classList.toggle('hidden',!layers.blood.visible);
             const fade=lid('humanPreset').value==='blood'&&lid('humanFadeOrgans').checked&&!isolate;
             for(const m of [pink,heartMat,liverMat,stomachMat,gut,brainMat,cart,tendon]){const opacity=fade?.23:1;if(m.opacity!==opacity){m.opacity=opacity;m.transparent=fade;m.depthWrite=!fade;m.needsUpdate=true;}}
@@ -4553,7 +4597,19 @@
             if(e){marker.position.copy(e.at);marker.position.z+=.8;selectedLabel.position.copy(e.at);selectedLabel.position.y+=.7;selectedLabel.position.z+=1;}
           }
           function update(delta){refresh();if(lid('humanAnimate').checked)t+=Math.min(.05,Math.max(0,delta));const beat=1+.055*Math.pow(Math.max(0,Math.sin(t*7.5)),5),breath=1+.045*Math.sin(t*1.9);heartBeat.scale.set(beat,beat,beat);for(const o of lungParts)o.scale.set(.65*breath,1.13*breath,.55*breath);diaphragmMesh.position.y=2.23-.10*Math.sin(t*1.9);for(const r of tracers)r.o.position.copy(r.curve.getPointAt((r.phase+t*r.speed)%1));}
-          return {group,entries,refresh,update,dispose(){geos.forEach(g=>g.dispose());mats.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());}};
+          function exportMuscles(){
+            group.updateMatrixWorld(true);const out={schema:1,coordinate_system:'web x-right y-superior z-anterior',muscles:[]},point=V(0,0,0);
+            for(const [id,e] of Object.entries(entries)){if(e.layer!=='muscles')continue;const item={id,name:e.name,depth:deepMuscles.has(id)?'deep':'surface',parts:[]};
+              e.g.traverse(o=>{if(!o.isMesh)return;const p=o.geometry.getAttribute('position'),uv=o.geometry.getAttribute('uv'),index=o.geometry.getIndex(),vertices=[],tex=[];
+                for(let i=0;i<p.count;i++){point.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);vertices.push(...[point.x,point.y,point.z].map(v=>Number(v.toFixed(5))));tex.push(uv?Number(uv.getX(i).toFixed(5)):0,uv?Number(uv.getY(i).toFixed(5)):0);}
+                const indices=index?Array.from(index.array):Array.from({length:p.count},(_,i)=>i),m=original.get(o)||o.material;
+                if(vertices.some(v=>!Number.isFinite(v))||indices.length%3||indices.some(i=>i<0||i>=p.count))throw Error('Invalid muscle geometry: '+id);
+                item.parts.push({position:vertices,uv:tex,index:indices,tendon:m===muscleTendon||m===tendon});
+              });out.muscles.push(item);
+            }
+            const url=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='human_muscle_atlas.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);return out.muscles.length;
+          }
+          return {group,entries,refresh,update,exportMuscles,dispose(){geos.forEach(g=>g.dispose());mats.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());}};
         }
 
         // V21 magnified cardiovascular lab; the atlas is retained while the lab is open.
