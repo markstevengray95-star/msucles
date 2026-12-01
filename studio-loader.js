@@ -28,7 +28,7 @@
       return {data:out,width:w,count:a.count};
     }
     const normalize=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
-    const aliases={feather0:'feather_0',feather1:'feather_1',feather2:'feather_2',bonehumerus:'bone_humerus',boneulna:'bone_ulna',boneslender:'bone_slender',muscle:'muscle',heart:'heart'};
+    const aliases={feather0:'feather_0',feather1:'feather_1',feather2:'feather_2',bonehumerus:'bone_humerus',boneulna:'bone_ulna',boneslender:'bone_slender',muscle:'muscle',heart:'heart',humanmuscle:'human_muscle',humanbone:'human_bone',humanlung:'human_lung',humanheart:'human_heart',humankidney:'human_kidney',humanbrain:'human_brain',humanskull:'human_skull',humanliver:'human_liver',humanstomach:'human_stomach',humanface:'human_face'};
     const output={};
     for(const node of json.nodes||[]){
       if(node.mesh===undefined)continue;
@@ -40,7 +40,7 @@
         if((prim.mode??4)!==4||prim.attributes.POSITION===undefined)continue;
         const p=read(prim.attributes.POSITION),base=asset.position.length/3;
         if(p.width!==3)throw Error('Invalid position width');
-        asset.position.push(...p.data);
+        for(const value of p.data)asset.position.push(value);
         const uv=prim.attributes.TEXCOORD_0!==undefined?read(prim.attributes.TEXCOORD_0):null;
         const c=prim.attributes.COLOR_0!==undefined?read(prim.attributes.COLOR_0):null;
         for(let j=0;j<p.count;j++){
@@ -85,10 +85,18 @@
       try{result=mergeAssets(fallback,parseGLB(await get('avian_blender_assets.glb','arrayBuffer')));}
       catch(e){console.warn('Blender export unavailable; using original meshes',e);}
       const source=result.used.length?'Blender GLB: '+result.used.length+'/'+Object.keys(fallback).length+' meshes':'Original mesh library (GLB fallback)';
-      const html=template.replace('__AVIAN_MESH_LIBRARY__',()=>JSON.stringify(result.assets)).replace('__AVIAN_ASSET_SOURCE__',source);
+      let human={assets:{},used:[],skipped:[]};
+      try{
+        const base=await get('human_mesh_assets.json','json');
+        human={assets:base,used:[],skipped:Object.keys(base)};
+        try{human=mergeAssets(base,parseGLB(await get('human_blender_assets.glb','arrayBuffer')));}
+        catch(e){console.info('Using bundled human mesh library; optional Blender export not present or invalid.');}
+      }catch(e){console.warn('Human mesh library unavailable; using built-in atlas geometry',e);}
+      const humanSource=human.used.length?'Human Blender GLB: '+human.used.length+'/'+Object.keys(human.assets).length+' meshes':Object.keys(human.assets).length?'Bundled shaped human meshes: '+Object.keys(human.assets).length:'Built-in human geometry';
+      const html=template.replace('__AVIAN_MESH_LIBRARY__',()=>JSON.stringify({...result.assets,...human.assets})).replace('__AVIAN_ASSET_SOURCE__',source).replace('__HUMAN_ASSET_SOURCE__',humanSource);
       if(html===template)throw Error('Template marker missing');
       document.open();document.write(html);document.close();
-    }catch(e){status.textContent='Could not load V5: '+e.message+'. Open the previous standalone version below.';console.error(e);}
+    }catch(e){status.textContent='Could not load Anatomy Studio: '+e.message+'. Open the previous standalone version below.';console.error(e);}
   }
   boot();
 })(typeof globalThis!=='undefined'?globalThis:this);
