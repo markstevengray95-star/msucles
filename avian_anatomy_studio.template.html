@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Avian Anatomy Studio V11 | AQA Science</title>
+    <title>Avian Anatomy Studio V12 | AQA Science</title>
 <script id="avianMeshLibrary" type="application/json">__AVIAN_MESH_LIBRARY__</script>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -244,6 +244,33 @@
                     </label>
                 </div>
 
+                <div id="learningStudio" class="border-t border-slate-700/50 pt-2 text-[11px] space-y-2">
+                    <div class="text-slate-400 uppercase tracking-wider font-semibold">Learning studio</div>
+                    <div class="grid grid-cols-2 gap-1">
+                        <button id="learningJourney" class="bg-slate-700 hover:bg-slate-600 rounded px-2 py-2">Oxygen journey</button>
+                        <button id="learningMicro" class="bg-slate-700 hover:bg-slate-600 rounded px-2 py-2">Gas exchange lab</button>
+                        <button id="learningQuiz" class="bg-slate-700 hover:bg-slate-600 rounded px-2 py-2">Knowledge check</button>
+                        <button id="learningCompare" class="bg-slate-700 hover:bg-slate-600 rounded px-2 py-2">Compare animals</button>
+                    </div>
+                    <div id="learningContent" class="hidden rounded border border-slate-600 bg-slate-900/80 p-2 space-y-2">
+                        <div class="flex items-center justify-between gap-2"><span id="learningTitle" class="text-sky-200 font-semibold"></span><button id="learningClose" class="text-slate-300 hover:text-white rounded px-1" aria-label="Close learning studio">Close</button></div>
+                        <div id="learningBody" class="text-slate-200 leading-relaxed"></div>
+                        <div id="learningNav" class="hidden flex items-center justify-between gap-1">
+                            <button id="learningBack" class="rounded bg-slate-700 px-2 py-1.5">Back</button><span id="learningProgress" class="text-slate-400"></span><button id="learningNext" class="rounded bg-sky-800 px-2 py-1.5">Next</button>
+                        </div>
+                        <div id="learningMicroControls" class="hidden space-y-2">
+                            <label for="learningGradient" class="block">Oxygen difference (illustrative)</label>
+                            <input id="learningGradient" class="w-full accent-sky-400" type="range" min="0" max="100" value="75">
+                            <label for="learningBarrier" class="block">Diffusion barrier thickness</label>
+                            <input id="learningBarrier" class="w-full accent-amber-400" type="range" min="1" max="4" value="1" step="1">
+                            <div id="learningDiffusionRate" class="text-sky-200"></div>
+                            <div class="text-[10px] text-slate-400">Teal: oxygen · red discs: red blood cells · cream: exchange barrier. Relative model, not measured rates.</div>
+                            <button id="learningTissue" class="w-full rounded bg-slate-700 px-2 py-1.5">Switch to tissue exchange</button>
+                        </div>
+                        <div id="learningAnswers" class="hidden space-y-1"></div>
+                        <div id="learningFeedback" class="hidden text-slate-200 rounded bg-slate-800 p-2" role="status"></div>
+                    </div>
+                </div>
                 <div id="comparativeVisualControls" class="hidden border-t border-slate-700/50 pt-2 text-[11px]">
                     <label for="comparativeView" class="block text-slate-400 uppercase tracking-wider mb-1">Anatomy exploration</label>
                     <select id="comparativeView" class="w-full rounded bg-slate-800 border border-slate-600 px-2 py-1.5 text-slate-100">
@@ -3330,6 +3357,7 @@
             fitModelCamera(currentModel,true);updateVisibility();
         });
         function switchModel(modelId) {
+            closeLearning(false);
             currentModel=modelId;
             avianCameraTransition=null;
             clearSelectionHighlight();
@@ -3361,6 +3389,150 @@
             }
         }
 
+        // V12 educational studio: all paths distinguish direct tracheal delivery from blood transport.
+        const oxygenLessons={
+            bird:[
+                ['First inspiration','Fresh air enters the trachea and moves toward the posterior air sacs. Air sacs ventilate the lungs rather than carrying out most gas exchange.','organs',[0,1.4,-.6]],
+                ['First expiration','Posterior sacs drive the traced air through the rigid lungs. Oxygen diffuses into blood around parabronchi.','organs',[.9,.2,-.65]],
+                ['Pulmonary return','Oxygen-rich blood returns through pulmonary veins to the left atrium and left ventricle.','heart',[0,-1,.7]],
+                ['Systemic delivery','The left ventricle pumps oxygen-rich blood toward the flight muscles.','wing',[2.1,-.9,.6]],
+                ['Cellular respiration','Oxygen diffuses from capillaries into muscle cells. Aerobic respiration transfers energy from glucose for ATP production.','wing',[1.3,-1.8,.9]],
+                ['Second breath and venous return','The traced air moves into anterior sacs and then out on expiration. Separately, oxygen-poor blood returns to the right heart and is pumped to the lungs.','organs',[0,-.1,-.3]]
+            ],
+            fish:[
+                ['Water enters','Water enters the mouth and flows over the gills before leaving beneath the operculum.','resp',[0,0,5.7]],
+                ['Heart to gills','The ventricle pumps oxygen-poor blood toward gill capillaries.','resp',[0,-.7,4.6]],
+                ['Gill exchange','Oxygen diffuses from water to blood. Countercurrent exchange in many fish maintains a diffusion gradient.','resp',[.5,.3,4.8]],
+                ['Single circulation','Oxygen-rich blood travels from the gills directly to the body tissues, not back through the heart first.','resp',[0,.4,1]],
+                ['Tissue exchange','Oxygen moves into tissues and is used in aerobic respiration. Oxygen-poor blood returns to the heart.','resp',[0,-.3,-3]]
+            ],
+            insect:[
+                ['Spiracles','Air enters through spiracles on the insect body, outside this hind-leg model.','resp',[0,3,0]],
+                ['Tracheae','Air moves through larger tracheal tubes, which branch into fine tubes.','resp',[0,0,0]],
+                ['Direct delivery','Oxygen diffuses from tracheoles into muscle cells. The insect generally does not rely on haemolymph to transport oxygen.','resp',[0,-2,0]],
+                ['Energy for movement','Aerobic respiration in the muscles transfers energy for ATP production; muscles can then contract.','resp',[0,-3,0]]
+            ],
+            snake:[
+                ['Inspiration','Air enters via the airways. Rib movements help ventilate the elongated lung.','resp',[0,0,4.8]],
+                ['Elongated lung','Many snakes have a dominant right lung; left-lung anatomy varies by species.','resp',[.2,-.4,1.4]],
+                ['Gas exchange','Oxygen crosses respiratory surfaces into blood. This model shows air movement, not a complete reptilian heart circuit.','resp',[.2,-.4,-1.4]],
+                ['Tissue delivery','Circulating blood delivers oxygen to the axial muscles for aerobic respiration.','resp',[0,0,-3]]
+            ],
+            mammal:[
+                ['Oxygen uptake','In the lungs, outside this limb model, oxygen diffuses from alveoli into blood.','resp',[0,2,0]],
+                ['Arterial delivery','The left heart pumps oxygen-rich blood through arteries toward the limb.','resp',[0,2,.5]],
+                ['Muscle capillaries','Capillaries exchange oxygen and carbon dioxide with active muscle cells.','resp',[0,-1,.4]],
+                ['Venous return','Oxygen-poor blood returns to the right heart and is pumped back to the lungs. The heart and lungs are not included in the limb.','resp',[0,-3,0]]
+            ]
+        };
+        const learningQuestions=[
+            ['What causes oxygen to diffuse across a respiratory surface?',['A difference in oxygen concentration or partial pressure','A muscle contracting','The colour of the blood'],0,'Diffusion is driven by a gradient; gases move down their partial-pressure gradient.'],
+            ['Which change tends to increase the rate of diffusion?',['A thicker exchange barrier','A thinner exchange barrier','A smaller exchange area'],1,'A shorter diffusion distance tends to increase the rate.'],
+            ['What is oxygen used for in active muscle cells?',['Making bones longer','Replacing glucose','Aerobic respiration'],2,'Aerobic respiration transfers energy from glucose to enable ATP production.'],
+            ['What happens to oxygen as blood passes through active muscle?',['Some oxygen diffuses into cells','All oxygen becomes carbon dioxide directly','Blood turns blue'],0,'Oxygen diffuses into cells. Deoxygenated blood is still red.'],
+            ['What does ATP supply to a muscle cell?',['A gas exchange surface','Usable energy for cellular processes including contraction','A permanent store of oxygen'],1,'ATP hydrolysis provides usable energy for cellular processes.']
+        ];
+        const speciesQuestions={
+            bird:[['Where does most avian respiratory gas exchange occur?',['Air sacs','Lungs','Trachea'],1,'Air sacs ventilate the rigid lungs; gas exchange takes place in the lungs.'],['Which chamber pumps oxygen-rich blood to flight muscles?',['Right atrium','Right ventricle','Left ventricle'],2,'The left ventricle drives systemic circulation.']],
+            fish:[['Which sequence describes fish single circulation?',['Heart → gills → body → heart','Heart → body → gills → heart','Heart → gills → heart → body'],0,'Blood passes through the heart once per complete circuit.'],['What flows over the gills?',['Air sacs','Water','Haemolymph'],1,'Water carries dissolved oxygen to the respiratory surface.']],
+            insect:[['How does oxygen usually reach insect muscles?',['Via red blood cells','Via tracheae and tracheoles','Through the exoskeleton by osmosis'],1,'The tracheal system delivers gases directly to tissues.'],['What is an insect spiracle?',['An opening to the tracheal system','A vertebrate heart valve','A bone joint'],0,'Spiracles are external openings to the tracheal system.']],
+            snake:[['Which lung is often elongated and dominant in snakes?',['Right lung','Left lung in every species','Neither lung'],0,'The right lung is commonly dominant; anatomy varies.'],['What helps ventilate snake lungs?',['Feather motion','Rib movements','Gill arches'],1,'Rib movements contribute to ventilation.']],
+            mammal:[['Where does pulmonary gas exchange take place in mammals?',['Tendons','Alveoli','Knee cartilage'],1,'Alveoli provide a large, thin exchange surface.'],['Which blood vessels are the main tissue exchange sites?',['Capillaries','Large arteries only','Ligaments'],0,'Thin capillary walls facilitate exchange with tissues.']]
+        };
+        const comparisonRows=[
+            ['Mammal','Alveoli','Double circulation','Blood carries oxygen'],
+            ['Bird','Parabronchi / air capillaries','Double circulation','Air sacs ventilate lungs'],
+            ['Fish','Gill lamellae','Single circulation','Water across gills'],
+            ['Insect','Tracheoles','Open haemolymph system','Direct gas delivery'],
+            ['Snake','Lung exchange surfaces','Reptilian circulation','Often dominant right lung']
+        ];
+        const learning={mode:null,index:0,score:0,answered:false,questions:[],lab:null,tissue:false,saved:null};
+        const lid=id=>document.getElementById(id);
+        function learningToggle(id,checked){
+            const e=lid(id);if(e.checked!==checked){e.checked=checked;e.dispatchEvent(new Event('change'));}
+        }
+        function saveLearningState(){
+            return {camera:camera.position.clone(),target:controls.target.clone(),compare:lid('comparativeView').value,dissection:lid('avianDissection').value,checks:Object.fromEntries(['toggleBlood','toggleBones','toggleConn','toggleMuscles','toggleXray','toggleSlice','avianFeathers','avianVascularFocus','avianPulmonary','avianBreathing','avianOrganOnly'].map(id=>[id,lid(id).checked]))};
+        }
+        function closeLearning(restore=true){
+            if(!learning.mode)return;
+            if(learning.lab){scene.remove(learning.lab.group);learning.lab.dispose();learning.lab=null;}
+            if(currentRig)currentRig.group.visible=true;
+            const saved=learning.saved;learning.mode=null;learning.saved=null;
+            lid('learningContent').classList.add('hidden');
+            if(restore&&saved){
+                lid('comparativeView').value=saved.compare;lid('avianDissection').value=saved.dissection;
+                Object.entries(saved.checks).forEach(([id,v])=>learningToggle(id,v));
+                const row=lid('comparativeFlowRow'),flow=saved.compare==='respiration'&&['fish','snake'].includes(currentModel);
+                row.classList.toggle('hidden',!flow);row.classList.toggle('flex',flow);
+                focusAvianCamera(saved.target,saved.camera);updateVisibility();
+            }
+        }
+        function applyJourneyStep(){
+            const step=oxygenLessons[currentModel][learning.index],kind=step[2];
+            if(currentModel==='bird'){
+                lid('avianDissection').value='normal';learningToggle('avianBreathing',kind==='organs');learningToggle('avianPulmonary',true);learningToggle('toggleBlood',true);learningToggle('avianOrganOnly',kind!=='wing');learningToggle('avianVascularFocus',true);
+            }else{
+                lid('comparativeView').value='respiration';lid('comparativeView').dispatchEvent(new Event('change'));
+            }
+            const target=new THREE.Vector3(...step[3]),d=Math.max(kind==='wing'?12:9,9/camera.aspect);
+            focusAvianCamera(target,target.clone().add(new THREE.Vector3(d*.30,2,d)));
+            updateVisibility();
+        }
+        function renderLearning(){
+            const mode=learning.mode;
+            ['learningNav','learningAnswers','learningMicroControls','learningFeedback'].forEach(id=>lid(id).classList.add('hidden'));
+            const body=lid('learningBody'),title=lid('learningTitle');body.replaceChildren();
+            if(mode==='journey'){
+                const steps=oxygenLessons[currentModel],step=steps[learning.index];title.textContent='Oxygen journey · '+step[0];body.textContent=step[1];
+                lid('learningNav').classList.remove('hidden');lid('learningProgress').textContent=(learning.index+1)+' / '+steps.length;
+                lid('learningBack').disabled=learning.index===0;lid('learningNext').textContent=learning.index===steps.length-1?'Finish':'Next';applyJourneyStep();
+            }else if(mode==='micro'){
+                title.textContent=learning.tissue?'Tissue exchange lab':'Respiratory exchange lab';
+                body.textContent=learning.tissue?'Oxygen moves from blood into cells, where it supports aerobic respiration.':'Oxygen moves from a respiratory medium into blood across a thin exchange barrier. Adjust the controls to investigate diffusion.';
+                if(currentModel==='insect'&&!learning.tissue)body.textContent='This is a general blood-based respiratory exchange model, not insect tracheal anatomy. Insects usually deliver oxygen directly via tracheoles.';
+                lid('learningMicroControls').classList.remove('hidden');
+                lid('learningTissue').textContent=learning.tissue?'Switch to respiratory exchange':'Switch to tissue exchange';
+            }else if(mode==='compare'){
+                title.textContent='Compare gas exchange';
+                const table=document.createElement('table');table.className='w-full text-[10px] border-collapse';
+                for(const row of [['Animal','Surface','Circulation','Delivery'],...comparisonRows]){
+                    const tr=document.createElement('tr');for(const value of row){const td=document.createElement(row[0]==='Animal'?'th':'td');td.className='border-b border-slate-700 p-1 text-left align-top';td.textContent=value;tr.appendChild(td);}table.appendChild(tr);
+                }body.appendChild(table);
+            }else if(mode==='quiz'){
+                title.textContent='Knowledge check';
+                if(learning.index>=learning.questions.length){body.textContent='Score: '+learning.score+' / '+learning.questions.length+'. Reopen the knowledge check to try again.';return;}
+                const q=learning.questions[learning.index];body.textContent=q[0];lid('learningProgress').textContent=(learning.index+1)+' / '+learning.questions.length;
+                const answers=lid('learningAnswers');answers.replaceChildren();answers.classList.remove('hidden');
+                q[1].forEach((text,i)=>{const b=document.createElement('button');b.className='block w-full text-left bg-slate-700 hover:bg-slate-600 rounded px-2 py-1.5';b.textContent=text;b.addEventListener('click',()=>{
+                    if(learning.answered)return;learning.answered=true;if(i===q[2])learning.score++;
+                    [...answers.children].forEach((x,j)=>{x.disabled=true;if(j===q[2])x.classList.add('bg-emerald-800');else if(j===i)x.classList.add('bg-rose-800');});
+                    lid('learningFeedback').textContent=(i===q[2]?'Correct. ':'Not quite. ')+q[3];lid('learningFeedback').classList.remove('hidden');lid('learningNav').classList.remove('hidden');lid('learningBack').disabled=true;lid('learningNext').textContent='Next';
+                });answers.appendChild(b);});
+            }
+        }
+        function openLearning(mode){
+            closeLearning();if(isQuizMode)endQuiz();closeInspector();
+            learning.mode=mode;learning.index=0;learning.score=0;learning.answered=false;learning.saved=saveLearningState();
+            if(mode==='journey'||mode==='micro'){
+                learningToggle('toggleXray',false);learningToggle('toggleSlice',false);learningToggle('toggleBones',true);learningToggle('toggleConn',true);learningToggle('toggleMuscles',true);
+                explodeFactor=0;autoExplodeActive=false;lid('explodeSlider').value=0;lid('autoExplodeBtn').classList.remove('bg-blue-600');
+            }
+            if(mode==='quiz')learning.questions=[...speciesQuestions[currentModel],...learningQuestions];
+            if(mode==='micro'){learning.tissue=false;learning.lab=buildExchangeLab();scene.add(learning.lab.group);currentRig.group.visible=false;focusAvianCamera(new THREE.Vector3(0,0,0),new THREE.Vector3(3,2.2,Math.max(11,11/camera.aspect)));}
+            lid('learningContent').classList.remove('hidden');renderLearning();
+        }
+        lid('learningJourney').addEventListener('click',()=>openLearning('journey'));
+        lid('learningMicro').addEventListener('click',()=>openLearning('micro'));
+        lid('learningQuiz').addEventListener('click',()=>openLearning('quiz'));
+        lid('learningCompare').addEventListener('click',()=>openLearning('compare'));
+        lid('learningClose').addEventListener('click',()=>closeLearning());
+        lid('learningBack').addEventListener('click',()=>{if(learning.mode==='journey'&&learning.index>0){learning.index--;renderLearning();}});
+        lid('learningNext').addEventListener('click',()=>{
+            if(learning.mode==='journey'){if(learning.index>=oxygenLessons[currentModel].length-1){closeLearning();return;}learning.index++;renderLearning();}
+            else if(learning.mode==='quiz'&&learning.answered){learning.index++;learning.answered=false;renderLearning();}
+        });
+        lid('learningTissue').addEventListener('click',()=>{learning.tissue=!learning.tissue;renderLearning();});
         // --- LOOP AND INITIALIZATION ---
         const clock = new THREE.Clock();
         function animate() {
