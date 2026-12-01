@@ -1,4 +1,4 @@
-# Avian Anatomy Studio V19
+# Avian Anatomy Studio V20
 
 Interactive anatomy and biomechanics explorer. The repository includes editable Blender models, a GLB gallery, the original mesh library and the browser application.
 
@@ -67,3 +67,10 @@ Open Learning Studio > Injury & recovery laboratory. Six paired human-anatomy co
 
 ## V19 human anatomy explorer
 Open Learning Studio > Human anatomy explorer from any animal tab. Explore 51 named structure groups across six selectable layers (external skin, skeleton, muscles, organs, blood vessels and nerves), including representative bones, major bilateral muscle groups, brain, heart, lungs, digestive and urinary organs, systemic and pulmonary vessel routes and peripheral nerves. Select structures by name, isolate them, toggle labels, choose a region and front/back/side camera, or combine systems. Heartbeat, breathing and directional blood-flow tracers are illustrative. Seven guided dissection stages and eight scored identification questions are included. The model spans head to feet but is a procedural teaching atlas, not a complete 206-bone skeleton, comprehensive atlas, species-specific clinical reconstruction or quantitative physiological simulation. It does not include newly exported Blender meshes. JavaScript syntax, 270 unique DOM IDs and references, 58 mocked layer/selection scene cases, eight identification answer keys, and seven guide steps checked. Browser/WebGL rendering remains unverified. No Blender rebuild required; use OPEN_STUDIO.bat.
+
+## V20 human visual refinement and Blender workflow
+Ten UV-mapped normalized meshes (12,710 vertices, 23,200 nondegenerate triangles) are bundled in human_mesh_assets.json. The explorer uses them for major muscle bellies, long bones, lungs, heart, kidneys, cerebral hemispheres, skull, liver, stomach and face. Added generated tissue bump textures, continuous torso contours, more detailed wrists, hands, ankles and feet, studio lighting choices, skin opacity and a movable anterior clipping plane. The cutaway is an open geometric section rather than a capped histological reconstruction. All 51 structure groups and existing guides remain.
+
+**Windows:** Fetch/Pull in GitHub Desktop, run OPEN_STUDIO.bat to use the bundled refined meshes immediately. To generate the native Blender gallery, run BUILD_HUMAN_IN_BLENDER.bat (separate from the avian builder). It creates human_anatomy_assets.blend and human_blender_assets.glb in the repository. Reopen the studio; the loader displays how many compatible Blender human meshes it used. No export is required for the bundled fallback. The native build applies procedural materials and studio lighting; the browser uses its own anatomical materials, not the Blender procedural shader graph. Running the human builder again regenerates its outputs, so save a copy before making manual edits. Existing avian exports remain unchanged.
+
+Validation: ten mesh integrity checks including all 23,200 triangle areas; 275 unique DOM IDs and references; JS syntax; 28 mocked atlas combinations with bundled meshes and built-in fallback; ten loader compatibility checks. Blender is not installed in the execution environment, so the actual native export and live WebGL rendering have not been tested. These are original stylised educational meshes, not photorealistic or clinical-grade scans.
