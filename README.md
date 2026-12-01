@@ -91,3 +91,7 @@ The human explorer now contains 75 named structure groups, including 32 muscle/t
 ## V23 — Human muscle atlas
 
 Run OPEN_STUDIO.bat, open Human anatomy and select Muscles. Toggle muscle fibre detail, select a muscle and enable attachment markers to inspect representative proximal/distal attachment landmarks. The view supports superficial, deep and combined groups. To make an editable Blender atlas, click Export muscle meshes for Blender, run BUILD_MUSCLES_IN_BLENDER.bat (it automatically finds the newest exported atlas in Windows Downloads or the repository folder). It creates human_muscle_atlas.blend and human_muscle_atlas.glb with named collections, separate tendon parts and editable materials. Export does not automatically import subsequent Blender edits back into the browser. Model shapes and landmarks remain educational approximations rather than validated clinical anatomy.
+
+## V24 — Skeleton and bone structure
+
+Open Human anatomy > Skeleton. Toggle cartilage and ligaments, or select Explore long bone cross-section for a magnified model. To create an editable Blender version, click Export skeleton for Blender and run BUILD_SKELETON_IN_BLENDER.bat. The launcher searches Downloads automatically. It creates human_skeleton_atlas.blend and human_skeleton_atlas.glb. The cutaway has a separate collection hidden by default in the BLEND file. These are illustrative procedural models; Blender execution and live rendering require local verification.
