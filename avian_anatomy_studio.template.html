@@ -286,6 +286,7 @@
 <div class="text-[10px] text-slate-400">__HUMAN_ASSET_SOURCE__</div>
 <label class="flex items-center gap-2"><input id="humanSection" type="checkbox"> Anterior cutaway</label><div id="humanSectionRow" class="hidden"><label for="humanSectionDepth">Section depth (front to back)</label><input id="humanSectionDepth" type="range" min="-100" max="120" value="40" class="w-full accent-teal-400"></div>
 <label for="humanSkinOpacity">Skin opacity (%)</label><input id="humanSkinOpacity" type="range" min="10" max="100" value="90" class="w-full accent-teal-400">
+<label for="humanLighting">Lighting</label><select id="humanLighting" class="w-full bg-slate-800 rounded p-1"><option value="studio">Balanced studio</option><option value="detail">Surface relief</option><option value="classroom">Bright classroom</option></select>
 <label for="humanPreset">Anatomy view</label><select id="humanPreset" class="w-full rounded bg-slate-800 border border-slate-600 p-1.5"><option value="skeleton">Skeleton</option><option value="muscles">Muscles</option><option value="organs">Internal organs</option><option value="blood">Cardiovascular system</option><option value="nerves">Nervous system</option><option value="skin">External body</option><option value="combined">Combined systems</option><option value="custom">Custom layers</option></select>
 <div class="grid grid-cols-2 gap-1 text-[11px]">
 <label><input id="humanSkin" type="checkbox"> Skin</label><label><input id="humanBones" type="checkbox" checked> Skeleton</label><label><input id="humanMuscles" type="checkbox"> Muscles</label><label><input id="humanOrgans" type="checkbox"> Organs</label><label><input id="humanBlood" type="checkbox"> Vessels</label><label><input id="humanNerves" type="checkbox"> Nerves</label>
@@ -4210,7 +4211,7 @@
           if(learning.mode!=='human')return;
           humanState.guide=-1;humanState.quiz=-1;humanState.score=0;humanState.answered=false;humanState.view='front';
           lid('learningTitle').textContent='Human anatomy explorer';lid('learningBody').textContent='Explore major structures from head to foot. Select systems, rotate the model, focus on a body region or test your anatomical knowledge.';
-          lid('humanGuideControls').classList.add('hidden');lid('humanQuizControls').classList.add('hidden');lid('humanLabels').checked=true;lid('humanAnimate').checked=true;lid('humanIsolate').checked=false;lid('humanSection').checked=false;lid('humanSectionDepth').value=40;lid('humanSkinOpacity').value=90;lid('humanStructure').disabled=false;lid('humanLabels').disabled=false;lid('humanStructureRow').classList.remove('hidden');
+          lid('humanGuideControls').classList.add('hidden');lid('humanQuizControls').classList.add('hidden');lid('humanLabels').checked=true;lid('humanAnimate').checked=true;lid('humanIsolate').checked=false;lid('humanSection').checked=false;lid('humanSectionDepth').value=40;lid('humanSkinOpacity').value=90;lid('humanLighting').value='studio';lid('humanStructure').disabled=false;lid('humanLabels').disabled=false;lid('humanStructureRow').classList.remove('hidden');
           if(learning.lab){scene.remove(learning.lab.group);learning.lab.dispose();}
           learning.lab=buildHumanAtlas();scene.add(learning.lab.group);
           const select=lid('humanStructure');lid('humanStructureRow').classList.remove('hidden');select.replaceChildren();const first=document.createElement('option');first.value='';first.textContent='Choose a structure';select.appendChild(first);
@@ -4253,7 +4254,7 @@
           const shapeCache=new Map();
           function shape(key){
             if(shapeCache.has(key))return shapeCache.get(key);
-            const a=assets[key];if(!a||a.position.length%3||a.index.length%3)return sphere;
+            const a=assets[key];if(!a||!Array.isArray(a.position)||!Array.isArray(a.uv)||!Array.isArray(a.index)||a.position.length%3||a.uv.length!==a.position.length/3*2||a.index.length%3||a.index.some(i=>!Number.isInteger(i)||i<0||i>=a.position.length/3)||a.position.some(x=>!Number.isFinite(x)))return sphere;
             const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(a.position,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(a.uv,2));g.setIndex(a.index);g.computeVertexNormals();g.computeBoundingSphere();shapeCache.set(key,g);return g;
           }
           function sculpt(g,key,p,scale,m){const o=mesh(g,shape(key),m);o.position.set(...p);o.scale.set(...scale);return o;}
@@ -4357,11 +4358,12 @@
           const dots=new THREE.Group();layers.blood.add(dots);const tracerGeo=new THREE.SphereGeometry(.055,10,8),tracers=[];for(const r of routes)for(let i=0;i<3;i++){const o=mesh(dots,tracerGeo,r.mat);tracers.push({o,curve:r.curve,phase:i/3});}
           const marker=mesh(group,new THREE.TorusGeometry(.22,.025,8,24),highlight);marker.visible=false;
           const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128;const ctx=canvas.getContext('2d'),tex=new THREE.CanvasTexture(canvas);textures.add(tex);const sm=new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false});mats.add(sm);const selectedLabel=new THREE.Sprite(sm);selectedLabel.scale.set(2.8,.7,1);selectedLabel.visible=false;group.add(selectedLabel);
-          group.add(new THREE.HemisphereLight(0xf7f2df,0x394251,.75));
+          const atlasFill=new THREE.HemisphereLight(0xf7f2df,0x394251,.55);group.add(atlasFill);const atlasRim=new THREE.DirectionalLight(0xc9e3ff,.62);atlasRim.position.set(-5,7,-6);group.add(atlasRim);const atlasSide=new THREE.DirectionalLight(0xffe9d0,.50);atlasSide.position.set(6,3,4);group.add(atlasSide);
           let selected='',t=0,lastSection=null;const original=new Map();for(const e of Object.values(entries))e.g.traverse(o=>{if(o.isMesh)original.set(o,o.material);});
           function refresh(){
             for(const [k,id] of Object.entries(humanLayers))layers[k].visible=lid(id).checked;
             const cut=lid('humanSection').checked;section.constant=Number(lid('humanSectionDepth').value)/100;lid('humanSectionRow').classList.toggle('hidden',!cut);if(cut!==lastSection){for(const m of mats){if(m.isMeshPhysicalMaterial){m.clippingPlanes=cut?sectionPlanes:[];m.needsUpdate=true;}}lastSection=cut;}skin.opacity=Number(lid('humanSkinOpacity').value)/100;skin.depthWrite=skin.opacity>=.98;
+            const light=lid('humanLighting').value,levels=light==='detail'?[.18,1.05,1.45]:light==='classroom'?[1.15,.35,.70]:[.55,.62,.50];atlasFill.intensity=levels[0];atlasRim.intensity=levels[1];atlasSide.intensity=levels[2];
             const key=lid('humanStructure').value,e=entries[key],isolate=lid('humanIsolate').checked&&!!e;
             for(const [id,entry] of Object.entries(entries))entry.g.visible=(!isolate||key===id)&&(id!=='brain'||lid('humanOrgans').checked||lid('humanNerves').checked);
             dots.visible=!isolate&&lid('humanAnimate').checked;
