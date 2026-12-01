@@ -78,7 +78,7 @@
 
     <div id="canvas-container"></div>
     <div id="tooltip"></div>
-    <aside id="humanWorkspace" aria-label="Human anatomy controls"><div class="text-lg font-bold text-teal-100">Human anatomy · V20.1</div><div class="text-xs text-slate-400">Drag to rotate · scroll to zoom · click a structure</div><div id="humanQuick"><button data-human-view="overview">Overview</button><button data-human-view="skeleton">Skeleton</button><button data-human-view="muscles">Muscles</button><button data-human-view="organs">Organs</button><button data-human-view="blood">Blood vessels</button><button data-human-view="nerves">Nerves</button></div><div id="humanWorkspaceContent"></div><button id="humanViewOnly">Full-screen model view</button></aside>
+    <aside id="humanWorkspace" aria-label="Human anatomy controls"><div class="text-lg font-bold text-teal-100">Human anatomy · V20.1</div><div class="text-xs text-slate-400">Drag to rotate · scroll to zoom · click a structure</div><div id="humanQuick"><button data-human-view="overview">Overview</button><button data-human-view="skeleton">Skeleton</button><button data-human-view="muscles">Muscles</button><button data-human-view="organs">Organs</button><button data-human-view="blood">Blood vessels</button><button data-human-view="nerves">Nerves</button></div><div id="humanWorkspaceContent"></div><button id="humanViewOnly">Full-screen model view</button><button id="humanExit" class="mt-2 rounded bg-slate-700 p-2 text-sm">Return to animal models</button></aside>
     <button id="humanReturnControls">Show anatomy controls</button>
 
     <div id="fiberLegend" class="absolute left-6 top-1/4 glass-panel p-4 rounded-xl w-64 pointer-events-none transition-opacity duration-300 opacity-0 z-40">
@@ -4268,11 +4268,11 @@
           lid('humanInfo').textContent='Identify the highlighted structure.';lid('humanQuestion').textContent=(state.quiz+1)+' / '+humanQuestions.length+' · Which structure is highlighted?';lid('humanFeedback').textContent='';lid('humanQuizNext').disabled=true;
           const options=lid('humanChoices');options.replaceChildren();q[1].forEach(v=>{const b=document.createElement('button');b.className='block w-full text-left bg-slate-700 rounded px-2 py-1.5';b.textContent=v;b.addEventListener('click',()=>{if(state.answered)return;state.answered=true;const ok=v===e.name;if(ok)state.score++;lid('humanFeedback').textContent=(ok?'Correct. ':'Answer: '+e.name+'. ')+q[2];[...options.children].forEach(o=>{o.disabled=true;if(o.textContent===e.name)o.classList.add('bg-emerald-800');});lid('humanQuizNext').disabled=false;});options.appendChild(b);});
         }
-        lid('humanPreset').addEventListener('change',e=>{if(humanState.quiz>=0)humanEndQuiz();humanPreset(e.target.value);});
-        Object.values(humanLayers).forEach(id=>lid(id).addEventListener('change',()=>{if(humanState.quiz>=0)humanEndQuiz();lid('humanPreset').value='custom';if(learning.lab)learning.lab.refresh();}));
+        lid('humanPreset').addEventListener('change',e=>{if(humanState.quiz>=0)humanEndQuiz();lid('humanIsolate').checked=false;humanPreset(e.target.value);});
+        Object.values(humanLayers).forEach(id=>lid(id).addEventListener('change',()=>{if(humanState.quiz>=0)humanEndQuiz();lid('humanPreset').value='custom';document.querySelectorAll('[data-human-view]').forEach(b=>b.setAttribute('aria-pressed','false'));if(learning.lab)learning.lab.refresh();}));
         lid('humanRegion').addEventListener('change',e=>humanFocus(e.target.value));
         for(const [id,v] of [['humanFront','front'],['humanBack','back'],['humanSide','side']])lid(id).addEventListener('click',()=>{humanState.view=v;humanFocus(lid('humanRegion').value,v);});
-        lid('humanStructure').addEventListener('change',e=>{const entry=learning.lab?.entries[e.target.value];if(entry){lid(humanLayers[entry.layer]).checked=true;lid('humanPreset').value='custom';lid('humanRegion').value=entry.region;humanFocus(entry.region);}humanDescribe(e.target.value);if(learning.lab)learning.lab.refresh();});
+        lid('humanStructure').addEventListener('change',e=>{const entry=learning.lab?.entries[e.target.value];if(entry){lid(humanLayers[entry.layer]).checked=true;lid('humanPreset').value='custom';document.querySelectorAll('[data-human-view]').forEach(b=>b.setAttribute('aria-pressed','false'));lid('humanRegion').value=entry.region;humanFocus(entry.region);}humanDescribe(e.target.value);if(learning.lab)learning.lab.refresh();});
         lid('humanGuide').addEventListener('click',()=>{humanState.guide=0;humanShowGuide();});
         lid('humanPrev').addEventListener('click',()=>{if(humanState.guide>0){humanState.guide--;humanShowGuide();}});
         lid('humanNext').addEventListener('click',()=>{if(humanState.guide>=humanGuideSteps.length-1){humanState.guide=-1;lid('humanGuideControls').classList.add('hidden');}else{humanState.guide++;humanShowGuide();}});
@@ -4727,7 +4727,8 @@
             if(mode==='hb'){learning.lab=buildHbLab();scene.add(learning.lab.group);currentRig.group.visible=false;controls.enabled=true;controls.autoRotate=false;focusAvianCamera(new THREE.Vector3(0,0,0),new THREE.Vector3(4,3,9),false);}
             if(mode==='ride'){learning.rideProgress=0;learning.ridePlaying=true;learning.rideFirstPerson=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;learning.rideSolved=false;controls.autoRotate=false;avianCameraTransition=null;camera.near=.025;camera.updateProjectionMatrix();currentRig.group.visible=false;}
             if(mode==='micro'){learning.tissue=false;learning.lab=buildExchangeLab();scene.add(learning.lab.group);currentRig.group.visible=false;focusAvianCamera(new THREE.Vector3(0,0,0),new THREE.Vector3(3,2.2,Math.max(11,11/camera.aspect)));}
-            lid('learningContent').classList.remove('hidden');renderLearning();
+            lid('learningContent').classList.remove('hidden');
+            try{renderLearning();}catch(e){console.error('Learning studio failed to open',e);if(mode==='human'){lid('learningTitle').textContent='Human model could not load';lid('learningBody').textContent='A rendering error occurred: '+e.message+'. Use Return to animal models, or reopen the studio.';}else throw e;}
         }
         lid('learningJourney').addEventListener('click',()=>openLearning('journey'));
         lid('learningImmersive').addEventListener('click',()=>openLearning('ride'));
@@ -4738,6 +4739,7 @@
         lid('learningInjury').addEventListener('click',()=>openLearning('injury'));
         lid('learningHuman').addEventListener('click',()=>openLearning('human'));
         lid('humanDirect').addEventListener('click',()=>openLearning('human'));
+        lid('humanExit').addEventListener('click',()=>closeLearning());
         document.querySelectorAll('[data-human-view]').forEach(b=>b.addEventListener('click',()=>{if(learning.mode!=='human')return;humanEndQuiz();lid('humanStructure').value='';lid('humanIsolate').checked=false;lid('humanSection').checked=false;humanPreset(b.dataset.humanView);humanDescribe('');}));
         lid('humanViewOnly').addEventListener('click',()=>{document.body.classList.add('human-view-only');handleResize();});
         lid('humanReturnControls').addEventListener('click',()=>{document.body.classList.remove('human-view-only');handleResize();});
