@@ -2,7 +2,8 @@
 setlocal
 title Avian Anatomy Studio
 cd /d "%~dp0"
-echo Starting Avian Anatomy Studio...
+echo Starting Anatomy Studio V26.1...
+if /i "%~1"=="lungs" set "ANATOMY_START_VIEW=lungs"
 echo.
 if not exist "%~dp0index.html" goto missing
 if not exist "%~dp0serve_studio.py" goto missing
@@ -32,14 +33,15 @@ for /d %%D in ("%ProgramFiles%\Blender Foundation\Blender*") do if exist "%%~fD\
 echo Python and Blender were not found in the usual locations.
 goto fallback
 :missing
-echo Some V5 files are missing. Pull the latest main branch in GitHub Desktop.
+echo Some current studio files are missing. Pull the latest main branch in GitHub Desktop.
 goto fallback
 :finished
 if not errorlevel 1 goto done
 echo The local server stopped with an error.
 :fallback
-echo Opening the standalone application instead...
-if exist "%~dp0avian_anatomy_studio.html" start "" "%~dp0avian_anatomy_studio.html"
+echo The latest studio could not start. The old standalone does not include V26.1.
+echo Please check Python or Blender is installed and pull the latest repository files.
+
 :done
 echo.
 echo If the browser did not open, read the messages above.
