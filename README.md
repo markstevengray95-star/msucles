@@ -80,3 +80,10 @@ Use OPEN_STUDIO.bat and the new prominent Open human anatomy button. The explore
 
 ## V20.2 fuller anatomical coverage
 The human explorer now contains 75 named structure groups, including 32 muscle/tendon groups (26 superficial and six deep). New curved lofted muscle geometry and broad chest/back surfaces replace many isolated ellipsoids. Superficial, deep and all-muscle views are selectable. Added neck, facial, shoulder, trunk, thigh and calf muscles, Achilles tendon, continuous intestinal coils, oesophagus, thyroid, gallbladder, ureters and cerebellum. The new geometry is generated in the browser and needs no Blender rebuild. Existing optional Blender assets, camera and dedicated workspace are retained. Validation: 284 unique interface IDs, JavaScript syntax, 99 mocked scene combinations (presets and isolated structure checks), 99 custom geometry index/finite-position checks, and existing identification answers passed. Mocked geometry and scene tests do not verify visual fidelity or real WebGL rendering. These remain stylised teaching models, not photorealistic medical scans.
+
+## V22 — Detailed heart cutaway and Blender build
+
+- Pull main and run OPEN_STUDIO.bat. Open Human anatomy > Heart & blood cell journey. The improved procedural cutaway works without a Blender build.
+- Optionally double-click BUILD_HEART_IN_BLENDER.bat. It creates heart_lab_assets.blend (editable scene), heart_lab_assets.glb (separate export), and heart_lab_meshes.json (the four wall meshes consumed by the browser). Reopen the studio. The asset label reports how many of the four wall meshes passed validation. Browser valves, vessels, trabeculae, papillary muscles, chordae and animation remain controlled by the web template.
+- The JSON uses web coordinates (anterior +Z, superior +Y); Blender uses (x,-z,y). Editing the BLEND or GLB alone does not update the web JSON. Re-running the build regenerates its procedural source, so back up custom edits.
+- The models are illustrative reconstructions rather than scans; visual quality, Blender execution, cardiac cycle and browser interaction need local verification.
