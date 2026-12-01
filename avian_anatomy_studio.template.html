@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Avian Anatomy Studio V6 | AQA Science</title>
+    <title>Avian Anatomy Studio V7 | AQA Science</title>
 <script id="avianMeshLibrary" type="application/json">__AVIAN_MESH_LIBRARY__</script>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -257,6 +257,24 @@
                         <label class="flex items-center gap-1.5 cursor-pointer"><input id="avianOrganOnly" type="checkbox" class="accent-teal-400"> Hide wing skeleton &amp; muscles</label>
                     </div>
                     <div id="avianBreathStatus" class="hidden mt-2 rounded border border-teal-800 bg-slate-900/70 p-2 text-[11px] text-teal-100" aria-live="off"></div>
+                    <div class="mt-2 border-t border-slate-700/50 pt-2">
+                        <label for="avianDissection" class="block text-[10px] text-slate-400 uppercase tracking-wider mb-1">Tissue exploration</label>
+                        <select id="avianDissection" class="w-full rounded bg-slate-800 text-slate-100 border border-slate-600 px-2 py-1.5 text-[11px]">
+                            <option value="normal">Full anatomy / manual layers</option>
+                            <option value="muscle">Remove feathers · muscles</option>
+                            <option value="fascicles">Open muscles · fascicle bundles</option>
+                            <option value="skeleton">Remove soft tissue · skeleton</option>
+                            <option value="micro">Microscope · sliding filaments</option>
+                        </select>
+                        <div id="avianTissueNote" class="mt-1 text-[10px] leading-relaxed text-slate-300"></div>
+                        <div id="avianMicroControls" class="hidden mt-2 space-y-1 text-[11px]">
+                            <label class="flex items-center gap-1.5"><input id="avianMicroAuto" type="checkbox" checked class="accent-amber-400"> Animate contraction</label>
+                            <label for="avianMicroActivation">Contraction (illustrative)</label>
+                            <input type="range" id="avianMicroActivation" min="0" max="100" value="0" class="w-full accent-amber-400">
+                            <div class="flex flex-wrap gap-x-3 text-[10px]"><span class="text-orange-300">Gold: actin</span><span class="text-sky-300">Blue: myosin</span><span class="text-slate-200">Pale: Z-discs</span></div>
+                            <div id="avianMicroReadout" class="text-amber-200"></div>
+                        </div>
+                    </div>
                     <div id="avianPhase" class="mt-2 text-[10px] text-amber-200 font-semibold">Flight cycle</div>
                     <div id="avianAssetSource" class="mt-1 text-[10px] text-slate-400">__AVIAN_ASSET_SOURCE__</div>
                 </div>
@@ -521,6 +539,12 @@
             "Right Ventricle": {type:"Heart chamber",detail:"Pumps lower-oxygen blood into the pulmonary arteries toward the lungs."},
             "Left Atrium": {type:"Heart chamber",detail:"Receives oxygenated blood returning from the lungs through pulmonary veins."},
             "Left Ventricle": {type:"Heart chamber",detail:"Thick muscular ventricle pumping oxygenated blood into the systemic circulation."},
+            "Muscle Fascicle": {type:"Skeletal muscle architecture",detail:"A bundle of muscle fibres surrounded by perimysium. Fascicles transmit force through connective tissue to tendons. This view magnifies their separation."},
+            "Muscle Fibre": {type:"Muscle cell",detail:"A long multinucleated cell containing many myofibrils made of repeating sarcomeres."},
+            "Actin Filament": {type:"Thin myofilament",detail:"Anchored at the Z-disc, actin slides relative to myosin during contraction. The filament itself does not shorten."},
+            "Myosin Filament": {type:"Thick myofilament",detail:"Myosin heads form cross-bridges with actin and produce relative sliding using ATP. Thick filaments retain their length."},
+            "Z-disc": {type:"Sarcomere boundary",detail:"The ends of a sarcomere move closer during contraction. The I-band and H-zone decrease; the A-band remains the same length."},
+            "Myosin Head": {type:"Molecular motor",detail:"Myosin heads use energy from ATP hydrolysis to attach, pull and detach from actin. The depicted movement is simplified."},
             "Posterior Air Sacs": {type:"Ventilation",detail:"Expand during inspiration to receive fresh air and contract during expiration to drive air through the rigid lungs. No principal gas exchange occurs here."},
             "Anterior Air Sacs": {type:"Ventilation",detail:"Receive air after it passes through the lungs and expel it on the following expiration."},
             "Trachea": {type:"Airway",detail:"Conducts air to and from the respiratory system."},
@@ -2109,6 +2133,89 @@
             const triceps=new AnatomicalMuscle(masterGroup,.28,0x8b322d,'Wing Extensor','mixed');
             flightMuscles.push(pec,supra,pec2,biceps,triceps);
             flightMuscles.forEach(m=>{m.belly.geometry.dispose();m.belly.geometry=assetGeometry('muscle',(x,y,z)=>[x,y,z]);});
+            // The independent bundle assemblies follow the actual contracting muscle transforms.
+            // They retain the whole-muscle envelope and expose its constituent fascicles.
+            const fascicleSets=[];
+            const fascicleGeo=new THREE.SphereGeometry(1,18,24);
+            const fasciaMat=localMat({color:0xcba098,roughness:.78,transparent:true,opacity:.24,depthWrite:false,side:THREE.DoubleSide});
+            const fascicleMats=[0x9c3c38,0xb44f45,0x82302e,0xc06454,0xa84b41].map(color=>localMat({color,map:muscleFiberTex,bumpMap:muscleFiberTex,bumpScale:.035,roughness:.66}));
+            for(const m of flightMuscles){
+                const g=new THREE.Group();masterGroup.add(g);
+                const outer=mesh(g,new THREE.SphereGeometry(1,30,24),fasciaMat,m.belly.userData.name,null);
+                outer.scale.set(1.02,1.01,.94);outer.visible=false;
+                const bundles=[];
+                const cells=[[0,0],...Array.from({length:6},(_,i)=>[.32*Math.cos(i*Math.PI/3),.32*Math.sin(i*Math.PI/3)]),...Array.from({length:12},(_,i)=>[.64*Math.cos(i*Math.PI/6+.11),.64*Math.sin(i*Math.PI/6+.11)])];
+                cells.forEach(([x,z],i)=>{
+                    const rr=Math.hypot(x,z),half=Math.sqrt(Math.max(.12,1-rr*rr))*.96;
+                    const f=mesh(g,fascicleGeo,fascicleMats[i%5],'Muscle Fascicle',null);
+                    f.position.set(x,0,z*.91);
+                    f.scale.set(.15,half,.139);f.rotation.z=x*.10;f.rotation.x=-z*.08;
+                    f.userData.owner=m.belly.userData.name;bundles.push(f);
+                });
+                g.visible=false;fascicleSets.push({g,m,bundles});
+            }
+            // A magnified, explicitly schematic sarcomere. Sliding, not filament shortening.
+            const microGroup=new THREE.Group();masterGroup.add(microGroup);microGroup.position.set(0,.9,.4);microGroup.visible=false;
+            const microActin=localMat({color:0xe4ac52,roughness:.49});
+            const microMyosin=localMat({color:0x4d9ccb,roughness:.48});
+            const microZ=localMat({color:0xd9d6c5,roughness:.64});
+            const microHead=localMat({color:0x9ed7f4,roughness:.48});
+            const fibreGuide=localMat({color:0xc0675a,transparent:true,opacity:.10,depthWrite:false,side:THREE.DoubleSide,roughness:.7});
+            const actinLength=1.50,myosinLength=2.40;
+            const filamentGeo=new THREE.CylinderGeometry(1,1,1,12);
+            function xRod(parent,name,x,y,z,len,r,mat){
+                const rod=mesh(parent,filamentGeo,mat,name,null);
+                rod.rotation.z=Math.PI/2;rod.position.set(x,y,z);rod.scale.set(r,len,r);return rod;
+            }
+            const leftZ=new THREE.Group(),rightZ=new THREE.Group();microGroup.add(leftZ,rightZ);
+            for(const zg of [leftZ,rightZ]){
+                const plate=mesh(zg,new THREE.CylinderGeometry(.91,.91,.07,48,1,true),microZ,'Z-disc',null);
+                plate.rotation.z=Math.PI/2;
+                const rim=mesh(zg,new THREE.TorusGeometry(.91,.055,8,48),microZ,'Z-disc',null);rim.rotation.y=Math.PI/2;
+                for(let k=0;k<6;k++){
+                    const angle=k*Math.PI/3;
+                    const rail=mesh(zg,new THREE.CylinderGeometry(.026,.026,1.72,10),microZ,'Z-disc',null);rail.rotation.x=angle;
+                }
+            }
+            const heads=[];
+            const thinSites=[];
+            for(let k=0;k<6;k++){
+                const ang=k*Math.PI/3;
+                const y=.58*Math.cos(ang),z=.58*Math.sin(ang);
+                thinSites.push([y,z]);
+                xRod(leftZ,'Actin Filament',actinLength/2,y,z,actinLength,.038,microActin);
+                xRod(rightZ,'Actin Filament',-actinLength/2,y,z,actinLength,.038,microActin);
+                for(let j=0;j<16;j++){
+                    const x=(j+.5)*actinLength/16;
+                    const yy=y+.016*Math.cos(j*2.2),zz=z+.016*Math.sin(j*2.2);
+                    oval(leftZ,'Actin Filament',V(x,yy,zz),V(.044,.045,.045),microActin,null);
+                    oval(rightZ,'Actin Filament',V(-x,yy,zz),V(.044,.045,.045),microActin,null);
+                }
+            }
+            for(const [y,z] of [[0,0],[.28,0],[-.28,0],[0,.28],[0,-.28]]){
+                xRod(microGroup,'Myosin Filament',0,y,z,myosinLength,.067,microMyosin);
+                for(const side of [-1,1])for(let j=0;j<5;j++){
+                    const x=side*(.25+j*.19);
+                    const ang=j*2.1+(y+z)*7;
+                    const pivot=new THREE.Group();pivot.position.set(x,y,z);pivot.rotation.x=ang;microGroup.add(pivot);
+                    const h=oval(pivot,'Myosin Head',V(0,.12,0),V(.040,.105,.04),microHead,null);
+                    h.rotation.z=side*.4;heads.push({pivot,side,offset:j*.8});
+                }
+            }
+            const guide=mesh(microGroup,new THREE.CylinderGeometry(1,1,1,48,1,true),fibreGuide,'Muscle Fibre',null);
+            guide.rotation.z=Math.PI/2;
+            function updateTissueDetail(time){
+                fascicleSets.forEach(({g,m})=>{if(g.visible){g.position.copy(m.belly.position);g.quaternion.copy(m.belly.quaternion);g.scale.copy(m.belly.scale);}});
+                if(!microGroup.visible)return;
+                const slider=document.getElementById('avianMicroActivation'),auto=document.getElementById('avianMicroAuto').checked;
+                const contraction=auto?.5-.5*Math.cos(time*2):Number(slider.value)/100;
+                if(auto)slider.value=Math.round(contraction*100);
+                const len=4.8-1.4*contraction;
+                leftZ.position.x=-len/2;rightZ.position.x=len/2;guide.scale.set(1,len,1);
+                heads.forEach(({pivot,side,offset})=>{pivot.rotation.z=side*(.15+.35*contraction+.11*Math.sin(time*8+offset));});
+                const label='Sarcomere length: '+Math.round(len/4.8*100)+'% of relaxed length · actin and myosin lengths unchanged';
+                const el=document.getElementById('avianMicroReadout');if(el.textContent!==label)el.textContent=label;
+            }
             const fulcrum=createLeverMarker('fulcrum'),effort=createLeverMarker('effort'),load=createLeverMarker('load');masterGroup.add(fulcrum,effort,load);
             // Circulation uses articulated control points, all in masterGroup space.
             const vascular=new THREE.Group();masterGroup.add(vascular);bloodObjects.push(vascular);
@@ -2319,14 +2426,23 @@
                 f.drops.forEach((c,i)=>{const t=((i/f.drops.length+phase)%1+1)%1;c.position.copy(curve.getPointAt(t));c.quaternion.setFromUnitVectors(axis,curve.getTangentAt(t).normalize());if(f.kind==='cap')c.material.color.copy(cellAr).lerp(cellVe,t);else if(f.kind==='lungcap')c.material.color.copy(cellVe).lerp(cellAr,t);});
             }
             function refreshVisuals(targetName){
-                const breathing=document.getElementById('avianBreathing').checked;
+                const tissue=document.getElementById('avianDissection').value;
+                const micro=tissue==='micro'&&!isIsolated, bundles=tissue==='fascicles'&&!isIsolated, skeletal=tissue==='skeleton'&&!isIsolated;
+                const breathing=document.getElementById('avianBreathing').checked&&!micro&&!skeletal;
                 const organOnly=document.getElementById('avianOrganOnly').checked&&!isIsolated;
                 const focus=(showBlood||breathing)&&document.getElementById('avianVascularFocus').checked;
-                const featherOn=document.getElementById('avianFeathers').checked&&!showXray&&!focus&&!organOnly;
-                if(organOnly){[...boneObjects,...connObjects,...muscleObjects,...synovialObjects,...leverObjects].forEach(o=>{if(o)o.visible=false;});}
+                const featherOn=document.getElementById('avianFeathers').checked&&!showXray&&!focus&&!organOnly&&tissue==='normal';
+                if(organOnly||micro){[...boneObjects,...connObjects,...muscleObjects,...synovialObjects,...leverObjects].forEach(o=>{if(o)o.visible=false;});}
+                if(skeletal){[...connObjects,...muscleObjects,...synovialObjects].forEach(o=>{if(o)o.visible=false;});boneObjects.forEach(o=>o.visible=true);}
+                if(bundles)flightMuscles.forEach(m=>m.belly.visible=false);
+                fascicleSets.forEach(({g})=>g.visible=bundles&&!organOnly&&!showXray);
+                microGroup.visible=micro&&!showXray;
+                document.getElementById('avianMicroControls').classList.toggle('hidden',!micro);
+                const tissueNotes={normal:'Use the manual layer controls to explore the wing.',muscle:'Feathers removed. Inspect the flight muscles and their tendon attachments.',fascicles:'Muscle surfaces removed to reveal magnified fascicles that follow muscle deformation.',skeleton:'Soft tissues removed to expose the articulated wing skeleton.',micro:'Magnified sarcomere model. Actin moves with Z-discs; the thick and thin filaments keep their lengths.'};
+                const note=document.getElementById('avianTissueNote');if(note.textContent!==tissueNotes[tissue])note.textContent=tissueNotes[tissue];
                 feathers.forEach(g=>{g.visible=featherOn&&!isIsolated; if(isIsolated)g.visible=!!targetName&&(g.userData.name===targetName||g.children?.some(c=>c.userData.name===targetName));});
-                vascular.visible=(showBlood||showCapillaries)&&!isIsolated&&!showXray;
-                const pulmonary=showBlood&&document.getElementById('avianPulmonary').checked;
+                vascular.visible=(showBlood||showCapillaries)&&!isIsolated&&!showXray&&!micro&&!skeletal;
+                const pulmonary=showBlood&&document.getElementById('avianPulmonary').checked&&!micro&&!skeletal;
                 pulmonaryGroup.visible=pulmonary;
                 respiratoryGroup.visible=breathing&&!isIsolated&&!showXray;
                 lungMeshes.forEach(m=>m.visible=(pulmonary||breathing)&&!isIsolated&&!showXray);
@@ -2351,6 +2467,8 @@
                 biceps.update([pt(anchor(upper,.65,.27,.1)),pt(anchor(elbow,.45,.22,.1))],4.5,up*.55);
                 triceps.update([pt(anchor(upper,.85,-.30,-.1)),pt(anchor(elbow,.33,-.29,-.07))],4.4,down*.55);
                 globalATP=Math.max(pAct,sAct);globalAngle=(Math.abs(shoulder.rotation.z)*180/Math.PI).toFixed(1);
+                updateTissueDetail(time);
+                if(microGroup.visible||document.getElementById('avianOrganOnly').checked)flightMuscles.forEach(m=>m.vectorArrow.visible=false);
                 updateBreathing(time);
                 if(showBlood||showCapillaries){heart.scale.copy(heartBase).multiplyScalar(1+.05*Math.sin(time*12));masterGroup.updateMatrixWorld(true);chamberMeshes.forEach((m,i)=>m.position.copy(pt(chamberSpecs[i][0])));updateHeartCutaway(time);vessels.forEach(f=>{if(f.tube.visible)updateFlow(f,time,globalATP);});}
                 if(showLevers){fulcrum.position.copy(pt(anchor(shoulder,0,0,0)));effort.position.copy(d<0?pI:sI);load.position.copy(pt(anchor(wrist,H+.4,-.1,0)));}
@@ -2528,13 +2646,23 @@
             camera.position.set(4.2 + d*0.17, 3.8, d);
             controls.update();
         }
-        document.getElementById('avianFit').addEventListener('click',()=>{document.getElementById('avianOrganOnly').checked=false;fitAvianWing();updateVisibility();});
-        document.getElementById('avianFitOrgans').addEventListener('click',()=>{document.getElementById('avianOrganOnly').checked=true;document.getElementById('avianBreathing').checked=true;controls.target.set(0,-.25,-.3);camera.position.set(3.0,1.1,Math.max(10,10/camera.aspect));controls.update();updateVisibility();});
+        document.getElementById('avianFit').addEventListener('click',()=>{document.getElementById('avianOrganOnly').checked=false;document.getElementById('avianDissection').value='normal';fitAvianWing();updateVisibility();});
+        document.getElementById('avianFitOrgans').addEventListener('click',()=>{document.getElementById('avianDissection').value='normal';document.getElementById('avianOrganOnly').checked=true;document.getElementById('avianBreathing').checked=true;controls.target.set(0,-.25,-.3);camera.position.set(3.0,1.1,Math.max(10,10/camera.aspect));controls.update();updateVisibility();});
+        document.getElementById('avianDissection').addEventListener('change',e=>{
+            clearSelectionHighlight();
+            document.getElementById('avianOrganOnly').checked=false;
+            if(e.target.value==='micro'){
+                controls.target.set(0,-.10,.4);camera.position.set(1.6,1.7,Math.max(8,8/camera.aspect));controls.update();
+            }else fitAvianWing();
+            updateVisibility();
+        });
+        document.getElementById('avianMicroActivation').addEventListener('input',()=>{document.getElementById('avianMicroAuto').checked=false;});
         ['avianFeathers','avianVascularFocus','avianPulmonary','avianBreathing','avianOrganOnly'].forEach(id=>document.getElementById(id).addEventListener('change',()=>updateVisibility()));
         function switchModel(modelId) {
             clearSelectionHighlight();
             if (currentRig) scene.remove(currentRig.group);
             document.getElementById('avianVisualControls').classList.toggle('hidden', modelId !== 'bird');
+            if(modelId==='bird'){document.getElementById('avianDissection').value='normal';document.getElementById('avianOrganOnly').checked=false;}
             document.getElementById('bloodLegend').style.opacity = showBlood && modelId === 'bird' ? '1' : '0';
             boneObjects = []; connObjects = []; muscleObjects = []; synovialObjects = []; leverObjects = []; interactables = []; abstractMuscleData = []; bloodObjects = [];
             selectedObject = null;
