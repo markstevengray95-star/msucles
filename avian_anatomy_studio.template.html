@@ -584,6 +584,7 @@
             "Gill Water Flow": {type:"Ventilation",detail:"Water enters the mouth and passes over the gill surfaces before leaving beneath the operculum."},
             "Systemic Artery": {type:"Blood vessel",detail:"Carries blood toward the body's tissues. Red denotes oxygen-rich blood in this illustration."},
             "Systemic Vein": {type:"Blood vessel",detail:"Returns blood toward the heart. Blue denotes oxygen-poor blood, not its actual colour."},
+            "Tissue Exchange": {type:"Systemic gas exchange",detail:"Oxygen leaves the blood and diffuses into tissues; carbon dioxide moves into blood. The tail connection represents a distributed systemic capillary bed, not a single anatomical vessel."},
             "Gill Circulation": {type:"Blood vessel",detail:"In fish, oxygen-poor blood from the heart passes through the gills and gains oxygen before travelling to the body."},
             "Fibula": {type:"Lower-leg bone",detail:"The slender lateral bone contributes to ankle stability and provides muscle attachment sites."},
             "Phalanges": {type:"Foot bones",detail:"The bones of the toes contribute to balance and push-off."},
@@ -2193,7 +2194,7 @@
                 const visible=!showXray&&!isIsolated&&showConn&&!external;
                 if(external){[...connObjects,...muscleObjects,...synovialObjects,...leverObjects].forEach(o=>o.visible=false);boneObjects.forEach(o=>o.visible=true);}
                 if(resp){boneObjects.forEach(o=>o.visible=false);connObjects.forEach(o=>o.visible=false);}
-                matExo.opacity=external?1:.72;matExo.depthWrite=external;
+                if(!showXray){matExo.opacity=external?1:.72;matExo.depthWrite=external;}
                 trachealParts.forEach(p=>p.visible=resp||visible||(isIsolated&&target==='Tracheal Tube'));
                 setComparativeNote(mode==='external'?'Opaque locust-like hind-leg cuticle and joint segments.':mode==='respiration'?'Enlarged tracheal branches deliver oxygen directly to tissues. Spiracles are on the body, outside this leg model. Insect haemolymph is not shown as vertebrate circulation.':'Explore the translucent exoskeleton, spring mechanism and muscles.');
                 insectMuscles.forEach(m=>{m.vascularShell.visible=false;m.bloodGrp.visible=false;m.matCapillary.opacity=0;});
@@ -2996,7 +2997,7 @@
                 rightMuscles.push(new AnatomicalMuscle(masterGroup,.31*taper,0xa14538,"Epaxial Muscle (Right)",'mixed'));
             }
 
-            const skinTex=scaledSkinTexture('snake');
+            const skinTex=scaledSkinTexture('snake');skinTex.repeat.set(3,6);
             const snakeSkinMat=new THREE.MeshPhysicalMaterial({color:0x706f46,map:skinTex,bumpMap:skinTex,bumpScale:.045,roughness:.68,side:THREE.DoubleSide,clippingPlanes:clipArr});
             const snakeBellyMat=new THREE.MeshPhysicalMaterial({color:0xd5c59b,roughness:.78,clippingPlanes:clipArr});
             const eyeMat=new THREE.MeshPhysicalMaterial({color:0x544319,roughness:.21,clearcoat:.75});
@@ -3157,7 +3158,7 @@
                 leftMuscles.push(l);rightMuscles.push(r);
             }
 
-            const skinTex=scaledSkinTexture('fish');
+            const skinTex=scaledSkinTexture('fish');skinTex.repeat.set(2,4);
             const fishSkinMat=new THREE.MeshPhysicalMaterial({color:0x8ca8aa,map:skinTex,bumpMap:skinTex,bumpScale:.026,roughness:.43,metalness:.12,clearcoat:.22,side:THREE.DoubleSide,clippingPlanes:clipArr});
             const fishHeadMat=new THREE.MeshPhysicalMaterial({color:0x879fa3,roughness:.47,clearcoat:.18,clippingPlanes:clipArr});
             const eyeMat=new THREE.MeshPhysicalMaterial({color:0x272a28,roughness:.19,clearcoat:.8});
@@ -3194,7 +3195,8 @@
             function trunkTrack(name,material,dotColor,y,returning){
                 const n=72,arr=new Float32Array((n+1)*3),geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(arr,3).setUsage(THREE.DynamicDrawUsage));
                 const line=new THREE.Line(geo,new THREE.LineBasicMaterial({color:material.color}));line.frustumCulled=false;systemic.add(line);
-                const dots=Array.from({length:16},()=>{const d=new THREE.Mesh(new THREE.SphereGeometry(.076,10,8),new THREE.MeshBasicMaterial({color:dotColor}));systemic.add(d);return d;});
+                const dotGeometry=new THREE.SphereGeometry(.076,10,8),dotMaterial=new THREE.MeshBasicMaterial({color:dotColor});
+                const dots=Array.from({length:16},()=>{const d=new THREE.Mesh(dotGeometry,dotMaterial);systemic.add(d);return d;});
                 return {update(time){
                     const pts=[calcPos(headGrp,0,y,returning?-.78:-1.05),...segments.slice(1).map(o=>calcPos(o,0,y,-.6))];
                     if(returning)pts.reverse();const c=new THREE.CatmullRomCurve3(pts);
@@ -3204,7 +3206,7 @@
             }
             const trunk=[trunkTrack('Systemic Artery',richMat,0xff8175,.55,false),trunkTrack('Systemic Vein',poorMat,0x85b5ff,-.70,true)];
             const tailLoop=new THREE.Group();segments[numSegments-1].add(tailLoop);tailLoop.visible=false;
-            const exchange=flowTrack(tailLoop,'Gill Circulation',[[0,.55,-.60],[0,.20,-.77],[0,-.25,-.75],[0,-.70,-.60]],richMat,0xd3a1b4,5,.045);
+            const exchange=flowTrack(tailLoop,'Tissue Exchange',[[0,.55,-.60],[0,.20,-.77],[0,-.25,-.75],[0,-.70,-.60]],richMat,0xd3a1b4,5,.045);
             function refreshVisuals(target){
                 const mode=comparativeMode(),external=mode==='external'&&!showXray&&!isIsolated&&explodeFactor===0,resp=mode==='respiration'&&!showXray&&!isIsolated;
                 skinHead.visible=external;skinBody.m.visible=external;respGroup.visible=resp;systemic.visible=resp;tailLoop.visible=resp;
@@ -3324,7 +3326,7 @@
             closeInspector();const mode=e.target.value;
             const row=document.getElementById('comparativeFlowRow');row.classList.toggle('hidden',mode!=='respiration'||!['fish','snake'].includes(currentModel));row.classList.toggle('flex',mode==='respiration'&&['fish','snake'].includes(currentModel));
             if(mode==='respiration'&&currentModel==='mammal'&&!showBlood){const toggle=document.getElementById('toggleBlood');toggle.checked=true;toggle.dispatchEvent(new Event('change'));}
-            if(mode==='external'){explodeFactor=0;autoExplodeActive=false;document.getElementById('explodeSlider').value=0;}
+            if(mode==='external'||mode==='respiration'){explodeFactor=0;autoExplodeActive=false;document.getElementById('explodeSlider').value=0;document.getElementById('autoExplodeBtn').classList.remove('bg-blue-600');if(showXray){const x=document.getElementById('toggleXray');x.checked=false;x.dispatchEvent(new Event('change'));}if(isCrossSection){const x=document.getElementById('toggleSlice');x.checked=false;x.dispatchEvent(new Event('change'));}}
             fitModelCamera(currentModel,true);updateVisibility();
         });
         function switchModel(modelId) {
@@ -3334,7 +3336,7 @@
             if (currentRig){scene.remove(currentRig.group);if(currentRig.dispose)currentRig.dispose();else disposeOtherRig(currentRig);}
             document.getElementById('avianVisualControls').classList.toggle('hidden', modelId !== 'bird');
             document.getElementById('comparativeVisualControls').classList.toggle('hidden',modelId==='bird');
-            document.getElementById('comparativeView').value='anatomy';document.getElementById('comparativeFlowRow').classList.add('hidden');
+            document.getElementById('comparativeView').value='anatomy';document.getElementById('comparativeFlowRow').classList.add('hidden');document.getElementById('comparativeFlowRow').classList.remove('flex');
             if(modelId==='bird'){document.getElementById('avianDissection').value='normal';document.getElementById('avianOrganOnly').checked=false;}
             document.getElementById('bloodLegend').style.opacity = showBlood && modelId === 'bird' ? '1' : '0';
             boneObjects = []; connObjects = []; muscleObjects = []; synovialObjects = []; leverObjects = []; interactables = []; abstractMuscleData = []; bloodObjects = [];
