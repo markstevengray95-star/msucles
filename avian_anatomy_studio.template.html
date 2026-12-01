@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Avian Anatomy Studio V16 | AQA Science</title>
+    <title>Avian Anatomy Studio V17 | AQA Science</title>
 <script id="avianMeshLibrary" type="application/json">__AVIAN_MESH_LIBRARY__</script>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -255,7 +255,8 @@
                         <button id="learningImmersive" class="bg-teal-800 hover:bg-teal-700 rounded px-2 py-2">Immersive mission</button>
                         <button id="learningHb" class="bg-slate-700 hover:bg-slate-600 rounded px-2 py-2">Haemoglobin laboratory</button>
                         <button id="learningResp" class="bg-emerald-800 hover:bg-emerald-700 rounded px-2 py-2">Cellular respiration</button>
-                        <button id="learningNeural" class="col-span-2 bg-indigo-800 hover:bg-indigo-700 rounded px-2 py-2">Nervous system &amp; muscle control</button>
+                        <button id="learningNeural" class="bg-indigo-800 hover:bg-indigo-700 rounded px-2 py-2">Nervous system &amp; muscle control</button>
+                        <button id="learningBiomech" class="bg-amber-800 hover:bg-amber-700 rounded px-2 py-2">Biomechanics laboratory</button>
                     </div>
                     <div id="learningContent" class="hidden rounded border border-slate-600 bg-slate-900/80 p-2 space-y-2">
                         <div class="flex items-center justify-between gap-2"><span id="learningTitle" class="text-sky-200 font-semibold"></span><button id="learningClose" class="text-slate-300 hover:text-white rounded px-1" aria-label="Close learning studio">Close</button></div>
@@ -279,7 +280,24 @@
                             <button id="hbPreset" class="w-full rounded bg-slate-700 px-2 py-1.5">Compare low oxygen</button>
                             <div class="text-[10px] text-slate-400">Four coloured globin subunits · gold haem sites · teal oxygen pairs. One idealised molecule, not a measured dissociation curve.</div>
                         </div>
-                        <div id="neuralControls" class="hidden space-y-2">
+                        <div id="bioControls" class="hidden space-y-2">
+<label for="bioStage">Investigation</label><select id="bioStage" class="w-full rounded bg-slate-800 border border-slate-600 px-2 py-1.5"><option value="lever">Levers and moments</option><option value="balance">Centre of mass and balance</option><option value="walking">Walking · ground reaction forces</option><option value="jump">Jumping · projectile motion</option><option value="compare">Comparative locomotion</option></select>
+<div id="bioLeverControls" class="space-y-1">
+<label for="bioClass">Lever class</label><select id="bioClass" class="w-full bg-slate-800 rounded p-1"><option value="1">First · fulcrum between</option><option value="2">Second · load between</option><option value="3" selected>Third · effort between</option></select>
+<label for="bioLoad">Load force (N)</label><input id="bioLoad" type="range" min="10" max="200" step="10" value="60" class="w-full accent-amber-400">
+<label for="bioArm">Effort attachment (relative to allowed range)</label><input id="bioArm" type="range" min="10" max="90" value="40" class="w-full accent-amber-400">
+<label for="bioAngle">Effort angle (°)</label><input id="bioAngle" type="range" min="15" max="90" step="5" value="90" class="w-full accent-amber-400">
+</div>
+<div id="bioBalanceControls" class="hidden space-y-1"><label for="bioMass">Mass (kg)</label><input id="bioMass" type="range" min="20" max="100" value="60" class="w-full accent-amber-400"><label for="bioCOM">Centre of mass offset (m)</label><input id="bioCOM" type="range" min="-1" max="1" step=".05" value="0" class="w-full accent-amber-400"><label for="bioBase">Support width (m)</label><input id="bioBase" type="range" min=".2" max="1.6" step=".1" value=".8" class="w-full accent-amber-400"></div>
+<div id="bioWalkControls" class="hidden space-y-1"><label for="bioDuty">Stance fraction (%)</label><input id="bioDuty" type="range" min="50" max="80" value="60" class="w-full accent-amber-400"><label for="bioStride">Stride duration (s)</label><input id="bioStride" type="range" min=".6" max="1.8" step=".1" value="1" class="w-full accent-amber-400"></div>
+<div id="bioJumpControls" class="hidden space-y-1"><label for="bioSpeed">Launch speed (m/s)</label><input id="bioSpeed" type="range" min="1" max="8" step=".5" value="4" class="w-full accent-amber-400"><label for="bioLaunch">Launch angle (°)</label><input id="bioLaunch" type="range" min="15" max="85" step="5" value="45" class="w-full accent-amber-400"></div>
+<div id="bioCompareControls" class="hidden space-y-1"><label for="bioCompare">Compare two animals</label><select id="bioCompare" class="w-full bg-slate-800 rounded p-1"><option value="mammal">Mammal · walking</option><option value="bird">Bird · flight</option><option value="fish">Fish · swimming</option><option value="snake">Snake · undulation</option><option value="insect">Insect · jumping</option></select><label for="bioRate">Animation rate</label><input id="bioRate" type="range" min="25" max="150" step="25" value="100" class="w-full accent-amber-400"></div>
+<div class="flex gap-1"><button id="bioPlay" class="flex-1 rounded bg-slate-700 py-1.5">Pause</button><button id="bioReset" class="flex-1 rounded bg-slate-700 py-1.5">Reset motion</button></div>
+<div id="bioLegend" class="text-[10px] leading-relaxed text-slate-300"></div><canvas id="bioGraph" class="hidden w-full rounded bg-slate-950" width="340" height="180" aria-label="Illustrative biomechanics graph"></canvas>
+<div id="bioReadout" class="rounded bg-slate-800 p-2 text-amber-100 leading-relaxed"></div>
+<div id="bioQuestion"></div><div id="bioChoices" class="space-y-1"></div><div id="bioFeedback" role="status" class="text-slate-200"></div>
+</div>
+<div id="neuralControls" class="hidden space-y-2">
 <label for="neuralStage">Explore a mechanism</label>
 <select id="neuralStage" class="w-full rounded bg-slate-800 border border-slate-600 px-2 py-1.5">
 <option value="neuron">1 · Motor neurone</option><option value="potential">2 · Action potential</option><option value="junction">3 · Neuromuscular junction</option><option value="calcium">4 · Excitation–contraction coupling</option><option value="recruit">5 · Motor unit recruitment</option><option value="pathway">6 · Integrated muscle control</option>
@@ -3558,12 +3576,13 @@
         }
         function renderLearning(){
             const mode=learning.mode;
-            ['learningNav','learningAnswers','learningMicroControls','learningFeedback','rideControls','hbControls','respLabControls','neuralControls'].forEach(id=>lid(id).classList.add('hidden'));
+            ['learningNav','learningAnswers','learningMicroControls','learningFeedback','rideControls','hbControls','respLabControls','neuralControls','bioControls'].forEach(id=>lid(id).classList.add('hidden'));
             const body=lid('learningBody'),title=lid('learningTitle');body.replaceChildren();
             if(mode==='journey'||mode==='dissection'){
                 const steps=lessonSteps(),step=steps[learning.index];title.textContent=(mode==='journey'?'Oxygen journey':'Guided dissection')+' · '+step[0];body.textContent=step[1];
                 lid('learningNav').classList.remove('hidden');lid('learningProgress').textContent=(learning.index+1)+' / '+steps.length;
                 lid('learningBack').disabled=learning.index===0;lid('learningNext').disabled=false;lid('learningNext').textContent=learning.index===steps.length-1?'Finish':'Next';if(mode==='journey')applyJourneyStep();else applyDissectionStep();
+            }else if(mode==='biomech'){lid('bioControls').classList.remove('hidden');renderBioStage();
             }else if(mode==='neural'){lid('neuralControls').classList.remove('hidden');renderNeuralStage();
             }else if(mode==='resp'){title.textContent='Cellular respiration laboratory';body.textContent='Explore the pathways that regenerate ATP in animal cells. Use the stage menu to investigate each process, and vary oxygen supply or exercise demand.';lid('respLabControls').classList.remove('hidden');renderRespStage();
             }else if(mode==='hb'){
@@ -3911,6 +3930,89 @@
           }
           return {group,update,dispose(){geos.forEach(g=>g.dispose());mats.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());}};
         }
+        // V17 mechanics: exact idealised statics/projectiles, explicitly synthetic gait traces.
+        const bioG=9.81,bioState={playing:true,time:0};
+        const bioData={
+          lever:{title:'Levers, moments and muscle tension',text:'Compare first-, second- and third-class levers. Move the effort attachment and change its angle. For static equilibrium, the clockwise and anticlockwise moments about the fulcrum balance. Ignore limb weight and friction.',legend:'Amber = load; cyan = effort; cream = fulcrum. Arrow lengths are scaled for display. Distances are in metres.',q:['Which quantity determines the turning effect of a force?',['Force × perpendicular distance from pivot','Mass × speed','Force ÷ time'],0,'Moment = force × perpendicular distance from the pivot.']},
+          balance:{title:'Centre of mass and stability',text:'Move the centre of mass sideways relative to two support points. A static body can balance when its weight acts within the support base. Beyond the edge, an unsupported body tends to tip.',legend:'Amber = weight; cyan = vertical support forces; gold marker = projected centre of mass. Rigid, level support; static model.',q:['What generally increases stability?',['A narrower base','A wider base and lower centre of mass','Moving weight outside the base'],1,'A wider base and lower centre of mass generally increase resistance to tipping.']},
+          walking:{title:'Walking and ground reaction forces',text:'Explore a simplified two-foot walking cycle. Each foot supports the body only during stance. Half-sine vertical forces are chosen so their combined mean over one stride equals body weight. Real walking force traces are often double-peaked.',legend:'Cyan and gold = left/right vertical ground reaction force. Pale line = combined force. Graph is synthetic, not force-plate data.',q:['What is a ground reaction force?',['A force exerted by the ground on the body','The mass of the ground','The energy stored in a tendon'],0,'It is the contact force the ground exerts on the body.']},
+          jump:{title:'Jumping and projectile motion',text:'After take-off, model the centre of mass as a projectile under constant gravity. Change launch speed and angle. Ignore air resistance and assume equal take-off and landing heights. Muscle forces act before take-off, not throughout flight.',legend:'Gold = trajectory; cyan = velocity; amber = weight. Grid positions are scaled to fit the view.',q:['What determines vertical acceleration during ideal projectile flight?',['The launch speed','Gravity','Continued thrust from the legs'],1,'Vertical acceleration is constant at approximately −9.81 m/s².']},
+          compare:{title:'Comparative locomotion',text:'Compare simplified movement mechanisms in the selected animal tab and a second animal. The graph shows normalised illustrative activation of two alternating muscle groups over a movement cycle, not measured EMG, forces or performance rankings.',legend:'Cyan = first animal; gold = second animal. Movement and activation are schematic; normalised phase is not physical time.',q:['What makes comparison of actual animal performance meaningful?',['Using identical arbitrary animation scales','Measuring quantities under defined comparable conditions','Assuming larger drawings imply greater force'],1,'Actual comparisons require measured data, appropriate scaling and comparable conditions.']}
+        };
+        function leverCalc(cls,load,fraction,deg){
+          const loadArm=cls===1?.6:cls===2?.35:.8;
+          const effortArm=cls===1?.15+.65*fraction:cls===2?.40+.45*fraction:.08+.64*fraction;
+          const theta=deg*Math.PI/180,perp=effortArm*Math.sin(theta),moment=load*loadArm,effort=moment/perp;
+          return {loadArm,effortArm,theta,perp,moment,effort,ma:load/effort};
+        }
+        function balanceCalc(mass,offset,width){const w=mass*bioG,stable=Math.abs(offset)<=width/2+1e-9;return {w,stable,left:stable?Math.max(0,w*(.5-offset/width)):0,right:stable?Math.max(0,w*(.5+offset/width)):0,margin:width/2-Math.abs(offset)};}
+        function gaitCalc(p,duty){const f=t=>{const u=((t%1)+1)%1;return u<duty?Math.PI/(4*duty)*Math.sin(Math.PI*u/duty):0;};const left=f(p),right=f(p+.5);return {left,right,total:left+right};}
+        function jumpCalc(speed,angle){const a=angle*Math.PI/180,vx=speed*Math.cos(a),vy=speed*Math.sin(a),T=2*vy/bioG;return {vx,vy,T,range:vx*T,height:vy*vy/(2*bioG)};}
+        const bioSpecies={mammal:['Mammal · walking','Alternating support and swing of limbs',0],bird:['Bird · flight','Alternating upstroke and downstroke muscles',.14],fish:['Fish · swimming','Travelling wave of alternating axial muscles',.26],snake:['Snake · undulation','Lateral bending and contact with substrate',.38],insect:['Insect · jumping','Loading and rapid release of stored elastic energy',.48]};
+        function bioTrace(species,p){const phase=((p+bioSpecies[species][2])%1+1)%1;return species==='insect'?Math.pow(Math.max(0,Math.sin(2*Math.PI*(phase-.15))),4):.5+.5*Math.sin(phase*2*Math.PI);}
+        function drawBioGraph(series,marker,ymax,ylabel){
+          const c=lid('bioGraph'),ctx=c.getContext('2d'),w=c.width,h=c.height,L=36,T=12,R=12,B=28;
+          const X=x=>L+x*(w-L-R),Y=y=>T+(1-y/ymax)*(h-T-B);ctx.clearRect(0,0,w,h);ctx.fillStyle='#101926';ctx.fillRect(0,0,w,h);ctx.font='10px Arial';ctx.fillStyle='#becbd8';ctx.strokeStyle='#415065';
+          for(let i=0;i<=4;i++){const y=ymax*i/4;ctx.beginPath();ctx.moveTo(L,Y(y));ctx.lineTo(w-R,Y(y));ctx.stroke();ctx.fillText(y.toFixed(1),3,Y(y)+3);}
+          ctx.fillText(ylabel,3,9);ctx.fillText('0',L,h-9);ctx.fillText('normalised cycle',w/2-38,h-9);ctx.fillText('1',w-R-6,h-9);
+          for(const [color,f] of series){ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<=100;i++){const x=X(i/100),y=Y(f(i/100));i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();}
+          ctx.strokeStyle='#e2e8f0';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(marker),T);ctx.lineTo(X(marker),h-B);ctx.stroke();
+        }
+        function renderBioStage(){
+          if(learning.mode!=='biomech')return;
+          if(learning.lab){scene.remove(learning.lab.group);learning.lab.dispose();}
+          const stage=lid('bioStage').value,d=bioData[stage];lid('learningTitle').textContent=d.title;lid('learningBody').textContent=d.text;lid('bioLegend').textContent=d.legend;
+          for(const [k,id] of [['lever','bioLeverControls'],['balance','bioBalanceControls'],['walking','bioWalkControls'],['jump','bioJumpControls'],['compare','bioCompareControls']])lid(id).classList.toggle('hidden',stage!==k);
+          lid('bioGraph').classList.toggle('hidden',!['walking','compare'].includes(stage));lid('bioMass').disabled=stage!=='balance';lid('bioQuestion').textContent=d.q[0];lid('bioFeedback').textContent='';
+          const choices=lid('bioChoices');choices.replaceChildren();d.q[1].forEach((v,i)=>{const b=document.createElement('button');b.className='block w-full text-left bg-slate-700 hover:bg-slate-600 rounded px-2 py-1.5';b.textContent=v;b.addEventListener('click',()=>{const ok=i===d.q[2];lid('bioFeedback').textContent=(ok?'Correct. ':'Not quite. ')+d.q[3];if(ok){b.classList.add('bg-emerald-800');[...choices.children].forEach(x=>x.disabled=true);}else b.classList.add('bg-rose-800');});choices.appendChild(b);});
+          bioState.playing=true;bioState.time=0;lid('bioPlay').textContent='Pause';learning.lab=buildBioLab(stage);scene.add(learning.lab.group);focusAvianCamera(new THREE.Vector3(0,0,0),new THREE.Vector3(2,3,Math.max(16,16/camera.aspect)),false);learning.lab.update(0);
+        }
+        lid('bioStage').addEventListener('change',renderBioStage);lid('bioCompare').addEventListener('change',renderBioStage);
+        lid('bioPlay').addEventListener('click',()=>{bioState.playing=!bioState.playing;lid('bioPlay').textContent=bioState.playing?'Pause':'Play';});
+        lid('bioReset').addEventListener('click',()=>{bioState.time=0;});
+        function buildBioLab(stage){
+          const group=new THREE.Group(),geos=new Set(),mats=new Set(),textures=new Set(),V=(x,y,z)=>new THREE.Vector3(x,y,z),num=id=>Number(lid(id).value);
+          const mat=(color,extra={})=>{const m=new THREE.MeshPhysicalMaterial({color,roughness:.62,...extra});mats.add(m);return m;};
+          const mesh=(g,m,parent=group)=>{geos.add(g);const o=new THREE.Mesh(g,m);parent.add(o);return o;};
+          const cyan=mat(0x61cfd5),gold=mat(0xe0b76b),amber=mat(0xe28d51),cream=mat(0xcbd0c6),skin=mat(0xae8174),blue=mat(0x788ab5),ground=mat(0x394955);
+          const sphere=new THREE.SphereGeometry(1,20,14),cylinder=new THREE.CylinderGeometry(1,1,1,16);
+          function orb(p,r,m,parent=group){const o=mesh(sphere,m,parent);o.position.copy(p);o.scale.setScalar(r);return o;}
+          function rod(m,parent=group){return mesh(cylinder,m,parent);}
+          function placeRod(o,a,b,r=.09){const d=b.clone().sub(a);o.position.copy(a).lerp(b,.5);o.scale.set(r,Math.max(.001,d.length()),r);o.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());}
+          function arrow(m,parent=group){const g=new THREE.Group();parent.add(g);const shaft=rod(m,g),tip=mesh(new THREE.ConeGeometry(.14,.30,16),m,g);return {g,shaft,tip};}
+          function setArrow(o,a,d,len){o.g.position.copy(a);o.g.quaternion.setFromUnitVectors(V(0,1,0),d.clone().normalize());o.g.visible=len>.001;const l=Math.max(.3,len);o.shaft.scale.set(.05,Math.max(.01,l-.24),.05);o.shaft.position.y=(l-.24)/2;o.tip.position.y=l-.12;}
+          function label(text,p,size=.8){const c=document.createElement('canvas');c.width=512;c.height=128;const x=c.getContext('2d');x.fillStyle='#152330';x.fillRect(0,0,512,128);x.font='bold 44px Arial';x.fillStyle='#edf2f7';x.textAlign='center';x.textBaseline='middle';x.fillText(text,256,64,490);const t=new THREE.CanvasTexture(c);textures.add(t);const m=new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false});mats.add(m);const o=new THREE.Sprite(m);o.position.copy(p);o.scale.set(size*2.6,size*.65,1);group.add(o);return o;}
+          function box(w,h,d,p,m){const o=mesh(new THREE.BoxGeometry(w,h,d),m);o.position.copy(p);return o;}
+          group.add(new THREE.HemisphereLight(0xe7f4ff,0x3b2d2b,.9));
+          let run=()=>'',last='';
+          if(stage==='lever'){
+            const beam=rod(cream),pivot=mesh(new THREE.ConeGeometry(.34,.65,4),cream);pivot.position.set(0,-.34,0);const load=arrow(amber),effort=arrow(cyan),weight=orb(V(),.19,amber),attach=orb(V(),.13,cyan);
+            const ll=label('Load',V(3,1,0)),el=label('Effort',V(-2,1,0));label('Fulcrum',V(0,-1.1,0),.65);const arm1=rod(gold),arm2=rod(cyan);
+            run=()=>{const cls=num('bioClass'),f=num('bioLoad'),k=leverCalc(cls,f,num('bioArm')/100,num('bioAngle')),lx=k.loadArm*5,ex=k.effortArm*5*(cls===1?-1:1),sign=cls===1?-1:1;
+              placeRod(beam,V(Math.min(-.4,ex-.25),0,0),V(Math.max(lx,ex)+.25,0,0),.11);weight.position.set(lx,0,0);attach.position.set(ex,0,0);
+              const scale=2.3/Math.max(f,k.effort),direction=V(Math.cos(k.theta),sign*Math.sin(k.theta),0);
+              setArrow(load,V(lx,0,0),V(0,-1,0),f*scale);setArrow(effort,V(ex,0,0),direction,k.effort*scale);ll.position.set(lx,.5,0);el.position.set(ex+direction.x*.4,sign*(k.effort*scale+.45),0);
+              placeRod(arm1,V(0,-.60,0),V(lx,-.60,0),.035);placeRod(arm2,V(0,-.87,0),V(ex,-.87,0),.035);
+              return 'Class '+cls+' · load '+f.toFixed(0)+' N · effort arm '+k.effortArm.toFixed(2)+' m · load arm '+k.loadArm.toFixed(2)+' m · angle '+num('bioAngle')+'° · perpendicular effort arm '+k.perp.toFixed(3)+' m. Moment = '+k.moment.toFixed(2)+' N m. Required effort = '+k.effort.toFixed(1)+' N. Mechanical advantage = '+k.ma.toFixed(2)+'.';};
+          }else if(stage==='balance'){
+            box(9,.12,3,V(0,-1.6,0),ground);const base=rod(cream),l=orb(V(),.14,cyan),r=orb(V(),.14,cyan),body=box(1.6,1.9,.8,V(0,.25,0),skin),com=orb(V(),.15,gold),weight=arrow(amber),left=arrow(cyan),right=arrow(cyan);label('Weight',V(0,2.5,0));label('Support forces',V(0,-2.25,0));
+            run=()=>{const mass=num('bioMass'),x=num('bioCOM'),width=num('bioBase'),k=balanceCalc(mass,x,width),a=width*2.3,b=x*4.6;placeRod(base,V(-a,-1.35,0),V(a,-1.35,0),.12);l.position.set(-a,-1.4,0);r.position.set(a,-1.4,0);body.position.x=b;body.rotation.z=k.stable?0:-Math.sign(x)*.25;com.position.set(b,.3,.5);
+              setArrow(weight,V(b,1.7,0),V(0,-1,0),2.6);setArrow(left,V(-a,-1.35,0),V(0,1,0),k.stable?2.6*k.left/k.w:0);setArrow(right,V(a,-1.35,0),V(0,1,0),k.stable?2.6*k.right/k.w:0);
+              return 'Weight '+k.w.toFixed(1)+' N · '+(k.stable?'static equilibrium: left '+k.left.toFixed(1)+' N, right '+k.right.toFixed(1)+' N. Stability margin '+k.margin.toFixed(2)+' m.':'centre of mass outside support base; no static two-support equilibrium. Tipping indicated schematically.');};
+          }else if(stage==='walking'){
+            box(9,.10,3,V(0,-1.8,0),ground);const torso=orb(V(0,.8,0),.62,skin),hips=orb(V(0,.05,0),.25,cream),legs=[0,1].map(i=>({thigh:rod(i?gold:cyan),shin:rod(i?gold:cyan),foot:orb(V(),.18,i?gold:cyan),force:arrow(i?gold:cyan)}));label('Vertical ground reaction forces',V(0,2,0));
+            run=()=>{const duty=num('bioDuty')/100,stride=num('bioStride'),p=(bioState.time/stride)%1,k=gaitCalc(p,duty);torso.position.y=.9+.08*Math.cos(4*Math.PI*p);hips.position.y=.25+.08*Math.cos(4*Math.PI*p);legs.forEach((leg,i)=>{const u=(p+i*.5)%1,stance=u<duty,x=stance?1.1-2.2*u/duty:-1.1+2.2*(u-duty)/(1-duty),y=stance?-1.62:-1.62+.52*Math.sin(Math.PI*(u-duty)/(1-duty)),z=i?.32:-.32;const hip=V(0,hips.position.y,z),foot=V(x,y,z),knee=V(x*.48+.35,-.65+.15*(y+1.62),z);placeRod(leg.thigh,hip,knee,.10);placeRod(leg.shin,knee,foot,.085);leg.foot.position.copy(foot);setArrow(leg.force,foot,V(0,1,0),(i?k.right:k.left)*1.2);});drawBioGraph([['#61cfd5',u=>gaitCalc(u,duty).left],['#e0b76b',u=>gaitCalc(u,duty).right],['#dce4ea',u=>gaitCalc(u,duty).total]],p,2,'BW');return 'Stride '+stride.toFixed(1)+' s · stance '+Math.round(duty*100)+'% · left '+k.left.toFixed(2)+' BW · right '+k.right.toFixed(2)+' BW · combined '+k.total.toFixed(2)+' BW. BW = body weight; cycle mean = 1 BW by construction.';};
+          }else if(stage==='jump'){
+            box(10,.10,2,V(0,-2,0),ground);const point=orb(V(),.20,gold),velocity=arrow(cyan),weight=arrow(amber),dots=Array.from({length:41},()=>orb(V(),.045,gold));label('Ideal centre-of-mass trajectory',V(0,2.3,0));
+            run=()=>{const speed=num('bioSpeed'),angle=num('bioLaunch'),k=jumpCalc(speed,angle),scale=Math.min(8/Math.max(.01,k.range),4/Math.max(.01,k.height)),p=(bioState.time/Math.max(.1,k.T*2))%1;const pos=t=>V(-k.range*scale/2+k.vx*t*scale,-1.85+(k.vy*t-.5*bioG*t*t)*scale,0);dots.forEach((o,i)=>o.position.copy(pos(k.T*i/40)));point.position.copy(pos(p*k.T));const vy=k.vy-bioG*p*k.T,vel=V(k.vx,vy,0);setArrow(velocity,point.position,vel,Math.hypot(k.vx,vy)/speed*1.05);setArrow(weight,point.position,V(0,-1,0),.8);return 'Flight time '+k.T.toFixed(2)+' s · horizontal range '+k.range.toFixed(2)+' m · maximum height '+k.height.toFixed(2)+' m · vertical velocity '+vy.toFixed(2)+' m/s. Ideal projectile after take-off.';};
+          }else{
+            const other=lid('bioCompare').value,models=[currentModel,other],rigs=[];
+            models.forEach((sp,i)=>{const g=new THREE.Group();group.add(g);g.position.set(i?2.8:-2.8,0,0);const m=i?gold:cyan,parts=Array.from({length:10},()=>rod(m,g)),head=orb(V(),.25,m,g);label(bioSpecies[sp][0],V(g.position.x,2.6,0),.75);rigs.push({sp,parts,head});});
+            run=()=>{const p=bioState.time*num('bioRate')/100%1;rigs.forEach(({sp,parts,head})=>{let pts=[];if(sp==='fish'||sp==='snake'){for(let i=0;i<=10;i++)pts.push(V(-1.8+i*.36,(sp==='snake'?.42:.32)*Math.sin(2*Math.PI*p-i*.62)*(sp==='fish'?i/10+.2:1),0));}else if(sp==='bird'){const a=.9*Math.sin(2*Math.PI*p);pts=[V(-1.9,Math.sin(a)*1.3,0),V(-.9,Math.sin(a)*.7,0),V(0,0,0),V(.9,Math.sin(a)*.7,0),V(1.9,Math.sin(a)*1.3,0)];}else{const a=.75*Math.sin(2*Math.PI*p),h=sp==='insect'?Math.max(0,Math.sin(Math.PI*p))*1.25:0;pts=[V(-1,-.8+h,0),V(-.45,-.25+h,0),V(0,.55+h,0),V(.45,-.25+h,0),V(1,-.8+h,0)];pts[0].x+=a;pts[4].x-=a;}parts.forEach((o,i)=>{o.visible=i<pts.length-1;if(o.visible)placeRod(o,pts[i],pts[i+1],.10);});head.position.copy(sp==='fish'||sp==='snake'?pts[0]:pts[2]);});drawBioGraph([['#61cfd5',u=>bioTrace(models[0],u)],['#e0b76b',u=>bioTrace(models[1],u)]],p,1,'rel.');return bioSpecies[models[0]][1]+' · '+bioSpecies[models[1]][1]+'. Normalised illustrative activation at phase '+Math.round(p*100)+'%; not measured muscle activation or cross-species performance.';};
+          }
+          function update(delta){if(bioState.playing)bioState.time+=Math.min(.05,Math.max(0,delta));const v=run();if(v!==last){lid('bioReadout').textContent=v;last=v;}}
+          return {group,update,dispose(){geos.forEach(g=>g.dispose());mats.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());}};
+        }
         function buildHbLab(){
             const group=new THREE.Group(),geos=new Set(),mats=new Set(),V=(x,y,z)=>new THREE.Vector3(x,y,z);
             function material(opts){const m=new THREE.MeshPhysicalMaterial(opts);mats.add(m);return m;}
@@ -4214,11 +4316,12 @@
         function openLearning(mode){
             closeLearning();if(isQuizMode)endQuiz();closeInspector();
             learning.mode=mode;learning.index=0;learning.score=0;learning.answered=false;learning.saved=saveLearningState();
-            if(mode==='journey'||mode==='micro'||mode==='dissection'||mode==='ride'||mode==='hb'||mode==='resp'||mode==='neural'){
+            if(mode==='journey'||mode==='micro'||mode==='dissection'||mode==='ride'||mode==='hb'||mode==='resp'||mode==='neural'||mode==='biomech'){
                 learningToggle('toggleXray',false);learningToggle('toggleSlice',false);learningToggle('toggleBones',true);learningToggle('toggleConn',true);learningToggle('toggleMuscles',true);
                 explodeFactor=0;autoExplodeActive=false;lid('explodeSlider').value=0;lid('autoExplodeBtn').classList.remove('bg-blue-600');
             }
             if(mode==='quiz')learning.questions=[...speciesQuestions[currentModel],...learningQuestions];
+            if(mode==='biomech'){avianCameraTransition=null;lid('bioStage').value='lever';lid('bioCompare').value=currentModel==='bird'?'fish':'bird';controls.enabled=true;controls.autoRotate=false;currentRig.group.visible=false;}
             if(mode==='neural'){avianCameraTransition=null;lid('neuralStage').value='neuron';lid('neuralFrequency').value=5;lid('neuralDrive').value=50;lid('neuralATP').value=100;lid('neuralRepeat').checked=true;controls.enabled=true;controls.autoRotate=false;currentRig.group.visible=false;}
             if(mode==='resp'){avianCameraTransition=null;lid('respLabStage').value='glycolysis';lid('respLabOxygen').value=100;lid('respLabDemand').value=60;respLabState.playing=true;respLabState.recovery=false;controls.enabled=true;controls.autoRotate=false;currentRig.group.visible=false;}
             if(mode==='hb'){learning.lab=buildHbLab();scene.add(learning.lab.group);currentRig.group.visible=false;controls.enabled=true;controls.autoRotate=false;focusAvianCamera(new THREE.Vector3(0,0,0),new THREE.Vector3(4,3,9),false);}
@@ -4231,6 +4334,7 @@
         lid('learningHb').addEventListener('click',()=>openLearning('hb'));
         lid('learningResp').addEventListener('click',()=>openLearning('resp'));
         lid('learningNeural').addEventListener('click',()=>openLearning('neural'));
+        lid('learningBiomech').addEventListener('click',()=>openLearning('biomech'));
         lid('hbPreset').addEventListener('click',()=>{const slider=lid('hbLevel');slider.value=Number(slider.value)>50?15:95;lid('hbPreset').textContent=Number(slider.value)>50?'Compare low oxygen':'Compare high oxygen';});
         lid('learningMicro').addEventListener('click',()=>openLearning('micro'));
         lid('learningQuiz').addEventListener('click',()=>openLearning('quiz'));
@@ -4293,7 +4397,7 @@
                 document.getElementById('explodeSlider').value = explodeFactor;
             }
             
-            if(isAutoRotate && controls && !['ride','rideComplete','hb','resp','neural'].includes(learning.mode)) {
+            if(isAutoRotate && controls && !['ride','rideComplete','hb','resp','neural','biomech'].includes(learning.mode)) {
                 controls.update();
             }
             
@@ -4418,7 +4522,7 @@
             }
             
             if(learning.mode==='ride'&&learning.rideFirstPerson){avianCameraTransition=null;}
-            else{if(avianCameraTransition)updateAvianCamera();if(!isAutoRotate||learning.mode==='ride'||learning.mode==='rideComplete'||learning.mode==='hb'||learning.mode==='resp'||learning.mode==='neural')controls.update();}
+            else{if(avianCameraTransition)updateAvianCamera();if(!isAutoRotate||learning.mode==='ride'||learning.mode==='rideComplete'||learning.mode==='hb'||learning.mode==='resp'||learning.mode==='neural'||learning.mode==='biomech')controls.update();}
             renderer.render(scene, camera);
         }
 
