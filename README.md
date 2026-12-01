@@ -1,4 +1,4 @@
-# Avian Anatomy Studio V17
+# Avian Anatomy Studio V18
 
 Interactive anatomy and biomechanics explorer. The repository includes editable Blender models, a GLB gallery, the original mesh library and the browser application.
 
@@ -61,3 +61,6 @@ Open Learning Studio > Nervous system & muscle control. Six interactive scenes c
 
 ## V17 biomechanics laboratory
 Open Learning Studio > Biomechanics laboratory. Six interactive investigations: three lever classes with effort attachment/angle and static moment equilibrium; centre of mass with two support reactions and tipping criterion; synthetic walking vertical ground reaction forces normalised to body weight; ideal projectile jumping; instantaneous flight/swimming resultant forces for a fixed 2 kg example; and comparative normalised locomotion traces for all five animal types. Force arrows and animation are illustrative, not measured animal dynamics. The comparative mode uses simplified movement rigs, not the full anatomy models or measured EMG. Five representative scene logic tests plus both fluid variants, 27 lever cases, support reaction checks, three gait mean integrals, projectile equations, fluid force balance, checkpoint keys, syntax and 223 unique DOM IDs passed. Live WebGL rendering remains unverified. No Blender rebuild required; use OPEN_STUDIO.bat.
+
+## V18 injury and recovery laboratory
+Open Learning Studio > Injury & recovery laboratory. Six paired human-anatomy comparisons cover muscle fibre disruption, tendon collagen injury, secondary fracture healing, anterior cruciate ligament injury, articular cartilage changes in osteoarthritis, and recovery/function. Controls adjust illustrative extent of disruption, overlapping healing phases where appropriate, movement demand and labels. Healing phases are not a timetable. Damage and repair indices are not clinical grades, tissue strength, pain, treatment recommendations or return-to-sport criteria. The educational models do not simulate individual pathology or prescribe rehabilitation. References for healing: https://www.ncbi.nlm.nih.gov/books/NBK551678/ and https://pmc.ncbi.nlm.nih.gov/articles/PMC8432990/ . JavaScript syntax, 240 unique DOM IDs and references, six checkpoint keys and 72 mocked scene-update combinations passed, including zero damage, maximum illustrative damage, healing phase changes and label toggling. Actual browser/WebGL rendering remains unverified. No Blender rebuild required; use OPEN_STUDIO.bat.
