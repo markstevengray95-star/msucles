@@ -289,7 +289,7 @@
 </div>
 <label for="humanRegion">Focus region</label><select id="humanRegion" class="w-full rounded bg-slate-800 p-1"><option value="all">Whole body</option><option value="head">Head and neck</option><option value="chest">Thorax</option><option value="abdomen">Abdomen</option><option value="arms">Upper limbs</option><option value="legs">Lower limbs</option></select>
 <div class="flex gap-1"><button id="humanFront" class="flex-1 bg-slate-700 rounded py-1.5">Front</button><button id="humanBack" class="flex-1 bg-slate-700 rounded py-1.5">Back</button><button id="humanSide" class="flex-1 bg-slate-700 rounded py-1.5">Side</button></div>
-<label for="humanStructure">Select a structure</label><select id="humanStructure" class="w-full rounded bg-slate-800 p-1"><option value="">Choose a structure</option></select>
+<div id="humanStructureRow"><label for="humanStructure">Select a structure</label><select id="humanStructure" class="w-full rounded bg-slate-800 p-1"><option value="">Choose a structure</option></select></div>
 <label class="flex items-center gap-2"><input id="humanIsolate" type="checkbox"> Isolate selected structure</label><label class="flex items-center gap-2"><input id="humanLabels" type="checkbox" checked> Selected structure label</label><label class="flex items-center gap-2"><input id="humanAnimate" type="checkbox" checked> Animate heart, breathing and flow</label>
 <div class="flex gap-1"><button id="humanGuide" class="flex-1 rounded bg-slate-700 px-2 py-1.5">Guided dissection</button><button id="humanQuiz" class="flex-1 rounded bg-teal-800 px-2 py-1.5">Identify structures</button></div>
 <div id="humanInfo" class="rounded bg-slate-800 p-2 text-teal-100 leading-relaxed"></div>
@@ -4207,14 +4207,14 @@
           if(learning.mode!=='human')return;
           humanState.guide=-1;humanState.quiz=-1;humanState.score=0;humanState.answered=false;humanState.view='front';
           lid('learningTitle').textContent='Human anatomy explorer';lid('learningBody').textContent='Explore major structures from head to foot. Select systems, rotate the model, focus on a body region or test your anatomical knowledge.';
-          lid('humanGuideControls').classList.add('hidden');lid('humanQuizControls').classList.add('hidden');lid('humanLabels').checked=true;lid('humanAnimate').checked=true;lid('humanIsolate').checked=false;lid('humanStructure').disabled=false;lid('humanLabels').disabled=false;
+          lid('humanGuideControls').classList.add('hidden');lid('humanQuizControls').classList.add('hidden');lid('humanLabels').checked=true;lid('humanAnimate').checked=true;lid('humanIsolate').checked=false;lid('humanStructure').disabled=false;lid('humanLabels').disabled=false;lid('humanStructureRow').classList.remove('hidden');
           if(learning.lab){scene.remove(learning.lab.group);learning.lab.dispose();}
           learning.lab=buildHumanAtlas();scene.add(learning.lab.group);
-          const select=lid('humanStructure');select.replaceChildren();const first=document.createElement('option');first.value='';first.textContent='Choose a structure';select.appendChild(first);
+          const select=lid('humanStructure');lid('humanStructureRow').classList.remove('hidden');select.replaceChildren();const first=document.createElement('option');first.value='';first.textContent='Choose a structure';select.appendChild(first);
           Object.entries(learning.lab.entries).sort((a,b)=>a[1].name.localeCompare(b[1].name)).forEach(([id,e])=>{const o=document.createElement('option');o.value=id;o.textContent=e.name;select.appendChild(o);});
           select.value='';lid('humanRegion').value='all';humanPreset('skeleton');humanDescribe('');humanFocus('all');learning.lab.update(0);
         }
-        function humanEndQuiz(){humanState.quiz=-1;humanState.answered=false;lid('humanQuizControls').classList.add('hidden');lid('humanStructure').disabled=false;lid('humanLabels').disabled=false;lid('humanLabels').checked=true;}
+        function humanEndQuiz(){humanState.quiz=-1;humanState.answered=false;lid('humanQuizControls').classList.add('hidden');lid('humanStructure').disabled=false;lid('humanStructureRow').classList.remove('hidden');lid('humanLabels').disabled=false;lid('humanLabels').checked=true;}
         function humanShowGuide(){
           humanEndQuiz();const step=humanGuideSteps[humanState.guide];lid('humanGuideControls').classList.remove('hidden');lid('humanGuideText').textContent=(humanState.guide+1)+' / '+humanGuideSteps.length+' · '+step[2];lid('humanPrev').disabled=humanState.guide===0;lid('humanNext').textContent=humanState.guide===humanGuideSteps.length-1?'Finish':'Next';
           lid('humanStructure').value='';lid('humanIsolate').checked=false;humanPreset(step[0]);lid('humanRegion').value=step[1];humanFocus(step[1]);humanDescribe('');
@@ -4222,9 +4222,9 @@
         function humanShowQuiz(){
           const state=humanState,lab=learning.lab;if(!lab)return;
           lid('humanQuizControls').classList.remove('hidden');lid('humanGuideControls').classList.add('hidden');state.guide=-1;state.answered=false;
-          if(state.quiz>=humanQuestions.length){lid('humanQuestion').textContent='Finished: '+state.score+' / '+humanQuestions.length;lid('humanChoices').replaceChildren();lid('humanQuizNext').disabled=true;humanEndQuiz();lid('humanInfo').textContent='Identification score: '+state.score+' / '+humanQuestions.length+'. Select Identify structures to try again.';return;}
+          if(state.quiz>=humanQuestions.length){lid('humanQuestion').textContent='Finished: '+state.score+' / '+humanQuestions.length;lid('humanChoices').replaceChildren();lid('humanQuizNext').disabled=true;humanEndQuiz();lid('humanIsolate').checked=false;lid('humanStructure').value='';lid('humanInfo').textContent='Identification score: '+state.score+' / '+humanQuestions.length+'. Select Identify structures to try again.';return;}
           const q=humanQuestions[state.quiz],e=lab.entries[q[0]],p={bones:'skeleton',muscles:'muscles',organs:'organs',blood:'blood',nerves:'nerves',skin:'skin'}[e.layer];
-          lid('humanStructure').disabled=true;lid('humanIsolate').checked=false;lid('humanLabels').checked=false;lid('humanLabels').disabled=true;lid('humanStructure').value=q[0];humanPreset(p);lid('humanRegion').value=e.region;humanFocus(e.region);
+          lid('humanStructure').disabled=true;lid('humanStructureRow').classList.add('hidden');lid('humanIsolate').checked=true;lid('humanLabels').checked=false;lid('humanLabels').disabled=true;lid('humanStructure').value=q[0];humanPreset(p);lid('humanRegion').value=e.region;humanFocus(e.region);
           lid('humanInfo').textContent='Identify the highlighted structure.';lid('humanQuestion').textContent=(state.quiz+1)+' / '+humanQuestions.length+' · Which structure is highlighted?';lid('humanFeedback').textContent='';lid('humanQuizNext').disabled=true;
           const options=lid('humanChoices');options.replaceChildren();q[1].forEach(v=>{const b=document.createElement('button');b.className='block w-full text-left bg-slate-700 rounded px-2 py-1.5';b.textContent=v;b.addEventListener('click',()=>{if(state.answered)return;state.answered=true;const ok=v===e.name;if(ok)state.score++;lid('humanFeedback').textContent=(ok?'Correct. ':'Answer: '+e.name+'. ')+q[2];[...options.children].forEach(o=>{o.disabled=true;if(o.textContent===e.name)o.classList.add('bg-emerald-800');});lid('humanQuizNext').disabled=false;});options.appendChild(b);});
         }
