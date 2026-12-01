@@ -1,26 +1,47 @@
 @echo off
+setlocal
+title Avian Anatomy Studio
 cd /d "%~dp0"
-where py >nul 2>&1
-if not errorlevel 1 (
-  py -3 "%~dp0serve_studio.py"
-  goto done
+echo Starting Avian Anatomy Studio...
+echo.
+if not exist "%~dp0index.html" goto missing
+if not exist "%~dp0serve_studio.py" goto missing
+where py.exe >nul 2>&1
+if errorlevel 1 goto python
+py -3 -c "import sys; assert sys.version_info.major == 3" >nul 2>&1
+if errorlevel 1 goto python
+py -3 "%~dp0serve_studio.py"
+goto finished
+:python
+where python.exe >nul 2>&1
+if errorlevel 1 goto blender
+python -c "import sys; assert sys.version_info.major == 3" >nul 2>&1
+if errorlevel 1 goto blender
+python "%~dp0serve_studio.py"
+goto finished
+:blender
+where blender.exe >nul 2>&1
+if errorlevel 1 goto findblender
+blender --background --factory-startup --python-exit-code 1 --python "%~dp0serve_studio.py"
+goto finished
+:findblender
+for /d %%D in ("%ProgramFiles%\Blender Foundation\Blender*") do if exist "%%~fD\blender.exe" (
+  "%%~fD\blender.exe" --background --factory-startup --python-exit-code 1 --python "%~dp0serve_studio.py"
+  goto finished
 )
-where python >nul 2>&1
-if not errorlevel 1 (
-  python "%~dp0serve_studio.py"
-  goto done
-)
-where blender >nul 2>&1
-if not errorlevel 1 (
-  blender --background --factory-startup --python-exit-code 1 --python "%~dp0serve_studio.py"
-  goto done
-)
-for /d %%D in ("%ProgramFiles%\Blender Foundation\Blender*") do (
-  if exist "%%D\blender.exe" (
-    "%%D\blender.exe" --background --factory-startup --python-exit-code 1 --python "%~dp0serve_studio.py"
-    goto done
-  )
-)
-echo Python or Blender was not found. Open a terminal with Python 3 and run serve_studio.py.
+echo Python and Blender were not found in the usual locations.
+goto fallback
+:missing
+echo Some V5 files are missing. Pull the latest main branch in GitHub Desktop.
+goto fallback
+:finished
+if not errorlevel 1 goto done
+echo The local server stopped with an error.
+:fallback
+echo Opening the standalone application instead...
+if exist "%~dp0avian_anatomy_studio.html" start "" "%~dp0avian_anatomy_studio.html"
 :done
+echo.
+echo If the browser did not open, read the messages above.
 pause
+endlocal
