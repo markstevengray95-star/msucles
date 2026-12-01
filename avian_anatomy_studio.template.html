@@ -568,6 +568,7 @@
             "Phalanges": {type:"Foot bones",detail:"The bones of the toes contribute to balance and push-off."},
             "Femoral Head": {type:"Hip articulation",detail:"Rounded proximal femoral surface articulating with the acetabulum."},
             "Acetabulum": {type:"Hip socket",detail:"The hip socket receives the femoral head; the displayed pelvis is a simplified unilateral reconstruction."},
+            "Tracheal Tube": {type:"Insect respiration",detail:"Air-filled tracheae carry gases toward tissues. The leg model shows enlarged schematic branches; insect haemolymph is not depicted as vertebrate blood."},
             "Tibial Spine": {type:"Insect cuticle",detail:"Spines on a locust-like tibia help grip surfaces. The model is a schematic hind leg."},
             "Tarsus": {type:"Insect foot",detail:"Distal segmented foot ending in claws, rather than a vertebrate bone."},
             "Gill Arch": {type:"Fish respiratory support",detail:"Supports the gill filaments; the fish model is a generic bony fish."},
@@ -1550,7 +1551,7 @@
             });
             leverObjects.forEach(obj => { if(obj) obj.visible = isIsolated ? false : showLevers; });
             bloodObjects.forEach(obj => { if(obj) obj.visible = isIsolated ? false : (showBlood && showMuscles && !showXray); });
-            if (currentModel==='bird' && currentRig && currentRig.refreshVisuals) currentRig.refreshVisuals(targetName);
+            if (currentRig && currentRig.refreshVisuals) currentRig.refreshVisuals(targetName);
         }
 
         // --- PROCEDURAL BUILDERS ---
@@ -1573,7 +1574,7 @@
                 const t=i/segments,a=j/sides*Math.PI*2;
                 const [x,z,rx,rz]=profile(t,a);
                 p.push(x+rx*Math.cos(a),length*(.5-t),z+rz*Math.sin(a));uv.push(j/sides,t);
-                if(i<segments&&j<sides){const k=i*(sides+1)+j;indices.push(k,k+sides+1,k+1,k+1,k+sides+1,k+sides+2);}
+                if(i<segments&&j<sides){const k=i*(sides+1)+j;indices.push(k,k+1,k+sides+1,k+1,k+sides+2,k+sides+1);}
             }
             const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(indices);g.computeVertexNormals();return g;
         }
@@ -2041,16 +2042,24 @@
         function buildInsectLimb() {
             const masterGroup = new THREE.Group();
 
-            const coxa = tag(new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 1.5, 16), matExo), "Coxa / Trochanter");
-            coxa.position.set(0, 5, 0); masterGroup.add(coxa); boneObjects.push(coxa);
+            const coxa=detailOval(masterGroup,'Coxa / Trochanter',[0,5,0],[.78,.85,.62],matExo,boneObjects);
+            detailOval(masterGroup,'Coxa / Trochanter',[0,4.33,0],[.49,.44,.46],matExo,boneObjects);
 
             const femurGroup = new THREE.Group(); femurGroup.position.set(0, 4.5, 0); masterGroup.add(femurGroup);
             
-            const femurGeo = new THREE.CylinderGeometry(1.5, 0.8, 7, 16, 1, true); femurGeo.translate(0, -3.5, 0);
+            const femurGeo=sweptY(7,(t,a)=>{
+                const r=.38+.94*Math.pow(Math.sin(Math.PI*t),.7)*(1-.38*t);
+                const rib=1+.035*Math.cos(6*a)+.022*Math.sin(t*33);
+                return [0,.10*Math.sin(Math.PI*t),r*rib,r*.77*rib];
+            },56,32);femurGeo.translate(0,-3.5,0);
             const femur = tag(new THREE.Mesh(femurGeo, matExo), "Femur Exoskeleton"); femurGroup.add(femur); boneObjects.push(femur);
 
-            const apodeme = tag(new THREE.Mesh(new THREE.PlaneGeometry(0.3, 6), matTendon), "Apodeme");
-            apodeme.position.set(0, -3.5, 0); femurGroup.add(apodeme); connObjects.push(apodeme);
+            const apodeme=detailedMesh(femurGroup,sweptY(5.8,t=>[0,0,.10+.10*Math.sin(Math.PI*t),.045],32,12),matTendon,'Apodeme',connObjects);
+            apodeme.position.set(0,-3.4,0);
+            for(const sign of [-1,1])for(let k=0;k<5;k++){
+                const y=-1.05-k*.89;
+                detailTube(femurGroup,'Femur Exoskeleton',[[sign*.65,y,.38],[sign*.92,y-.19,.15],[sign*.71,y-.36,-.30]],.044,matExo,boneObjects);
+            }
 
             const kneeGroup = new THREE.Group(); kneeGroup.position.set(0, -7, 0); femurGroup.add(kneeGroup);
             
@@ -2058,17 +2067,35 @@
             resilin.position.set(0, 0, 0.5); kneeGroup.add(resilin); connObjects.push(resilin);
 
             const tibiaGroup = new THREE.Group(); kneeGroup.add(tibiaGroup);
-            const tibia = tag(new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.1, 8, 8), matExo), "Tibia (Insect)");
-            tibia.position.set(0, -4, 0); tibiaGroup.add(tibia); boneObjects.push(tibia);
+            const tibia=detailedMesh(tibiaGroup,sweptY(8,(t,a)=>[.06*Math.sin(t*Math.PI),0,(.28-.15*t)*(1+.08*Math.cos(a*4)),.24-.12*t],44,20),matExo,'Tibia (Insect)',boneObjects);tibia.position.y=-4;
+            for(const side of [-1,1])for(let j=0;j<9;j++){
+                const t=(j+1)/11,y=-8*t,r=.28-.15*t;
+                const g=new THREE.ConeGeometry(.065,.42-.09*t,10);const m=detailedMesh(tibiaGroup,g,matExo,'Tibial Spine',boneObjects);
+                m.position.set(side*(r+.10),y-.10,.05);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(side*.8,-.6,0).normalize());
+            }
 
-            const clawGrp = new THREE.Group(); clawGrp.position.set(0, -8.2, 0); tibiaGroup.add(clawGrp);
-            const clawGeo = new THREE.ConeGeometry(0.08, 0.4, 8); clawGeo.translate(0, -0.2, 0);
-            const claw1 = tag(new THREE.Mesh(clawGeo, matExo), "Tarsal Claws"); claw1.rotation.z = Math.PI/4;
-            const claw2 = tag(new THREE.Mesh(clawGeo, matExo), "Tarsal Claws"); claw2.rotation.z = -Math.PI/4;
-            clawGrp.add(claw1, claw2); boneObjects.push(claw1, claw2);
+            const tarsus=new THREE.Group();tarsus.position.set(0,-8,0);tibiaGroup.add(tarsus);
+            for(let j=0;j<3;j++){
+                detailOval(tarsus,'Tarsus',[0,-.19-j*.33,.06*j],[.15-j*.025,.20,.13-j*.02],matExo,boneObjects);
+            }
+            const clawGrp = new THREE.Group(); clawGrp.position.set(0, -1.04, .12); tarsus.add(clawGrp);
+            for(const side of [-1,1])detailTube(clawGrp,'Tarsal Claws',[[side*.07,0,0],[side*.16,-.13,.02],[side*.13,-.29,.09],[side*.05,-.33,.14]],.035,matExo,boneObjects);
 
             const extensor = new AnatomicalMuscle(masterGroup, 1.0, 0xbe123c, "Extensor Muscle (Bipennate)", 'fast');
             const flexor = new AnatomicalMuscle(masterGroup, 0.5, 0xbe123c, "Flexor Muscle", 'fast');
+            // Insects have haemolymph and tracheae, not a vertebrate arterial/capillary network.
+            const insectMuscles=[extensor,flexor];
+            const trachealMat=new THREE.MeshPhysicalMaterial({color:0xdee5cf,roughness:.8,transparent:true,opacity:.62,depthWrite:false,clippingPlanes:clipArr});
+            const trachealParts=[];
+            for(const side of [-1,1]){
+                const main=detailTube(femurGroup,'Tracheal Tube',[[side*.62,-.3,-.25],[side*.82,-2.2,-.18],[side*.68,-4.1,-.25],[side*.40,-6.4,-.12]],.045,trachealMat,null);trachealParts.push(main);
+                for(let j=0;j<4;j++){const y=-1.1-j*1.3;trachealParts.push(detailTube(femurGroup,'Tracheal Tube',[[side*.66,y,-.23],[side*.38,y-.18,-.06],[side*.17,y-.37,.12]],.022,trachealMat,null));}
+            }
+            function refreshVisuals(target){
+                const visible=!showXray&&!isIsolated&&showConn;
+                trachealParts.forEach(p=>p.visible=visible||(isIsolated&&target==='Tracheal Tube'));
+                insectMuscles.forEach(m=>{m.vascularShell.visible=false;m.bloodGrp.visible=false;m.matCapillary.opacity=0;});
+            }
 
             const fulcrum = createLeverMarker('fulcrum'); masterGroup.add(fulcrum);
             const effort = createLeverMarker('effort'); masterGroup.add(effort);
@@ -2133,7 +2160,7 @@
                 }
             };
 
-            return { group: masterGroup, update };
+            return { group: masterGroup, update, refreshVisuals,visualMaterials:[trachealMat] };
         }
 
         function buildBirdLimb() {
