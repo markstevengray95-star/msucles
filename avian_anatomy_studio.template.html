@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Avian Anatomy Studio V20.2 | AQA Science</title>
+    <title>Avian Anatomy Studio V20.3 | AQA Science</title>
 <script id="avianMeshLibrary" type="application/json">__AVIAN_MESH_LIBRARY__</script>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -78,7 +78,7 @@
 
     <div id="canvas-container"></div>
     <div id="tooltip"></div>
-    <aside id="humanWorkspace" aria-label="Human anatomy controls"><div class="text-lg font-bold text-teal-100">Human anatomy · V20.2</div><div class="text-xs text-slate-400">Drag to rotate · scroll to zoom · click a structure</div><div id="humanQuick"><button data-human-view="overview">Overview</button><button data-human-view="skeleton">Skeleton</button><button data-human-view="muscles">Muscles</button><button data-human-view="organs">Organs</button><button data-human-view="blood">Blood vessels</button><button data-human-view="nerves">Nerves</button></div><div id="humanWorkspaceContent"></div><button id="humanViewOnly">Full-screen model view</button><button id="humanExit" class="mt-2 rounded bg-slate-700 p-2 text-sm">Return to animal models</button></aside>
+    <aside id="humanWorkspace" aria-label="Human anatomy controls"><div class="text-lg font-bold text-teal-100">Human anatomy · V20.3</div><div class="text-xs text-slate-400">Drag to rotate · scroll to zoom · click a structure</div><div id="humanQuick"><button data-human-view="overview">Overview</button><button data-human-view="skeleton">Skeleton</button><button data-human-view="muscles">Muscles</button><button data-human-view="organs">Organs</button><button data-human-view="blood">Blood vessels</button><button data-human-view="nerves">Nerves</button></div><div id="humanWorkspaceContent"></div><button id="humanViewOnly">Full-screen model view</button><button id="humanExit" class="mt-2 rounded bg-slate-700 p-2 text-sm">Return to animal models</button></aside>
     <button id="humanReturnControls">Show anatomy controls</button>
 
     <div id="fiberLegend" class="absolute left-6 top-1/4 glass-panel p-4 rounded-xl w-64 pointer-events-none transition-opacity duration-300 opacity-0 z-40">
@@ -318,7 +318,7 @@
 <div id="humanStructureRow"><label for="humanStructure">Select a structure</label><select id="humanStructure" class="w-full rounded bg-slate-800 p-1"><option value="">Choose a structure</option></select></div>
 <label class="flex items-center gap-2"><input id="humanIsolate" type="checkbox"> Isolate selected structure</label><label class="flex items-center gap-2"><input id="humanLabels" type="checkbox" checked> Selected structure label</label><label class="flex items-center gap-2"><input id="humanAnimate" type="checkbox" checked> Animate heart, breathing and flow</label>
 <div class="flex gap-1"><button id="humanGuide" class="flex-1 rounded bg-slate-700 px-2 py-1.5">Guided dissection</button><button id="humanQuiz" class="flex-1 rounded bg-teal-800 px-2 py-1.5">Identify structures</button></div>
-<div id="humanInfo" class="rounded bg-slate-800 p-2 text-teal-100 leading-relaxed"></div>
+<div id="humanBloodLegend" class="hidden rounded bg-slate-800 p-2 space-y-1 text-xs"><div class="font-semibold text-slate-100">Circulation key</div><div><span style="color:#ff8275">●</span> Oxygen-rich blood &nbsp; <span style="color:#88baff">●</span> Oxygen-poor blood</div><div>Moving bright particles show the direction of blood flow. Blue is a teaching convention; blood is never blue.</div><label class="flex items-center gap-2"><input id="humanFadeOrgans" type="checkbox" checked> Fade organs in blood vessel view</label><div class="text-slate-400">Representative vessels and exchange beds; not a clinical scan or a complete capillary atlas.</div></div><div id="humanInfo" class="rounded bg-slate-800 p-2 text-teal-100 leading-relaxed"></div>
 <div id="humanGuideControls" class="hidden space-y-1"><div id="humanGuideText"></div><div class="flex gap-1"><button id="humanPrev" class="flex-1 rounded bg-slate-700 p-1.5">Previous</button><button id="humanNext" class="flex-1 rounded bg-slate-700 p-1.5">Next</button></div></div>
 <div id="humanQuizControls" class="hidden space-y-1"><div id="humanQuestion"></div><div id="humanChoices" class="space-y-1"></div><div id="humanFeedback" role="status"></div><button id="humanQuizNext" class="w-full rounded bg-slate-700 p-1.5" disabled>Next question</button></div>
 <div class="text-[10px] text-slate-400">Simplified adult teaching anatomy; representative major structures, not a clinical scan or an exhaustive anatomical atlas. Anatomical right is on the viewer’s left in front view.</div>
@@ -4215,7 +4215,8 @@
           ['muscles','arms','Inspect major limb muscles and the bones to which they attach. Compare antagonistic muscle groups.'],
           ['organs','chest','Explore lungs, heart and diaphragm. Observe the magnified heartbeat and breathing movement.'],
           ['organs','abdomen','Identify the liver, stomach, intestines and kidneys. Their functions differ but contribute to homeostasis.'],
-          ['blood','all','Follow major arterial and venous routes. Blue is a conventional representation of oxygen-poor systemic blood, not its actual colour.'],
+          ['blood','chest','Follow the pulmonary arteries to the lung exchange vessels and the pulmonary veins back to the heart. Blue indicates oxygen-poor blood, not its actual colour.'],
+          ['blood','all','Follow the aorta through the systemic circulation to the limbs and organs, then follow the venous return.'],
           ['nerves','all','Follow the brain, spinal cord and representative peripheral nerves.']
         ];
         const humanQuestions=[
@@ -4249,7 +4250,7 @@
           if(learning.mode!=='human')return;
           humanState.guide=-1;humanState.quiz=-1;humanState.score=0;humanState.answered=false;humanState.view='front';
           lid('learningTitle').textContent='Human anatomy explorer';lid('learningBody').textContent='Explore major structures from head to foot. Select systems, rotate the model, focus on a body region or test your anatomical knowledge.';
-          lid('humanGuideControls').classList.add('hidden');lid('humanQuizControls').classList.add('hidden');lid('humanLabels').checked=true;lid('humanAnimate').checked=true;lid('humanIsolate').checked=false;lid('humanSection').checked=false;lid('humanSectionDepth').value=40;lid('humanSkinOpacity').value=90;lid('humanMuscleDetail').value='surface';lid('humanLighting').value='studio';lid('humanStructure').disabled=false;lid('humanLabels').disabled=false;lid('humanStructureRow').classList.remove('hidden');
+          lid('humanGuideControls').classList.add('hidden');lid('humanQuizControls').classList.add('hidden');lid('humanLabels').checked=true;lid('humanAnimate').checked=true;lid('humanIsolate').checked=false;lid('humanSection').checked=false;lid('humanSectionDepth').value=40;lid('humanSkinOpacity').value=90;lid('humanMuscleDetail').value='surface';lid('humanLighting').value='studio';lid('humanFadeOrgans').checked=true;lid('humanStructure').disabled=false;lid('humanLabels').disabled=false;lid('humanStructureRow').classList.remove('hidden');
           if(learning.lab){scene.remove(learning.lab.group);learning.lab.dispose();}
           learning.lab=buildHumanAtlas();scene.add(learning.lab.group);
           const select=lid('humanStructure');lid('humanStructureRow').classList.remove('hidden');select.replaceChildren();const first=document.createElement('option');first.value='';first.textContent='Choose a structure';select.appendChild(first);
@@ -4461,14 +4462,58 @@
           const cerebellum=E('cerebellum','Cerebellum','organs','head','Coordinates movement and contributes to balance.',[0,6.21,-.42]);group.add(cerebellum);for(const sign of [-1,1])sculpt(cerebellum,'human_brain',[sign*.23,6.24,-.41],[.31,.24,.28],brainMat);
           const colon=E('colon','Large intestine','organs','abdomen','Absorbs water and forms faeces.',[0,-.55,.41]);tube(colon,[[-.88,-.81,.42],[-.90,.36,.42],[-.73,.62,.46],[.73,.62,.46],[.91,.35,.42],[.89,-.62,.43],[.35,-.87,.37],[0,-1.04,.22]],.15,stomachMat);
           const bladder=E('bladder','Urinary bladder','organs','abdomen','Stores urine before excretion.',[0,-.96,.35]);oval(bladder,[0,-.95,.35],[.35,.30,.25],pink);
-          // Main systemic and pulmonary routes are simplified, not a capillary atlas.
-          const aorta=E('aorta','Aorta','blood','chest','Main artery carrying systemic blood from the left ventricle.',[.05,3.9,.28]);const routes=[];
-          function vessel(g,pts,r,m){const t=tube(g,pts,r,m);routes.push({curve:t.curve,mat:m});return t;}
-          vessel(aorta,[[.23,3.6,.48],[.18,4.25,.19],[-.13,4.45,-.02],[-.25,3.6,-.42],[-.23,.1,-.35],[0,-.65,-.12]],.095,artery);
-          const cava=E('cava','Vena cava','blood','chest','Returns systemic venous blood to the right atrium.',[-.23,3.2,-.2]);vessel(cava,[[.24,-.6,-.26],[.32,1,-.40],[.32,2.65,-.35],[-.08,3.36,.22]],.105,vein);vessel(cava,[[-.08,5.7,.01],[-.22,4.5,.05],[-.08,3.36,.22]],.075,vein);
-          const pulmonary=E('pulmonary','Pulmonary vessels','blood','chest','Pulmonary arteries carry oxygen-poor blood to lungs; pulmonary veins return oxygen-rich blood.',[0,3.95,.4]);for(const sign of [-1,1]){vessel(pulmonary,[[.18,3.49,.45],[0,3.98,.25],[sign*.80,3.70,.20]],.065,vein);vessel(pulmonary,[[sign*.80,3.50,.32],[sign*.36,3.31,.40],[.38,3.35,.50]],.052,artery);}
-          const arteries=E('arteries','Major systemic arteries','blood','all','Carry blood away from the heart to organs and limbs.',[0,0,0]),veins=E('veins','Major systemic veins','blood','all','Return blood towards the heart.',[0,0,0]);
-          for(const sign of [-1,1]){vessel(arteries,[[0,4.4,.1],[sign*1.45,4.31,.12],[sign*2.26,2.08,.12],[sign*2.82,.03,.12]],.045,artery);vessel(veins,[[sign*2.82,.03,-.12],[sign*2.26,2.08,-.12],[sign*1.45,4.31,-.12],[0,4.4,-.1]],.046,vein);vessel(arteries,[[0,-.65,-.1],[sign*.62,-1.03,.15],[sign*.78,-4,.17],[sign*.78,-7.4,.17]],.060,artery);vessel(veins,[[sign*.9,-7.4,-.1],[sign*.90,-4,-.1],[sign*.72,-1,-.14],[0,-.60,-.26]],.062,vein);vessel(arteries,[[0,4.4,.1],[sign*.23,5.4,.12],[sign*.26,6.5,.12]],.047,artery);}
+          // Representative systemic and pulmonary vascular atlas. Routes are ordered in flow direction.
+          const routes=[];
+          function vessel(g,pts,r,m){const t=tube(g,pts,r,m);routes.push({curve:t.curve,mat:m,owner:g,radius:r});return t;}
+          const aorta=E('aorta','Aorta','blood','chest','Carries oxygen-rich blood from the left ventricle into the systemic circulation.',[.05,3.9,.28]);
+          vessel(aorta,[[.23,3.6,.48],[.18,4.25,.19],[-.13,4.45,-.02],[-.25,3.6,-.42],[-.23,.1,-.35],[0,-.65,-.12]],.108,artery);
+          const cava=E('cava','Vena cava','blood','chest','The superior and inferior venae cavae return oxygen-poor systemic blood to the right atrium.',[-.23,3.2,-.2]);
+          vessel(cava,[[.24,-.6,-.26],[.32,1,-.40],[.32,2.65,-.35],[-.08,3.36,.22]],.108,vein);
+          vessel(cava,[[-.08,5.7,.01],[-.22,4.5,.05],[-.08,3.36,.22]],.082,vein);
+          const pulmonary=E('pulmonary','Pulmonary vessels','blood','chest','Pulmonary arteries carry oxygen-poor blood away from the right ventricle; pulmonary veins carry oxygen-rich blood to the left atrium.',[0,3.95,.4]);
+          const lungBed=E('lungBed','Pulmonary exchange vessels','blood','chest','Representative small vessels around lung exchange surfaces. Oxygen enters blood and carbon dioxide leaves it across the alveolar walls.',[0,3.45,.35]);
+          const carotid=E('carotid','Carotid arteries','blood','head','Supply oxygen-rich blood to the head and brain.',[0,5.65,.18]);
+          const jugular=E('jugular','Jugular veins','blood','head','Return venous blood from the head towards the superior vena cava.',[0,5.65,-.08]);
+          const renal=E('renalVessels','Renal vessels','blood','abdomen','Renal arteries supply the kidneys; renal veins return filtered blood to the vena cava.',[0,.52,-.25]);
+          const armArteries=E('arteries','Upper limb arteries','blood','arms','Subclavian, axillary, brachial, radial and ulnar routes supply the arms and hands.',[1.9,2.8,.25]);
+          const armVeins=E('veins','Upper limb veins','blood','arms','Representative deep veins return blood from the arms to the superior vena cava.',[1.9,2.8,-.12]);
+          const legArteries=E('legArteries','Iliac and lower limb arteries','blood','legs','Iliac, femoral, popliteal and tibial routes supply the legs and feet.',[.72,-3,.19]);
+          const legVeins=E('legVeins','Lower limb veins','blood','legs','Deep veins return blood through the iliac veins to the inferior vena cava.',[.9,-3,-.1]);
+          const hepatic=E('hepaticVessels','Hepatic vessels','blood','abdomen','Hepatic arterial blood supplies the liver and hepatic veins drain into the inferior vena cava. The portal system is shown separately.',[-.4,1.5,.15]);
+          const portal=E('portalVein','Hepatic portal vein','blood','abdomen','Carries nutrient-rich venous blood from the digestive organs to the liver before it returns to the general circulation.',[-.30,.85,.48]);
+          const mesenteric=E('mesenteric','Mesenteric arteries','blood','abdomen','Supply the intestines with oxygen-rich blood.',[0,.12,.48]);
+          const coronary=E('coronary','Coronary vessels','blood','chest','Coronary arteries supply the heart muscle; cardiac veins drain towards the right atrium.',[.28,3.1,.92]);
+          vessel(coronary,[[.23,3.62,.48],[.13,3.49,.88],[.29,3.20,.95],[.49,2.82,.79]],.035,artery);
+          vessel(coronary,[[.16,2.81,.82],[-.04,3.13,.84],[-.08,3.36,.22]],.029,vein);
+          vessel(hepatic,[[-.23,1.72,-.35],[-.34,1.59,.07],[-.76,1.48,.40]],.045,artery);
+          vessel(hepatic,[[-.68,1.62,.26],[-.15,1.82,-.04],[.32,2.10,-.38]],.054,vein);
+          vessel(portal,[[.35,-.10,.50],[.04,.47,.48],[-.25,.91,.43],[-.43,1.40,.35]],.054,vein);
+          vessel(mesenteric,[[-.23,1.02,-.35],[-.1,.7,.16],[0,.37,.49],[.24,-.28,.55]],.043,artery);
+          for(const sign of [-1,1]){
+            const sx=x=>sign*x;
+            vessel(pulmonary,[[.18,3.49,.45],[0,3.98,.25],[sx(.68),3.70,.26]],.073,vein);
+            vessel(pulmonary,[[sx(.68),3.50,.38],[sx(.36),3.31,.40],[.38,3.35,.50]],.058,artery);
+            // Each branch depicts an exchange route, not an individual alveolus.
+            for(const [dx,dy] of [[.38,.63],[.48,.13],[.29,-.61]]){
+              const mid=[sx(.69+dx),3.60+dy,.42];
+              vessel(lungBed,[[sx(.68),3.70,.26],[sx(.92),3.72+dy*.55,.31],mid],.028,vein);
+              vessel(lungBed,[mid,[sx(.95),3.47+dy*.45,.49],[sx(.68),3.50,.38]],.025,artery);
+            }
+            vessel(carotid,[[0,4.40,.1],[sx(.23),5.4,.12],[sx(.26),6.5,.12],[sx(.36),6.88,.20]],.052,artery);
+            vessel(jugular,[[sx(.43),6.76,-.02],[sx(.34),5.78,-.02],[sx(.28),4.86,-.04],[-.22,4.5,.05]],.056,vein);
+            vessel(renal,[[-.23,.64,-.35],[sx(.44),.59,-.22],[sx(.68),.52,-.20]],.042,artery);
+            vessel(renal,[[sx(.68),.43,-.20],[sx(.42),.43,-.34],[.30,.63,-.39]],.045,vein);
+            vessel(armArteries,[[0,4.40,.10],[sx(1.45),4.31,.12],[sx(2.26),2.08,.16]],.055,artery);
+            for(const [offset,z] of [[-.10,.13],[.11,.22]]){
+              vessel(armArteries,[[sx(2.26),2.08,.16],[sx(2.58+offset),1.15,z],[sx(2.82+offset),.03,z],[sx(2.83),-.42,.10]],.030,artery);
+              vessel(armVeins,[[sx(2.83),-.42,-.08],[sx(2.62+offset),1.12,-z],[sx(2.26),2.08,-.12]],.031,vein);
+            }
+            vessel(armVeins,[[sx(2.26),2.08,-.12],[sx(1.45),4.31,-.12],[0,4.4,-.1],[-.22,4.5,.05]],.056,vein);
+            vessel(legArteries,[[0,-.65,-.12],[sx(.62),-1.03,.15],[sx(.78),-3.6,.17],[sx(.78),-4.02,-.08]],.067,artery);
+            vessel(legArteries,[[sx(.78),-4.02,-.08],[sx(.69),-5.6,.16],[sx(.72),-7.3,.18],[sx(.77),-7.52,.64]],.039,artery);
+            vessel(legArteries,[[sx(.78),-4.02,-.08],[sx(.92),-5.5,-.17],[sx(.90),-7.25,-.10]],.034,artery);
+            vessel(legVeins,[[sx(.82),-7.49,.48],[sx(.91),-6.2,-.12],[sx(.90),-4,-.1],[sx(.72),-1,-.14],[.24,-.60,-.26]],.064,vein);
+          }
           const cord=E('cord','Spinal cord','nerves','chest','Transmits signals between the brain and peripheral nervous system.',[0,2.8,-.55]);tube(cord,[[0,6.25,-.30],[0,5.35,-.48],[0,3.1,-.55],[0,.50,-.45]],.105,nerve);
           const peripheral=E('peripheral','Peripheral nerves','nerves','all','Carry sensory and motor signals between the CNS and tissues.',[0,0,0]);for(const sign of [-1,1]){tube(peripheral,[[0,4.8,-.52],[sign*.75,4.42,-.30],[sign*1.65,4.15,-.20],[sign*2.36,2.05,-.18],[sign*2.84,0,-.1]],.048,nerve);tube(peripheral,[[0,.75,-.45],[sign*.49,-.25,-.36],[sign*.72,-1.5,-.40],[sign*.78,-4,-.37],[sign*.78,-7.4,-.18]],.058,nerve);for(let i=0;i<10;i++)tube(peripheral,[[0,4.1-i*.31,-.55],[sign*.45,4.0-i*.31,-.48],[sign*1.10,3.9-i*.31,-.15]],.028,nerve);}
           // External silhouette, neutral simplified adult body.
@@ -4479,7 +4524,9 @@
           const torso=new THREE.BufferGeometry();torso.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));torso.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));torso.setIndex(idx);torso.computeVertexNormals();mesh(exterior,torso,skin);
           for(const sign of [-1,1]){spindle(exterior,[sign*1.55,4.47,0],[sign*2.36,2.03,0],.48,.46,skin);spindle(exterior,[sign*2.36,2.10,0],[sign*2.85,.02,0],.30,.32,skin);oval(exterior,[sign*2.85,-.33,0],[.30,.34,.19],skin);for(let i=0;i<5;i++){const x=sign*(2.63+i*.12),len=[.24,.39,.43,.38,.23][i];spindle(exterior,[x,-.48,0],[x+sign*(i===4?.14:0),-.48-len,0],.059,.073,skin);}spindle(exterior,[sign*.65,-.68,0],[sign*.78,-4.0,0],.61,.58,skin);spindle(exterior,[sign*.78,-3.98,0],[sign*.78,-7.4,0],.40,.39,skin);oval(exterior,[sign*.78,-7.52,.35],[.39,.22,.70],skin);}
           // Flow tracers are attached to their system and not shown when vessels are hidden.
-          const dots=new THREE.Group();layers.blood.add(dots);const tracerGeo=new THREE.SphereGeometry(.055,10,8),tracers=[];for(const r of routes)for(let i=0;i<3;i++){const o=mesh(dots,tracerGeo,r.mat);tracers.push({o,curve:r.curve,phase:i/3});}
+          const dots=new THREE.Group();layers.blood.add(dots);const tracerGeo=new THREE.SphereGeometry(1,10,8),tracers=[];
+          const oxygenDot=new THREE.MeshBasicMaterial({color:0xffc5ad}),poorDot=new THREE.MeshBasicMaterial({color:0xc0dcff});mats.add(oxygenDot);mats.add(poorDot);
+          for(const r of routes){const length=r.curve.getLength(),count=Math.max(1,Math.min(8,Math.ceil(length/1.3)));for(let i=0;i<count;i++){const o=mesh(dots,tracerGeo,r.mat===artery?oxygenDot:poorDot);o.scale.setScalar(Math.max(.028,r.radius*1.15));tracers.push({o,curve:r.curve,owner:r.owner,phase:i/count,speed:(r.radius<.035?.38:.86)/Math.max(.2,length)});}}
           const marker=mesh(group,new THREE.TorusGeometry(.22,.025,8,24),highlight);marker.visible=false;
           const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128;const ctx=canvas.getContext('2d'),tex=new THREE.CanvasTexture(canvas);textures.add(tex);const sm=new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false});mats.add(sm);const selectedLabel=new THREE.Sprite(sm);selectedLabel.scale.set(2.8,.7,1);selectedLabel.visible=false;group.add(selectedLabel);
           const atlasFill=new THREE.HemisphereLight(0xf7f2df,0x394251,.55);group.add(atlasFill);const atlasRim=new THREE.DirectionalLight(0xc9e3ff,.62);atlasRim.position.set(-5,7,-6);group.add(atlasRim);const atlasSide=new THREE.DirectionalLight(0xffe9d0,.50);atlasSide.position.set(6,3,4);group.add(atlasSide);
@@ -4493,13 +4540,16 @@
               const muscleVisible=entry.layer!=='muscles'||id===key||detail==='all'||(detail==='surface'?!deepMuscles.has(id):deepMuscles.has(id));
               entry.g.visible=(!isolate||key===id)&&muscleVisible&&(!['brain','cerebellum'].includes(id)||lid('humanOrgans').checked||lid('humanNerves').checked);
             }
-            dots.visible=!isolate&&lid('humanAnimate').checked;
+            lid('humanBloodLegend').classList.toggle('hidden',!layers.blood.visible);
+            const fade=lid('humanPreset').value==='blood'&&lid('humanFadeOrgans').checked&&!isolate;
+            for(const m of [pink,heartMat,liverMat,stomachMat,gut,brainMat,cart,tendon]){const opacity=fade?.23:1;if(m.opacity!==opacity){m.opacity=opacity;m.transparent=fade;m.depthWrite=!fade;m.needsUpdate=true;}}
+            dots.visible=lid('humanAnimate').checked;for(const r of tracers)r.o.visible=r.owner.visible;
             if(key!==selected){for(const [o,m] of original)o.material=m;if(e)e.g.traverse(o=>{if(o.isMesh)o.material=highlight;});selected=key;
               ctx.clearRect(0,0,512,128);ctx.fillStyle='#162331';ctx.fillRect(0,0,512,128);ctx.fillStyle='#f3f6f8';ctx.font='bold 39px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(e?e.name:'',256,64,490);tex.needsUpdate=true;}
             marker.visible=!!e&&e.g.visible&&(layers[e.layer].visible||(['brain','cerebellum'].includes(key)&&lid('humanNerves').checked));selectedLabel.visible=marker.visible&&lid('humanLabels').checked;
             if(e){marker.position.copy(e.at);marker.position.z+=.8;selectedLabel.position.copy(e.at);selectedLabel.position.y+=.7;selectedLabel.position.z+=1;}
           }
-          function update(delta){refresh();if(lid('humanAnimate').checked)t+=Math.min(.05,Math.max(0,delta));const beat=1+.055*Math.pow(Math.max(0,Math.sin(t*7.5)),5),breath=1+.045*Math.sin(t*1.9);heartBeat.scale.set(beat,beat,beat);for(const o of lungParts)o.scale.set(.65*breath,1.13*breath,.55*breath);diaphragmMesh.position.y=2.23-.10*Math.sin(t*1.9);for(const r of tracers)r.o.position.copy(r.curve.getPointAt((r.phase+t*.22)%1));}
+          function update(delta){refresh();if(lid('humanAnimate').checked)t+=Math.min(.05,Math.max(0,delta));const beat=1+.055*Math.pow(Math.max(0,Math.sin(t*7.5)),5),breath=1+.045*Math.sin(t*1.9);heartBeat.scale.set(beat,beat,beat);for(const o of lungParts)o.scale.set(.65*breath,1.13*breath,.55*breath);diaphragmMesh.position.y=2.23-.10*Math.sin(t*1.9);for(const r of tracers)r.o.position.copy(r.curve.getPointAt((r.phase+t*r.speed)%1));}
           return {group,entries,refresh,update,dispose(){geos.forEach(g=>g.dispose());mats.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());}};
         }
         function buildHbLab(){
