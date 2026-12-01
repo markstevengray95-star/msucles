@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Avian Anatomy Studio V10 | AQA Science</title>
+    <title>Avian Anatomy Studio V11 | AQA Science</title>
 <script id="avianMeshLibrary" type="application/json">__AVIAN_MESH_LIBRARY__</script>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -244,6 +244,16 @@
                     </label>
                 </div>
 
+                <div id="comparativeVisualControls" class="hidden border-t border-slate-700/50 pt-2 text-[11px]">
+                    <label for="comparativeView" class="block text-slate-400 uppercase tracking-wider mb-1">Anatomy exploration</label>
+                    <select id="comparativeView" class="w-full rounded bg-slate-800 border border-slate-600 px-2 py-1.5 text-slate-100">
+                        <option value="anatomy">Internal anatomy / manual layers</option>
+                        <option value="external">External appearance</option>
+                        <option value="respiration">Gas exchange / oxygen delivery</option>
+                    </select>
+                    <div id="comparativeNote" class="mt-1 leading-relaxed text-slate-300"></div>
+                    <label id="comparativeFlowRow" class="hidden mt-2 items-center gap-2"><input id="comparativeFlow" type="checkbox" checked class="accent-sky-400"> Animated flow tracers</label>
+                </div>
                 <div id="avianVisualControls" class="hidden border-t border-slate-700/50 pt-2">
                     <div class="flex flex-wrap items-center gap-3 text-[11px]">
                         <label class="flex items-center gap-1.5 cursor-pointer"><input id="avianFeathers" type="checkbox" checked class="accent-amber-500"> Feather layer</label>
@@ -564,6 +574,17 @@
             "Right Ventricle": {type:"Heart chamber",detail:"Pumps lower-oxygen blood into the pulmonary arteries toward the lungs."},
             "Left Atrium": {type:"Heart chamber",detail:"Receives oxygenated blood returning from the lungs through pulmonary veins."},
             "Left Ventricle": {type:"Heart chamber",detail:"Thick muscular ventricle pumping oxygenated blood into the systemic circulation."},
+            "Fish Skin": {type:"External body",detail:"The flexible skin covers the swimming musculature. Scale patterns are illustrative, not a species identification."},
+            "Snake Skin": {type:"External body",detail:"Overlapping scales protect the flexible body. The displayed short body is a teaching model, not a count of a real snake's vertebrae."},
+            "Limb Skin": {type:"External soft tissue",detail:"A schematic skin envelope for the single articulated mammalian limb."},
+            "Right Lung (Snake)": {type:"Respiratory organ",detail:"In many snakes the right lung is elongated and the left is reduced or absent; anatomy varies by species."},
+            "Trachea (Snake)": {type:"Respiratory airway",detail:"Conducts air toward the elongated lung. The model illustrates tidal ventilation."},
+            "Fish Atrium": {type:"Heart chamber",detail:"Receives oxygen-poor venous blood before it enters the ventricle."},
+            "Fish Ventricle": {type:"Heart chamber",detail:"Pumps blood toward the gills, after which oxygenated blood flows to the body in a single circuit."},
+            "Gill Water Flow": {type:"Ventilation",detail:"Water enters the mouth and passes over the gill surfaces before leaving beneath the operculum."},
+            "Systemic Artery": {type:"Blood vessel",detail:"Carries blood toward the body's tissues. Red denotes oxygen-rich blood in this illustration."},
+            "Systemic Vein": {type:"Blood vessel",detail:"Returns blood toward the heart. Blue denotes oxygen-poor blood, not its actual colour."},
+            "Gill Circulation": {type:"Blood vessel",detail:"In fish, oxygen-poor blood from the heart passes through the gills and gains oxygen before travelling to the body."},
             "Fibula": {type:"Lower-leg bone",detail:"The slender lateral bone contributes to ankle stability and provides muscle attachment sites."},
             "Phalanges": {type:"Foot bones",detail:"The bones of the toes contribute to balance and push-off."},
             "Femoral Head": {type:"Hip articulation",detail:"Rounded proximal femoral surface articulating with the acetabulum."},
@@ -1602,6 +1623,60 @@
             return wrapper;
         }
 
+        // V11: shared dynamic surface and educational flow helpers.
+        function comparativeMode(){return document.getElementById('comparativeView').value;}
+        function setComparativeNote(value){const el=document.getElementById('comparativeNote');if(el.textContent!==value)el.textContent=value;}
+        function hideComparativeInternals(keepBones=false){
+            if(!keepBones)boneObjects.forEach(o=>o.visible=false);
+            [...connObjects,...muscleObjects,...synovialObjects,...leverObjects,...bloodObjects].forEach(o=>o.visible=false);
+        }
+        function scaledSkinTexture(kind){
+            const c=document.createElement('canvas');c.width=512;c.height=256;const ctx=c.getContext('2d');
+            ctx.fillStyle=kind==='snake'?'#8d8b72':'#b5bcc0';ctx.fillRect(0,0,c.width,c.height);
+            const dx=kind==='snake'?26:34,dy=kind==='snake'?23:27;
+            for(let y=-dy,row=0;y<c.height+dy;y+=dy,row++)for(let x=-dx,col=0;x<c.width+dx;x+=dx,col++){
+                const cx=x+(row%2)*dx/2,light=kind==='snake'?110+Math.round(28*Math.sin(row*1.2+col*1.7)):160+Math.round(21*Math.sin(row*.8+col*1.2));
+                ctx.fillStyle='rgb('+light+','+light+','+light+')';ctx.strokeStyle='rgba(32,38,30,.55)';ctx.lineWidth=1.5;
+                ctx.beginPath();ctx.moveTo(cx-dx*.49,y);ctx.quadraticCurveTo(cx,y-dy*.58,cx+dx*.49,y);ctx.quadraticCurveTo(cx+dx*.33,y+dy*.62,cx,y+dy*.68);ctx.quadraticCurveTo(cx-dx*.33,y+dy*.62,cx-dx*.49,y);ctx.closePath();ctx.fill();ctx.stroke();
+            }
+            const tex=new THREE.CanvasTexture(c);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(1,2);return tex;
+        }
+        function dynamicBody(parent,name,material,segments,segLen,profile,offsetY=0){
+            const rings=segments.length*9,sides=32,p=new Float32Array((rings+1)*(sides+1)*3),uv=[],idx=[];
+            for(let i=0;i<=rings;i++)for(let j=0;j<=sides;j++){
+                uv.push(j/sides,i/rings);
+                if(i<rings&&j<sides){const k=i*(sides+1)+j;idx.push(k,k+sides+1,k+1,k+1,k+sides+1,k+sides+2);}
+            }
+            const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3).setUsage(THREE.DynamicDrawUsage));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);
+            const m=detailedMesh(parent,g,material,name,null);m.frustumCulled=false;m.visible=false;
+            const up=new THREE.Vector3(0,1,0);
+            function update(){
+                if(!m.visible)return;
+                const pts=segments.map(o=>calcPos(o,0,offsetY,0));pts.push(calcPos(segments[segments.length-1],0,offsetY,-segLen));
+                const c=new THREE.CatmullRomCurve3(pts),radial=new THREE.Vector3();
+                for(let i=0;i<=rings;i++){
+                    const t=i/rings,center=c.getPoint(t),tangent=c.getTangent(t).normalize();
+                    radial.crossVectors(tangent,up).normalize();const vertical=new THREE.Vector3().crossVectors(radial,tangent).normalize();
+                    const [rx,ry]=profile(t);
+                    for(let j=0;j<=sides;j++){
+                        const a=j/sides*Math.PI*2,q=center.clone().addScaledVector(radial,rx*Math.cos(a)).addScaledVector(vertical,ry*Math.sin(a));
+                        p.set([q.x,q.y,q.z],(i*(sides+1)+j)*3);
+                    }
+                }
+                g.attributes.position.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere();
+            }
+            return {m,update};
+        }
+        function flowTrack(group,name,points,material,dotColor,count=8,r=.04){
+            const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));
+            const tube=detailedMesh(group,new THREE.TubeGeometry(curve,36,r,8,false),material,name,null);tube.castShadow=false;
+            const dm=new THREE.MeshBasicMaterial({color:dotColor}),dg=new THREE.SphereGeometry(r*1.35,10,8);
+            const dots=Array.from({length:count},()=>{const d=new THREE.Mesh(dg,dm);group.add(d);return d;});
+            return {curve,dots,update(time,reverse=false){
+                const enabled=document.getElementById('comparativeFlow').checked;
+                dots.forEach((d,i)=>{d.visible=enabled;if(enabled){const t=((i/count+time*.32*(reverse?-1:1))%1+1)%1;d.position.copy(curve.getPointAt(t));}});
+            }};
+        }
         function createLeverMarker(type) {
             let mesh;
             if (type === 'fulcrum') {
@@ -1935,6 +2010,21 @@
             const quad2=new AnatomicalMuscle(masterGroup,.48,0x9f4036,'Quadriceps (Extensor)','mixed');
             const calf2=new AnatomicalMuscle(masterGroup,.42,0x9b3833,'Gastrocnemius (Calf)','mixed');
             const muscleSet=[quadriceps,hamstrings,gastrocnemius,quad2,calf2];
+            const limbSkinMat=new THREE.MeshPhysicalMaterial({color:0xb88b73,roughness:.85,clippingPlanes:clipArr});
+            const skinGroup=new THREE.Group();masterGroup.add(skinGroup);skinGroup.visible=false;
+            const skinThigh=detailOval(skinGroup,'Limb Skin',[0,0,0],[1,1,1],limbSkinMat,null);
+            const skinCalf=detailOval(skinGroup,'Limb Skin',[0,0,0],[1,1,1],limbSkinMat,null);
+            const skinKnee=detailOval(skinGroup,'Limb Skin',[0,0,0],[.83,.83,.85],limbSkinMat,null);
+            const skinFoot=detailOval(skinGroup,'Limb Skin',[0,0,0],[.57,.41,1.55],limbSkinMat,null);
+            function poseSkin(m,a,b,r1,r2){
+                const d=b.clone().sub(a);m.position.copy(a).lerp(b,.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize());m.scale.set(r1,d.length()*.57,r2);
+            }
+            function refreshVisuals(){
+                const mode=comparativeMode(),external=mode==='external'&&!isIsolated&&!showXray&&explodeFactor===0;
+                skinGroup.visible=external;
+                if(external)hideComparativeInternals();
+                setComparativeNote(mode==='external'?'Animated single-limb skin envelope. A whole human body is not modelled.':mode==='respiration'?'Limb only: oxygen-rich arterial blood supplies muscle, and venous blood returns toward the heart. Enable Blood Flow to see the local muscle vessels; lungs and heart are outside this model.':'Inspect bones, cartilage, tendons and muscle layers using the existing controls.');
+            }
             muscleSet.forEach((m,i)=>{m.matMuscle.bumpScale=.055;m.matMuscle.roughness=.68;
                 const g=m.belly.geometry.attributes.position;
                 for(let k=0;k<g.count;k++){const x=g.getX(k),y=g.getY(k),z=g.getZ(k),a=Math.atan2(z,x),f=1+.055*Math.cos(10*a+2*y)*Math.max(0,1-y*y);g.setXYZ(k,x*f,y,z*f*.90);}
@@ -2025,6 +2115,13 @@
                 const gI = calcPos(ankleGroup, 0, 0.2 - (explodeFactor*1.5), -1.0);
                 gastrocnemius.update([gO, gI], 5.2, gAct);
                 calf2.update([calcPos(femurGroup,.42,-4.5,-.3),gI],5.0,gAct);
+                if(skinGroup.visible){
+                    poseSkin(skinThigh,calcPos(femurGroup,0,.5,0),calcPos(kneeGroup,0,0,0),1.14,1.21);
+                    poseSkin(skinCalf,calcPos(kneeGroup,0,0,0),calcPos(ankleGroup,0,0,0),.81,.94);
+                    skinKnee.position.copy(calcPos(kneeGroup,0,0,0));skinFoot.position.copy(calcPos(ankleGroup,0,-.22,.60));
+                    ankleGroup.getWorldQuaternion(skinFoot.quaternion);
+                    muscleSet.forEach(m=>m.vectorArrow.visible=false);
+                }
                 
                 globalATP = Math.max(qAct, hAct, gAct);
                 globalAngle = (Math.abs(kneeGroup.rotation.x) * (180 / Math.PI)).toFixed(1);
@@ -2036,7 +2133,7 @@
                 }
             };
 
-            return { group: masterGroup, update };
+            return { group: masterGroup, update,refreshVisuals,visualMaterials:[limbSkinMat] };
         }
 
         function buildInsectLimb() {
@@ -2092,8 +2189,13 @@
                 for(let j=0;j<4;j++){const y=-1.1-j*1.3;trachealParts.push(detailTube(femurGroup,'Tracheal Tube',[[side*.66,y,-.23],[side*.38,y-.18,-.06],[side*.17,y-.37,.12]],.022,trachealMat,null));}
             }
             function refreshVisuals(target){
-                const visible=!showXray&&!isIsolated&&showConn;
-                trachealParts.forEach(p=>p.visible=visible||(isIsolated&&target==='Tracheal Tube'));
+                const mode=comparativeMode(),external=mode==='external'&&!showXray&&!isIsolated,resp=mode==='respiration'&&!showXray&&!isIsolated;
+                const visible=!showXray&&!isIsolated&&showConn&&!external;
+                if(external){[...connObjects,...muscleObjects,...synovialObjects,...leverObjects].forEach(o=>o.visible=false);boneObjects.forEach(o=>o.visible=true);}
+                if(resp){boneObjects.forEach(o=>o.visible=false);connObjects.forEach(o=>o.visible=false);}
+                matExo.opacity=external?1:.72;matExo.depthWrite=external;
+                trachealParts.forEach(p=>p.visible=resp||visible||(isIsolated&&target==='Tracheal Tube'));
+                setComparativeNote(mode==='external'?'Opaque locust-like hind-leg cuticle and joint segments.':mode==='respiration'?'Enlarged tracheal branches deliver oxygen directly to tissues. Spiracles are on the body, outside this leg model. Insect haemolymph is not shown as vertebrate circulation.':'Explore the translucent exoskeleton, spring mechanism and muscles.');
                 insectMuscles.forEach(m=>{m.vascularShell.visible=false;m.bloodGrp.visible=false;m.matCapillary.opacity=0;});
             }
 
@@ -2149,6 +2251,7 @@
                 const fO = calcPos(femurGroup, 0, -4, -0.6);
                 const fI = calcPos(tibiaGroup, 0, -0.8, -0.3);
                 flexor.update([fO, fI], 3.0, fAct);
+                if(comparativeMode()==='external')insectMuscles.forEach(m=>m.vectorArrow.visible=false);
                 
                 globalATP = Math.max(eAct, fAct);
                 globalAngle = (Math.abs(kneeGroup.rotation.x) * (180 / Math.PI)).toFixed(1);
@@ -3099,12 +3202,21 @@
             rig.group.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(!shared.has(m))materials.add(m);});});
             geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());
         }
+        document.getElementById('comparativeView').addEventListener('change',e=>{
+            closeInspector();const mode=e.target.value;
+            const row=document.getElementById('comparativeFlowRow');row.classList.toggle('hidden',mode!=='respiration'||!['fish','snake'].includes(currentModel));row.classList.toggle('flex',mode==='respiration'&&['fish','snake'].includes(currentModel));
+            if(mode==='respiration'&&currentModel==='mammal'&&!showBlood){const toggle=document.getElementById('toggleBlood');toggle.checked=true;toggle.dispatchEvent(new Event('change'));}
+            if(mode==='external'){explodeFactor=0;autoExplodeActive=false;document.getElementById('explodeSlider').value=0;}
+            fitModelCamera(currentModel,true);updateVisibility();
+        });
         function switchModel(modelId) {
             currentModel=modelId;
             avianCameraTransition=null;
             clearSelectionHighlight();
             if (currentRig){scene.remove(currentRig.group);if(currentRig.dispose)currentRig.dispose();else disposeOtherRig(currentRig);}
             document.getElementById('avianVisualControls').classList.toggle('hidden', modelId !== 'bird');
+            document.getElementById('comparativeVisualControls').classList.toggle('hidden',modelId==='bird');
+            document.getElementById('comparativeView').value='anatomy';document.getElementById('comparativeFlowRow').classList.add('hidden');
             if(modelId==='bird'){document.getElementById('avianDissection').value='normal';document.getElementById('avianOrganOnly').checked=false;}
             document.getElementById('bloodLegend').style.opacity = showBlood && modelId === 'bird' ? '1' : '0';
             boneObjects = []; connObjects = []; muscleObjects = []; synovialObjects = []; leverObjects = []; interactables = []; abstractMuscleData = []; bloodObjects = [];
