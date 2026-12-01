@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Avian Anatomy Studio V9 | AQA Science</title>
+    <title>Avian Anatomy Studio V10 | AQA Science</title>
 <script id="avianMeshLibrary" type="application/json">__AVIAN_MESH_LIBRARY__</script>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -564,6 +564,19 @@
             "Right Ventricle": {type:"Heart chamber",detail:"Pumps lower-oxygen blood into the pulmonary arteries toward the lungs."},
             "Left Atrium": {type:"Heart chamber",detail:"Receives oxygenated blood returning from the lungs through pulmonary veins."},
             "Left Ventricle": {type:"Heart chamber",detail:"Thick muscular ventricle pumping oxygenated blood into the systemic circulation."},
+            "Fibula": {type:"Lower-leg bone",detail:"The slender lateral bone contributes to ankle stability and provides muscle attachment sites."},
+            "Phalanges": {type:"Foot bones",detail:"The bones of the toes contribute to balance and push-off."},
+            "Femoral Head": {type:"Hip articulation",detail:"Rounded proximal femoral surface articulating with the acetabulum."},
+            "Acetabulum": {type:"Hip socket",detail:"The hip socket receives the femoral head; the displayed pelvis is a simplified unilateral reconstruction."},
+            "Tibial Spine": {type:"Insect cuticle",detail:"Spines on a locust-like tibia help grip surfaces. The model is a schematic hind leg."},
+            "Tarsus": {type:"Insect foot",detail:"Distal segmented foot ending in claws, rather than a vertebrate bone."},
+            "Gill Arch": {type:"Fish respiratory support",detail:"Supports the gill filaments; the fish model is a generic bony fish."},
+            "Gill Filaments": {type:"Fish respiratory tissue",detail:"Filaments bear many microscopic lamellae across which oxygen enters blood and carbon dioxide leaves it."},
+            "Operculum": {type:"Gill cover",detail:"A bony flap protecting the gills in many bony fish."},
+            "Myoseptum": {type:"Connective tissue",detail:"Connective tissue partitions between folded myomeres transmit muscular forces toward the skeleton and tail."},
+            "Fin Ray": {type:"Fin support",detail:"Bony fin rays support the flexible fin membrane."},
+            "Intervertebral Joint": {type:"Spinal joint",detail:"Successive vertebrae articulate to allow coordinated bending. The model represents a short section of a much longer spine."},
+            "Neural Spine": {type:"Vertebral process",detail:"A dorsal bony projection providing attachment for spinal muscles."},
             "Wing Skin": {type:"External soft tissue",detail:"Flexible skin encloses the wing bones, muscles and tendons. This continuous envelope is a generic, magnified wing reconstruction."},
             "Propatagium": {type:"Leading-edge membrane",detail:"The flexible leading-edge fold between shoulder and wrist helps shape the wing. Its geometry changes during wing movement."},
             "Lesser Wing Coverts": {type:"Contour feathers",detail:"Small overlapping feathers cover the bases of the larger flight feathers, smoothing the wing surface."},
@@ -1541,34 +1554,50 @@
         }
 
         // --- PROCEDURAL BUILDERS ---
+        // Shared visual builders: continuous swept surfaces, not stacks of primitives.
+        function detailedMesh(parent,geometry,material,name,collection){
+            const m=tag(new THREE.Mesh(geometry,material),name);m.castShadow=true;m.receiveShadow=true;
+            parent.add(m);if(collection)collection.push(m);return m;
+        }
+        function detailOval(parent,name,position,scale,material,collection){
+            const m=detailedMesh(parent,new THREE.SphereGeometry(1,28,20),material,name,collection);
+            m.position.set(...position);m.scale.set(...scale);return m;
+        }
+        function detailTube(parent,name,points,radius,material,collection){
+            const c=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));
+            return detailedMesh(parent,new THREE.TubeGeometry(c,24,radius,8,false),material,name,collection);
+        }
+        function sweptY(length,profile,segments=48,sides=32){
+            const p=[],uv=[],indices=[];
+            for(let i=0;i<=segments;i++)for(let j=0;j<=sides;j++){
+                const t=i/segments,a=j/sides*Math.PI*2;
+                const [x,z,rx,rz]=profile(t,a);
+                p.push(x+rx*Math.cos(a),length*(.5-t),z+rz*Math.sin(a));uv.push(j/sides,t);
+                if(i<segments&&j<sides){const k=i*(sides+1)+j;indices.push(k,k+sides+1,k+1,k+1,k+sides+1,k+sides+2);}
+            }
+            const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(indices);g.computeVertexNormals();return g;
+        }
         function createAnatomicalBone(length, thickness, name) {
-            const group = new THREE.Group();
-            
-            const shaft = tag(new THREE.Mesh(new THREE.CylinderGeometry(thickness, thickness*0.9, length - thickness*2, 36), matBone), name);
-            group.add(shaft);
-
-            const tk1 = tag(new THREE.Mesh(new THREE.SphereGeometry(thickness*1.4, 28, 24), matBone), name); tk1.position.set(thickness*0.4, length/2 - thickness, 0);
-            const tk2 = tag(new THREE.Mesh(new THREE.SphereGeometry(thickness*1.4, 28, 24), matBone), name); tk2.position.set(-thickness*0.4, length/2 - thickness, 0);
-            const bk1 = tag(new THREE.Mesh(new THREE.SphereGeometry(thickness*1.3, 28, 24), matBone), name); bk1.position.set(thickness*0.3, -length/2 + thickness, 0);
-            const bk2 = tag(new THREE.Mesh(new THREE.SphereGeometry(thickness*1.3, 28, 24), matBone), name); bk2.position.set(-thickness*0.3, -length/2 + thickness, 0);
-            group.add(tk1, tk2, bk1, bk2);
-            
-            const cartTop = tag(new THREE.Mesh(new THREE.CylinderGeometry(thickness*1.4, thickness*1.4, thickness*0.5, 28), matCartilage), "Articular Cartilage");
-            cartTop.position.set(0, length/2 - thickness*0.5, 0); cartTop.scale.set(1.5, 1, 1);
-            
-            const cartBot = tag(new THREE.Mesh(new THREE.SphereGeometry(thickness*1.3, 28, 24, 0, Math.PI*2, Math.PI/2, Math.PI/2), matCartilage), "Articular Cartilage");
-            cartBot.position.set(0, -length/2 + thickness, 0); cartBot.scale.set(1.4, 1.2, 1);
-            
-            group.add(cartTop, cartBot);
-            
-            boneObjects.push(shaft, tk1, tk2, bk1, bk2);
-            connObjects.push(cartTop, cartBot);
-
-            group.castShadow = true;
-            group.children.forEach(c => { c.castShadow = true; c.receiveShadow = true; });
-            group.position.y = -length/2;
-            
-            const wrapper = new THREE.Group(); wrapper.add(group);
+            const wrapper=new THREE.Group(),group=new THREE.Group();wrapper.add(group);group.position.y=-length/2;
+            const femur=name==='Femur',gauss=(x,c,w)=>Math.exp(-Math.pow((x-c)/w,2));
+            const geo=sweptY(length,(t,a)=>{
+                const cap=Math.min(1,Math.sqrt(Math.max(.00001,Math.min(t,1-t)/.045)));
+                const top=gauss(t,.095,.105),bottom=gauss(t,.91,.10);
+                const r=thickness*(.75+.73*top+.66*bottom)*cap;
+                const bow=Math.sin(Math.PI*t)*thickness*.24;
+                return [femur?thickness*.42*top:0,bow,r*(1+.10*Math.cos(2*a)*(top+bottom)),r*(.88+.12*bottom)];
+            },64,40);
+            detailedMesh(group,geo,matBone,name,boneObjects);
+            if(femur){
+                detailOval(group,'Femoral Head',[thickness*.55,length/2-thickness*.45,0],[thickness*1.12,thickness*1.03,thickness*1.02],matBone,boneObjects);
+                detailOval(group,'Femur',[-thickness*.64,length/2-thickness*1.35,0],[thickness*.64,thickness*.8,thickness*.70],matBone,boneObjects);
+            }
+            for(const sign of [-1,1]){
+                detailOval(group,name,[sign*thickness*.53,-length/2+thickness*.48,0],[thickness*.85,thickness*.71,thickness*.92],matBone,boneObjects);
+                const cartilage=detailOval(group,'Articular Cartilage',[sign*thickness*.53,-length/2+thickness*.32,0],[thickness*.89,thickness*.43,thickness*.96],matCartilage,connObjects);
+                cartilage.castShadow=false;
+            }
+            detailOval(group,'Articular Cartilage',[0,length/2-thickness*.25,0],[thickness*1.26,thickness*.42,thickness*1.12],matCartilage,connObjects);
             return wrapper;
         }
 
@@ -1843,15 +1872,21 @@
         function buildMammalLimb() {
             const masterGroup = new THREE.Group();
 
-            const pelvis = tag(new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), matBone), "Pelvis");
-            pelvis.position.set(0, 5, 0); masterGroup.add(pelvis); boneObjects.push(pelvis);
-            pelvis.castShadow = true; pelvis.receiveShadow = true;
+            const pelvis=new THREE.Group();pelvis.position.set(0,5,0);masterGroup.add(pelvis);
+            const ilium=new THREE.Shape();ilium.moveTo(-.55,-.64);ilium.bezierCurveTo(-1.30,-.28,-1.75,.65,-1.28,1.20);ilium.bezierCurveTo(-.66,1.70,.49,1.43,.89,.92);ilium.bezierCurveTo(1.12,.49,.61,-.15,.43,-.46);ilium.quadraticCurveTo(.1,-.82,-.55,-.64);
+            const pg=new THREE.ExtrudeGeometry(ilium,{depth:.38,bevelEnabled:true,bevelThickness:.19,bevelSize:.16,bevelSegments:4,curveSegments:24,steps:1});
+            pg.translate(0,0,-.23);detailedMesh(pelvis,pg,matBone,'Pelvis',boneObjects);
+            detailOval(pelvis,'Pelvis',[.05,-.34,0],[.68,.58,.54],matBone,boneObjects);
+            const socket=detailedMesh(pelvis,new THREE.TorusGeometry(.43,.13,14,40),matBone,'Acetabulum',boneObjects);socket.rotation.x=Math.PI/2;socket.position.set(.12,-.48,0);
+            detailTube(pelvis,'Pelvis',[[.48,-.23,0],[.94,-.64,.09],[.72,-1.15,.18],[-.15,-1.04,.09]],.14,matBone,boneObjects);
+            detailTube(pelvis,'Pelvis',[[-.52,-.32,0],[-.93,-.70,-.12],[-.66,-1.16,-.15],[-.15,-1.04,.09]],.17,matBone,boneObjects);
 
             const femurGroup = new THREE.Group(); femurGroup.position.set(0, 4.5, 0); masterGroup.add(femurGroup);
             const femur = createAnatomicalBone(5, 0.4, "Femur"); femurGroup.add(femur);
 
             const kneeGroup = new THREE.Group(); kneeGroup.position.set(0, -5, 0); femurGroup.add(kneeGroup);
             const tibia = createAnatomicalBone(5, 0.35, "Tibia"); kneeGroup.add(tibia);
+            const fibula=createAnatomicalBone(4.45,.14,"Fibula");fibula.position.set(.57,-.22,-.03);kneeGroup.add(fibula);
 
             const capsuleGeo = new THREE.SphereGeometry(1.2, 24, 24);
             const capsule = tag(new THREE.Mesh(capsuleGeo, matSynovial), "Synovial Capsule");
@@ -1859,9 +1894,10 @@
             kneeGroup.add(capsule); synovialObjects.push(capsule);
 
             const meniscusGrp = new THREE.Group(); kneeGroup.add(meniscusGrp);
-            const meniscus = tag(new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.08, 16, 32), matFibrocartilage), "Meniscus");
-            meniscus.rotation.x = Math.PI/2; meniscus.position.y = 0.15;
-            meniscusGrp.add(meniscus); connObjects.push(meniscus);
+            for(const side of [-1,1]){
+                const meniscus=detailedMesh(meniscusGrp,new THREE.TorusGeometry(.25,.075,12,40,Math.PI*1.55),matFibrocartilage,'Meniscus',connObjects);
+                meniscus.rotation.x=Math.PI/2;meniscus.rotation.z=side*Math.PI/2;meniscus.position.set(side*.29,-.06,0);
+            }
 
             const patellaGroup = new THREE.Group(); kneeGroup.add(patellaGroup);
             const patella = tag(new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 16), matBone), "Patella (Kneecap)");
@@ -1882,15 +1918,27 @@
 
             // Plantigrade Ankle/Foot
             const ankleGroup = new THREE.Group(); ankleGroup.position.set(0, -5, 0); kneeGroup.add(ankleGroup);
-            const metatarsal = tag(new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.4, 2.5), matBone), "Metatarsals"); 
-            metatarsal.position.set(0, -0.2, 0.8); metatarsal.castShadow = true; ankleGroup.add(metatarsal); boneObjects.push(metatarsal);
-
-            const calcaneus = tag(new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.6, 1.2), matBone), "Calcaneus");
-            calcaneus.position.set(0, -0.1, -0.6); calcaneus.castShadow = true; ankleGroup.add(calcaneus); boneObjects.push(calcaneus);
+            detailOval(ankleGroup,'Calcaneus',[0,-.18,-.52],[.38,.37,.68],matBone,boneObjects);
+            detailOval(ankleGroup,'Articular Cartilage',[0,.06,-.08],[.43,.22,.42],matCartilage,connObjects);
+            for(let j=0;j<5;j++){
+                const x=(j-2)*.19,L=1.24-.09*Math.abs(j-1);
+                const m=createAnatomicalBone(L,.077,'Metatarsals');m.position.set(x*.53,-.22,.13);m.rotation.x=-Math.PI/2;m.rotation.z=(j-2)*.07;ankleGroup.add(m);
+                for(let k=0;k<(j===0?2:3);k++){
+                    detailOval(ankleGroup,'Phalanges',[x*1.22,-.23,L+.25+k*.20],[.085,.073,.12-k*.009],matBone,boneObjects);
+                }
+            }
 
             const quadriceps = new AnatomicalMuscle(masterGroup, 0.8, 0xbe123c, "Quadriceps (Extensor)", 'mixed');
             const hamstrings = new AnatomicalMuscle(masterGroup, 0.7, 0xbe123c, "Hamstrings (Flexor)", 'mixed');
             const gastrocnemius = new AnatomicalMuscle(masterGroup, 0.65, 0xbe123c, "Gastrocnemius (Calf)", 'fast');
+            const quad2=new AnatomicalMuscle(masterGroup,.48,0x9f4036,'Quadriceps (Extensor)','mixed');
+            const calf2=new AnatomicalMuscle(masterGroup,.42,0x9b3833,'Gastrocnemius (Calf)','mixed');
+            const muscleSet=[quadriceps,hamstrings,gastrocnemius,quad2,calf2];
+            muscleSet.forEach((m,i)=>{m.matMuscle.bumpScale=.055;m.matMuscle.roughness=.68;
+                const g=m.belly.geometry.attributes.position;
+                for(let k=0;k<g.count;k++){const x=g.getX(k),y=g.getY(k),z=g.getZ(k),a=Math.atan2(z,x),f=1+.055*Math.cos(10*a+2*y)*Math.max(0,1-y*y);g.setXYZ(k,x*f,y,z*f*.90);}
+                g.needsUpdate=true;m.belly.geometry.computeVertexNormals();
+            });
 
             const fulcrum = createLeverMarker('fulcrum'); masterGroup.add(fulcrum);
             const effort = createLeverMarker('effort'); masterGroup.add(effort);
@@ -1939,7 +1987,7 @@
                         tibia.position.z = Math.abs(Math.sin(cycle)) * 0.3; // Anterior drawer slip
                     }
                 } else {
-                    if(showConn && currentPathology !== 'acl') { lig1.visible = true; lig2.visible = true; }
+                    if(showConn && !isIsolated && currentPathology !== 'acl') { lig1.visible = true; lig2.visible = true; }
                     tibia.position.z = 0;
                 }
 
@@ -1948,7 +1996,7 @@
                 ankleGroup.rotation.x += (ankleAng - ankleGroup.rotation.x) * 0.2;
 
                 femurGroup.position.y = 4.5 + explodeFactor * 1.5;
-                tibia.position.y = -(explodeFactor * 1.5); 
+                tibia.position.y = -(explodeFactor * 1.5);fibula.position.y=-.22-explodeFactor*1.5;fibula.position.z=tibia.position.z; 
                 patellaGroup.position.z = 0.6 + explodeFactor * 1.5;
                 patellaGroup.position.y = 0.5 + explodeFactor * 0.5;
                 meniscusGrp.position.y = explodeFactor * 0.8; 
@@ -1966,6 +2014,7 @@
                 const qP = calcPos(patellaGroup, patella.position.x, patella.position.y, patella.position.z);
                 const qI = calcPos(kneeGroup, 0, -1 - (explodeFactor*1.5), 0.5);
                 quadriceps.update([qO, qP, qI], 5.5, qAct);
+                quad2.update([calcPos(femurGroup,-.55,-.8,.42),qP,qI],4.8,qAct);
 
                 const hO = calcPos(pelvis, 0, 0, -1);
                 const hI = calcPos(kneeGroup, 0, -1 - (explodeFactor*1.5), -0.5);
@@ -1974,6 +2023,7 @@
                 const gO = calcPos(femurGroup, 0, -4.5, -0.4);
                 const gI = calcPos(ankleGroup, 0, 0.2 - (explodeFactor*1.5), -1.0);
                 gastrocnemius.update([gO, gI], 5.2, gAct);
+                calf2.update([calcPos(femurGroup,.42,-4.5,-.3),gI],5.0,gAct);
                 
                 globalATP = Math.max(qAct, hAct, gAct);
                 globalAngle = (Math.abs(kneeGroup.rotation.x) * (180 / Math.PI)).toFixed(1);
