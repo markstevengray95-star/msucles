@@ -2996,6 +2996,58 @@
                 rightMuscles.push(new AnatomicalMuscle(masterGroup,.31*taper,0xa14538,"Epaxial Muscle (Right)",'mixed'));
             }
 
+            const skinTex=scaledSkinTexture('snake');
+            const snakeSkinMat=new THREE.MeshPhysicalMaterial({color:0x706f46,map:skinTex,bumpMap:skinTex,bumpScale:.045,roughness:.68,side:THREE.DoubleSide,clippingPlanes:clipArr});
+            const snakeBellyMat=new THREE.MeshPhysicalMaterial({color:0xd5c59b,roughness:.78,clippingPlanes:clipArr});
+            const eyeMat=new THREE.MeshPhysicalMaterial({color:0x544319,roughness:.21,clearcoat:.75});
+            const pupilMat=new THREE.MeshStandardMaterial({color:0x080a07,roughness:.25});
+            const headSkin=new THREE.Group();headGrp.add(headSkin);headSkin.visible=false;
+            detailOval(headSkin,'Snake Skin',[0,.03,.55],[.69,.44,1.02],snakeSkinMat,null);
+            detailOval(headSkin,'Snake Skin',[0,-.18,.81],[.53,.24,.73],snakeBellyMat,null);
+            for(const side of [-1,1]){
+                detailOval(headSkin,'Snake Skin',[side*.54,.19,.84],[.14,.15,.17],eyeMat,null);
+                detailOval(headSkin,'Snake Skin',[side*.654,.19,.85],[.032,.11,.060],pupilMat,null);
+            }
+            const surface=dynamicBody(masterGroup,'Snake Skin',snakeSkinMat,segments,segLen,t=>{
+                const tail=Math.pow(Math.max(.001,1-t),.48);
+                const radius=(.66+.29*Math.sin(Math.PI*t))*tail;
+                return [radius,radius*.82];
+            },-.25);
+            const lungs=new THREE.Group();masterGroup.add(lungs);lungs.visible=false;
+            const lungMat=new THREE.MeshPhysicalMaterial({color:0xc77d76,roughness:.72,transparent:true,opacity:.79,depthWrite:false});
+            const airMat=new THREE.MeshPhysicalMaterial({color:0x7dd6d4,roughness:.55,transparent:true,opacity:.55,depthWrite:false});
+            const lungMeshes=[];
+            for(let i=2;i<8;i++){
+                const g=new THREE.Group();segments[i].add(g);lungMeshes.push(g);
+                const width=.28*(1-.045*(i-2));
+                detailOval(g,'Right Lung (Snake)',[.24,-.43,-segLen*.48],[width,.30,segLen*.59],lungMat,null);
+                g.visible=false;
+            }
+            const airwayPoints=[],airwayGeo=new THREE.BufferGeometry(),airwayCount=64,airPositions=new Float32Array((airwayCount+1)*3);
+            airwayGeo.setAttribute('position',new THREE.BufferAttribute(airPositions,3).setUsage(THREE.DynamicDrawUsage));
+            const airwayLine=new THREE.Line(airwayGeo,new THREE.LineBasicMaterial({color:0x65ded9}));airwayLine.frustumCulled=false;lungs.add(airwayLine);
+            const airDots=[],adg=new THREE.SphereGeometry(.075,12,10),adm=new THREE.MeshBasicMaterial({color:0xb8fff3});
+            for(let i=0;i<13;i++){const d=new THREE.Mesh(adg,adm);lungs.add(d);airDots.push(d);}
+            function updateRespiration(time){
+                if(!lungs.visible)return;
+                const breathe=.5+.5*Math.sin(time*1.4);
+                lungMeshes.forEach(g=>g.scale.set(1+.14*breathe,1+.20*breathe,1));
+                airwayPoints.length=0;airwayPoints.push(calcPos(headGrp,0,-.03,1.22));
+                for(let i=0;i<8;i++)airwayPoints.push(calcPos(segments[i],.21,-.18,-segLen*.45));
+                const curve=new THREE.CatmullRomCurve3(airwayPoints);
+                for(let i=0;i<=airwayCount;i++){const p=curve.getPointAt(i/airwayCount);airPositions.set([p.x,p.y,p.z],i*3);}
+                airwayGeo.attributes.position.needsUpdate=true;
+                const enable=document.getElementById('comparativeFlow').checked;
+                const travel=.5-.5*Math.cos(time*1.4);
+                airDots.forEach((d,i)=>{d.visible=enable;d.position.copy(curve.getPointAt(Math.min(.99,Math.max(.01,(i/airDots.length)*.45+travel*.53))));});
+            }
+            function refreshVisuals(target){
+                const mode=comparativeMode(),external=mode==='external'&&!showXray&&!isIsolated&&explodeFactor===0,resp=mode==='respiration'&&!showXray&&!isIsolated;
+                surface.m.visible=external;headSkin.visible=external;lungs.visible=resp;lungMeshes.forEach(g=>g.visible=resp);
+                if(external)hideComparativeInternals();
+                if(resp){hideComparativeInternals(true);}
+                setComparativeNote(mode==='external'?'Continuous scaled skin follows the bending spine. A shortened generic snake, not a specimen reconstruction.':mode==='respiration'?'Many snakes have one prominent elongated right lung; the left lung varies by species. The teal tracer illustrates air entering and leaving along the trachea; lung segments are a simplified continuous organ.':'Use the layers to examine paired ribs, vertebrae and axial muscles.');
+            }
             masterGroup.position.set(0, 0, 5);
 
             const update = (time) => {
@@ -3013,6 +3065,7 @@
                     maxRot = Math.max(maxRot, Math.abs(segments[i].rotation.y));
                 }
                 masterGroup.updateMatrixWorld(true);
+                surface.update();updateRespiration(time);
                 for(let i=1;i<numSegments;i++){
                     const rot = segments[i].rotation.y;
                     let lAct = rot > 0 ? rot * 2.5 : 0.1;
@@ -3031,11 +3084,12 @@
                     maxAct = Math.max(maxAct, lAct, rAct);
                 }
                 
+                if(comparativeMode()!=='anatomy')[...leftMuscles,...rightMuscles].forEach(m=>m.vectorArrow.visible=false);
                 globalATP = maxAct;
                 globalAngle = (maxRot * (180 / Math.PI)).toFixed(1);
             };
 
-            return { group: masterGroup, update };
+            return { group: masterGroup, update,refreshVisuals,visualMaterials:[snakeSkinMat,snakeBellyMat,lungMat,airMat],ownedTextures:[skinTex] };
         }
 
         function buildFish() {
@@ -3047,6 +3101,7 @@
             const rightMuscles = [];
 
             const headGrp = new THREE.Group();
+            const externalFins=[],gillParts=[];
             detailOval(headGrp,'Skull',[0,.05,.38],[.72,.95,.79],matBone,boneObjects);
             detailOval(headGrp,'Skull',[0,-.12,1.0],[.52,.46,.55],matBone,boneObjects);
             const gillMat=new THREE.MeshPhysicalMaterial({color:0xa7404e,roughness:.70,clippingPlanes:clipArr});
@@ -3054,10 +3109,10 @@
             for(const side of [-1,1]){
                 for(let a=0;a<3;a++){
                     const z=-.06-a*.20;
-                    detailTube(headGrp,'Gill Arch',[[side*.34,.70,z],[side*.62,.37,z-.05],[side*.68,-.10,z-.05],[side*.45,-.62,z]],.055,matBone,boneObjects);
+                    gillParts.push(detailTube(headGrp,'Gill Arch',[[side*.34,.70,z],[side*.62,.37,z-.05],[side*.68,-.10,z-.05],[side*.45,-.62,z]],.055,matBone,boneObjects));
                     for(let j=0;j<9;j++){
                         const y=.53-j*.125,x=side*(.56+.10*Math.sin(j*Math.PI/8));
-                        detailTube(headGrp,'Gill Filaments',[[x,y,z],[x+side*.12,y-.035,z-.11],[x+side*.18,y-.09,z-.18]],.025,gillMat,connObjects);
+                        gillParts.push(detailTube(headGrp,'Gill Filaments',[[x,y,z],[x+side*.12,y-.035,z-.11],[x+side*.18,y-.09,z-.18]],.025,gillMat,connObjects));
                     }
                 }
                 const cover=detailOval(headGrp,'Operculum',[side*.67,.02,-.20],[.16,.78,.67],gillCoverMat,connObjects);cover.castShadow=false;
@@ -3078,7 +3133,7 @@
                 if (i === numSegments - 1) {
                     const finGroup=new THREE.Group();finGroup.position.z=-segLen;segGrp.add(finGroup);
                     const shape=new THREE.Shape();shape.moveTo(0,0);shape.quadraticCurveTo(.56,.48,1.85,1.64);shape.quadraticCurveTo(1.69,.70,1.16,0);shape.quadraticCurveTo(1.69,-.70,1.85,-1.64);shape.quadraticCurveTo(.56,-.48,0,0);
-                    const fin=detailedMesh(finGroup,new THREE.ShapeGeometry(shape,32),gillCoverMat,'Caudal Fin',connObjects);fin.rotation.y=Math.PI/2;fin.castShadow=false;
+                    const fin=detailedMesh(finGroup,new THREE.ShapeGeometry(shape,32),gillCoverMat,'Caudal Fin',connObjects);fin.rotation.y=Math.PI/2;fin.castShadow=false;externalFins.push(fin);
                     for(let j=0;j<13;j++){
                         const v=(j-6)/6,y=1.58*v,z=-1.15-.66*Math.pow(Math.abs(v),.82);
                         detailTube(finGroup,'Fin Ray',[[0,0,0],[0,y*.32,z*.43],[0,y*.71,z*.78],[0,y,z]],.025,matBone,boneObjects);
@@ -3102,6 +3157,67 @@
                 leftMuscles.push(l);rightMuscles.push(r);
             }
 
+            const skinTex=scaledSkinTexture('fish');
+            const fishSkinMat=new THREE.MeshPhysicalMaterial({color:0x8ca8aa,map:skinTex,bumpMap:skinTex,bumpScale:.026,roughness:.43,metalness:.12,clearcoat:.22,side:THREE.DoubleSide,clippingPlanes:clipArr});
+            const fishHeadMat=new THREE.MeshPhysicalMaterial({color:0x879fa3,roughness:.47,clearcoat:.18,clippingPlanes:clipArr});
+            const eyeMat=new THREE.MeshPhysicalMaterial({color:0x272a28,roughness:.19,clearcoat:.8});
+            const finMat=new THREE.MeshPhysicalMaterial({color:0x9da7a0,roughness:.55,transparent:true,opacity:.78,depthWrite:false,side:THREE.DoubleSide});
+            const skinHead=new THREE.Group();headGrp.add(skinHead);skinHead.visible=false;
+            detailOval(skinHead,'Fish Skin',[0,-.03,.46],[.86,1.07,1.10],fishHeadMat,null);
+            detailOval(skinHead,'Fish Skin',[0,-.16,1.11],[.57,.45,.61],fishHeadMat,null);
+            for(const side of [-1,1])detailOval(skinHead,'Fish Skin',[side*.72,.35,.86],[.16,.19,.20],eyeMat,null);
+            const skinBody=dynamicBody(masterGroup,'Fish Skin',fishSkinMat,segments,segLen,t=>{
+                const bulge=Math.sin(Math.PI*Math.min(.999,t+.12));
+                const rx=.13+.92*Math.pow(Math.max(.001,1-t),.86)*(.80+.28*bulge);
+                const ry=.17+1.30*Math.pow(Math.max(.001,1-t),.83)*(.74+.32*bulge);
+                return [rx,ry];
+            },-.06);
+            for(const [i,y,sign] of [[2,1,1],[3,-.8,-1],[5,-.5,-1]]){
+                const shape=new THREE.Shape();shape.moveTo(0,0);shape.quadraticCurveTo(.29,.65,.70,.89);shape.quadraticCurveTo(.89,.35,1.36,0);shape.closePath();
+                const fin=detailedMesh(segments[i],new THREE.ShapeGeometry(shape,16),finMat,'Fin Ray',null);fin.rotation.y=Math.PI/2;fin.rotation.x=sign<0?Math.PI:0;fin.position.set(0,y,-.02);externalFins.push(fin);
+            }
+            const respGroup=new THREE.Group();headGrp.add(respGroup);respGroup.visible=false;
+            const waterMat=new THREE.MeshPhysicalMaterial({color:0x61c7df,transparent:true,opacity:.44,depthWrite:false,roughness:.6});
+            const poorMat=new THREE.MeshPhysicalMaterial({color:0x5378b9,transparent:true,opacity:.82,roughness:.5});
+            const richMat=new THREE.MeshPhysicalMaterial({color:0xc45252,transparent:true,opacity:.82,roughness:.5});
+            const tracks=[];
+            for(const side of [-1,1]){
+                tracks.push(flowTrack(respGroup,'Gill Water Flow',[[0,-.15,1.65],[side*.13,-.10,.95],[side*.46,.02,.31],[side*.86,-.04,-.22],[side*1.14,-.08,-.63]],waterMat,0xb2f2ff,9,.057));
+                tracks.push(flowTrack(respGroup,'Gill Circulation',[[0,-.70,-.42],[side*.25,-.49,-.21],[side*.48,-.40,-.10],[side*.65,.15,-.09],[side*.47,.62,-.13]],poorMat,0x85b5ff,6,.040));
+                tracks.push(flowTrack(respGroup,'Systemic Artery',[[side*.47,.62,-.13],[side*.31,.62,-.57],[0,.55,-1.05]],richMat,0xff8b80,5,.042));
+            }
+            const atrium=detailOval(respGroup,'Fish Atrium',[0,-.70,-.78],[.26,.20,.23],poorMat,null);
+            const ventricle=detailOval(respGroup,'Fish Ventricle',[0,-.75,-.43],[.29,.27,.30],poorMat,null);
+            tracks.push(flowTrack(respGroup,'Gill Circulation',[[0,-.70,-.78],[0,-.75,-.43]],poorMat,0x85b5ff,3,.048));
+            // Longitudinal artery/vein are dynamic tracks following the articulated trunk.
+            const systemic=new THREE.Group();masterGroup.add(systemic);systemic.visible=false;
+            function trunkTrack(name,material,dotColor,y,returning){
+                const n=72,arr=new Float32Array((n+1)*3),geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(arr,3).setUsage(THREE.DynamicDrawUsage));
+                const line=new THREE.Line(geo,new THREE.LineBasicMaterial({color:material.color}));line.frustumCulled=false;systemic.add(line);
+                const dots=Array.from({length:16},()=>{const d=new THREE.Mesh(new THREE.SphereGeometry(.076,10,8),new THREE.MeshBasicMaterial({color:dotColor}));systemic.add(d);return d;});
+                return {update(time){
+                    const pts=[calcPos(headGrp,0,y,returning?-.78:-1.05),...segments.slice(1).map(o=>calcPos(o,0,y,-.6))];
+                    if(returning)pts.reverse();const c=new THREE.CatmullRomCurve3(pts);
+                    for(let i=0;i<=n;i++){const p=c.getPointAt(i/n);arr.set([p.x,p.y,p.z],i*3);}geo.attributes.position.needsUpdate=true;
+                    dots.forEach((d,i)=>{d.visible=document.getElementById('comparativeFlow').checked;d.position.copy(c.getPointAt((i/dots.length+time*.23)%1));});
+                }};
+            }
+            const trunk=[trunkTrack('Systemic Artery',richMat,0xff8175,.55,false),trunkTrack('Systemic Vein',poorMat,0x85b5ff,-.70,true)];
+            const tailLoop=new THREE.Group();segments[numSegments-1].add(tailLoop);tailLoop.visible=false;
+            const exchange=flowTrack(tailLoop,'Gill Circulation',[[0,.55,-.60],[0,.20,-.77],[0,-.25,-.75],[0,-.70,-.60]],richMat,0xd3a1b4,5,.045);
+            function refreshVisuals(target){
+                const mode=comparativeMode(),external=mode==='external'&&!showXray&&!isIsolated&&explodeFactor===0,resp=mode==='respiration'&&!showXray&&!isIsolated;
+                skinHead.visible=external;skinBody.m.visible=external;respGroup.visible=resp;systemic.visible=resp;tailLoop.visible=resp;
+                if(external){hideComparativeInternals();externalFins.forEach(fin=>{fin.visible=true;});}
+                else externalFins.forEach(fin=>{fin.visible=connObjects.includes(fin)&&showConn&&!resp&&!isIsolated;});
+                if(resp){hideComparativeInternals(true);gillParts.forEach(g=>g.visible=true);}
+                setComparativeNote(mode==='external'?'Continuous scaled body with a flexible tail, dorsal and ventral fins. Generic bony fish.':mode==='respiration'?'Cyan: water enters mouth and exits over gills. Blue: oxygen-poor blood from heart to gills; red: oxygen-rich blood from gills to tissues, then back to heart. Single circuit, schematic and not to scale.':'Explore the gill arches, fin rays, ribs and folded muscle segments.');
+            }
+            function updateRespiration(time){
+                if(!respGroup.visible)return;
+                const pulse=1+.07*Math.sin(time*7);ventricle.scale.set(.29*pulse,.27*pulse,.30*pulse);
+                tracks.forEach(t=>t.update(time));trunk.forEach(t=>t.update(time));exchange.update(time);
+            }
             masterGroup.position.set(0, 0, 5); 
 
             const update = (time) => {
@@ -3119,6 +3235,7 @@
                     if (Math.abs(segments[i].rotation.y) > maxRot) maxRot = Math.abs(segments[i].rotation.y);
                 }
                 masterGroup.updateMatrixWorld(true);
+                skinBody.update();updateRespiration(time);
                 for(let i=1;i<numSegments;i++){
                     const rot = segments[i].rotation.y;
                     let lAct = rot > 0 ? rot * 2.5 : 0.1;
@@ -3137,11 +3254,12 @@
                     maxAct = Math.max(maxAct, lAct, rAct);
                 }
 
+                if(comparativeMode()!=='anatomy')[...leftMuscles,...rightMuscles].forEach(m=>m.vectorArrow.visible=false);
                 globalATP = maxAct;
                 globalAngle = (maxRot * (180 / Math.PI)).toFixed(1);
             };
 
-            return { group: masterGroup, update,visualMaterials:[gillMat,gillCoverMat] };
+            return { group: masterGroup, update,refreshVisuals,visualMaterials:[gillMat,gillCoverMat,fishSkinMat,fishHeadMat,finMat,waterMat,poorMat,richMat],ownedTextures:[skinTex] };
         }
 
         // --- SCENE MANAGER ---
@@ -3200,7 +3318,7 @@
             const shared=new Set([matBone,matCartilage,matFibrocartilage,matLigament,matTendon,matExo,matResilin,matSynovial,matFulcrum,matEffort,matLoad]);
             const geometries=new Set(),materials=new Set();
             rig.group.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(!shared.has(m))materials.add(m);});});
-            geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());
+            geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());(rig.ownedTextures||[]).forEach(t=>t.dispose());
         }
         document.getElementById('comparativeView').addEventListener('change',e=>{
             closeInspector();const mode=e.target.value;
