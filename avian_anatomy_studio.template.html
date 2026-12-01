@@ -1059,8 +1059,8 @@
 
         // --- CAMERA QUICK VIEWS ---
         document.getElementById('camFrontBtn').addEventListener('click', () => { if(currentModel==='bird'){fitAvianWing();return;} camera.position.set(0, 2, 20); controls.target.set(0,0,0); controls.update(); });
-        document.getElementById('camSideBtn').addEventListener('click', () => { camera.position.set(20, 2, 0); controls.target.set(0,0,0); controls.update(); });
-        document.getElementById('camTopBtn').addEventListener('click', () => { camera.position.set(0, 20, 0.1); controls.target.set(0,0,0); controls.update(); }); // 0.1z prevents gimbal lock
+        document.getElementById('camSideBtn').addEventListener('click', () => { avianCameraTransition=null; camera.position.set(20, 2, 0); controls.target.set(0,0,0); controls.update(); });
+        document.getElementById('camTopBtn').addEventListener('click', () => { avianCameraTransition=null; camera.position.set(0, 20, 0.1); controls.target.set(0,0,0); controls.update(); }); // 0.1z prevents gimbal lock
 
         // --- SCREENSHOT LOGIC ---
         document.getElementById('screenshotBtn').addEventListener('click', () => {
@@ -1491,6 +1491,7 @@
 
         function setXrayAppearance(obj, tissue) {
             if (!obj || !obj.material) return;
+            const oldWireframe=obj.material.wireframe,oldTransparent=obj.material.transparent;
             obj.material.wireframe = false;
             if (showXray) {
                 obj.material.transparent = true;
@@ -1504,7 +1505,7 @@
                 obj.material.opacity = obj.userData.baseOpacity ?? 1;
                 obj.material.depthWrite = obj.userData.baseDepthWrite ?? true;
             }
-            obj.material.needsUpdate = true;
+            if(oldWireframe!==obj.material.wireframe||oldTransparent!==obj.material.transparent)obj.material.needsUpdate = true;
         }
 
         function updateVisibility() {
@@ -2328,9 +2329,9 @@
                 const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(p,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals();
                 const m=mesh(parent,geo,skinMat,name,null);skinParts.push(m);return m;
             }
-            const upperSkin=skinEnvelope(upper,'Wing Skin',U,t=>[-.14-.21*Math.sin(Math.PI*t),.44+.29*Math.sin(Math.PI*t),.38+.13*Math.sin(Math.PI*t)]);
-            const foreSkin=skinEnvelope(elbow,'Wing Skin',F,t=>[-.10-.11*Math.sin(Math.PI*t),.35+.20*Math.sin(Math.PI*t)-.10*t,.31-.12*t]);
-            const handSkin=skinEnvelope(wrist,'Wing Skin',H+.48,t=>[-.12,.30-.25*t,.22-.17*t]);
+            skinEnvelope(upper,'Wing Skin',U,t=>[-.14-.21*Math.sin(Math.PI*t),.44+.29*Math.sin(Math.PI*t),.38+.13*Math.sin(Math.PI*t)]);
+            skinEnvelope(elbow,'Wing Skin',F,t=>[-.10-.11*Math.sin(Math.PI*t),.35+.20*Math.sin(Math.PI*t)-.10*t,.31-.12*t]);
+            skinEnvelope(wrist,'Wing Skin',H+.48,t=>[-.12,.30-.25*t,.22-.17*t]);
             for(const [parent,at,scale] of [[upper,V(0,0,0),V(.48,.56,.47)],[elbow,V(0,-.03,0),V(.41,.43,.35)],[wrist,V(0,-.06,0),V(.25,.31,.24)]]){
                 skinParts.push(oval(parent,'Wing Skin',at,scale,skinMat,null));
             }
@@ -2395,7 +2396,7 @@
             const biceps=new AnatomicalMuscle(masterGroup,.26,0x9c4438,'Wing Flexor','mixed');
             const triceps=new AnatomicalMuscle(masterGroup,.28,0x8b322d,'Wing Extensor','mixed');
             flightMuscles.push(pec,supra,pec2,biceps,triceps);
-            flightMuscles.forEach(m=>{m.belly.geometry.dispose();m.belly.geometry=assetGeometry('muscle',(x,y,z)=>[x,y,z]);m.matMuscle.bumpScale=.055;m.matMuscle.roughness=.69;m.matMuscle.clearcoat=.14;m.matMuscle.clearcoatRoughness=.76;m.tOrigin.material=attachmentMat;m.tInsert.material=attachmentMat;});
+            flightMuscles.forEach(m=>{m.belly.geometry.dispose();m.belly.geometry=assetGeometry('muscle',(x,y,z)=>[x,y,z]);m.matMuscle.bumpScale=.055;m.matMuscle.roughness=.69;m.matMuscle.clearcoat=.14;m.matMuscle.clearcoatRoughness=.76;for(const t of [m.tOrigin,m.tInsert]){t.material=attachmentMat;t.userData.baseOpacity=attachmentMat.opacity;t.userData.baseTransparent=attachmentMat.transparent;t.userData.baseDepthWrite=attachmentMat.depthWrite;}});
             // The independent bundle assemblies follow the actual contracting muscle transforms.
             // They retain the whole-muscle envelope and expose its constituent fascicles.
             const fascicleSets=[];
@@ -2914,26 +2915,49 @@
         // --- SCENE MANAGER ---
         let currentRig = null;
         let animationTime = 0;
-
-        function fitAvianWing() {
-            controls.target.set(4.2, 0.8, 0);
-            const d = Math.max(33, 34 / Math.max(0.72, camera.aspect));
-            camera.position.set(4.2 + d*0.17, 3.8, d);
-            controls.update();
+        let avianCameraTransition=null;
+        function focusAvianCamera(target,position,animateView=true){
+            avianCameraTransition=null;
+            if(!animateView||isAutoRotate||window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+                controls.target.copy(target);camera.position.copy(position);controls.update();return;
+            }
+            avianCameraTransition={start:performance.now(),fromTarget:controls.target.clone(),fromPosition:camera.position.clone(),target,position};
         }
+        function updateAvianCamera(){
+            if(!avianCameraTransition)return;
+            const t=avianCameraTransition,u=Math.min(1,(performance.now()-t.start)/580),e=u*u*(3-2*u);
+            camera.position.lerpVectors(t.fromPosition,t.position,e);controls.target.lerpVectors(t.fromTarget,t.target,e);
+            if(u>=1)avianCameraTransition=null;
+        }
+        controls.addEventListener('start',()=>{avianCameraTransition=null;});
+        function fitAvianWing(animateView=true) {
+            const d=Math.max(33,34/Math.max(.72,camera.aspect));
+            focusAvianCamera(new THREE.Vector3(4.2,.8,0),new THREE.Vector3(4.2+d*.17,3.8,d),animateView);
+        }
+        function applyAvianLighting(mode='studio',shadows=true){
+            const p={studio:[.78,2.45,.90,1.40,.58,1.07],detail:[.48,2.85,.42,1.8,.28,1.03],classroom:[1.18,2.0,1.25,.85,.72,1.15]}[mode];
+            hemiLight.intensity=p[0];keyLight.intensity=p[1];fillLight.intensity=p[2];rimLight.intensity=p[3];topSoftLight.intensity=p[4];renderer.toneMappingExposure=p[5];
+            if(mode==='detail')keyLight.position.set(12,7,8);else keyLight.position.set(10,16,12);
+            if(renderer.shadowMap.enabled!==shadows){renderer.shadowMap.enabled=shadows;scene.traverse(o=>{if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>m.needsUpdate=true);}});}
+        }
+        function refreshAvianLighting(){
+            if(currentModel==='bird')applyAvianLighting(document.getElementById('avianLighting').value,document.getElementById('avianShadows').checked);
+        }
+        ['avianLighting','avianShadows'].forEach(id=>document.getElementById(id).addEventListener('change',refreshAvianLighting));
         document.getElementById('avianFit').addEventListener('click',()=>{document.getElementById('avianOrganOnly').checked=false;document.getElementById('avianDissection').value='normal';fitAvianWing();updateVisibility();});
-        document.getElementById('avianFitOrgans').addEventListener('click',()=>{document.getElementById('avianDissection').value='normal';document.getElementById('avianOrganOnly').checked=true;document.getElementById('avianBreathing').checked=true;controls.target.set(0,-.25,-.3);camera.position.set(3.0,1.1,Math.max(10,10/camera.aspect));controls.update();updateVisibility();});
+        document.getElementById('avianFitOrgans').addEventListener('click',()=>{document.getElementById('avianDissection').value='normal';document.getElementById('avianOrganOnly').checked=true;document.getElementById('avianBreathing').checked=true;focusAvianCamera(new THREE.Vector3(0,-.25,-.3),new THREE.Vector3(3,1.1,Math.max(10,10/camera.aspect)));updateVisibility();});
         document.getElementById('avianDissection').addEventListener('change',e=>{
             clearSelectionHighlight();
             document.getElementById('avianOrganOnly').checked=false;
             if(['micro','joint','bone'].includes(e.target.value)){
-                controls.target.set(0,0,0);camera.position.set(e.target.value==='bone'?3.7:1.6,2.1,Math.max(10,10/camera.aspect));controls.update();
+                focusAvianCamera(new THREE.Vector3(0,0,0),new THREE.Vector3(e.target.value==='bone'?3.7:1.6,2.1,Math.max(10,10/camera.aspect)));
             }else fitAvianWing();
             updateVisibility();
         });
         document.getElementById('avianMicroActivation').addEventListener('input',()=>{document.getElementById('avianMicroAuto').checked=false;});
         ['avianFeathers','avianVascularFocus','avianPulmonary','avianBreathing','avianOrganOnly'].forEach(id=>document.getElementById(id).addEventListener('change',()=>updateVisibility()));
         function switchModel(modelId) {
+            avianCameraTransition=null;
             clearSelectionHighlight();
             if (currentRig) scene.remove(currentRig.group);
             document.getElementById('avianVisualControls').classList.toggle('hidden', modelId !== 'bird');
@@ -2952,7 +2976,7 @@
                 scene.add(currentRig.group);
                 if(modelId !== 'snake' && modelId !== 'fish') currentRig.group.position.set(0, -1, 0);
                 animationTime = 0;
-                if (modelId === "bird") fitAvianWing();
+                if (modelId === "bird"){fitAvianWing(false);refreshAvianLighting();}else{applyAvianLighting('studio',true);}
                 updateFibers();
                 updateVisibility();
                 updateClipping();
@@ -3132,6 +3156,7 @@
                 console.error("3D Rig Math Error:", e);
             }
             
+            if(avianCameraTransition)updateAvianCamera();
             if(!isAutoRotate) controls.update();
             renderer.render(scene, camera);
         }
