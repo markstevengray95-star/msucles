@@ -3735,7 +3735,7 @@
                 glucose.position.set(-3.3,0,0);left.position.set(2.5,.55,0);right.position.set(2.5,-.55,0);
                 if(stage!=='glycolysis'){glucose.visible=false;const source=carbon(group,3);source.position.set(-3.3,.45,0);if(stage==='link'){const source2=carbon(group,3);source2.position.set(-3.3,-.45,0);}else right.visible=false;}
                 pipe([V(-2.1,0,0),V(0,0,0),V(2,0,0)],.055,pale);
-                const products=stage==='glycolysis'?[['ATP',atp],['ATP',atp],['reduced NAD',nad],['reduced NAD',nad]]:stage==='link'?[['CO₂',co2],['CO₂',co2],['reduced NAD',nad],['reduced NAD',nad]]:[['NAD regenerated',pale]];
+                const products=stage==='glycolysis'?[['Net ATP',atp],['Net ATP',atp],['reduced NAD',nad],['reduced NAD',nad]]:stage==='link'?[['CO₂',co2],['CO₂',co2],['reduced NAD',nad],['reduced NAD',nad]]:[['NAD regenerated',pale]];
                 const moving=products.map(([name,m],i)=>marker(name,V(-2.5+i*1.6,-1.7,0),m));
                 animateStage=()=>{const u=(time*.32)%1;left.scale.setScalar(.55+.45*Math.min(1,u*2));right.scale.copy(left.scale);glucose.scale.setScalar(1-.32*Math.sin(Math.PI*u));moving.forEach((o,i)=>o.position.y=-1.7+.23*Math.sin(u*Math.PI*2+i));return respirationStages[stage].output;};
             }else if(stage==='krebs'){
@@ -3762,12 +3762,12 @@
                 const es=Array.from({length:12},(_,i)=>orb(group,V(),.085,nad)),hs=Array.from({length:36},()=>orb(group,V(),.075,proton)),returnH=Array.from({length:8},()=>orb(group,V(),.09,proton));
                 const o2=orb(group,V(2.05,-1.22,0),.13,ox),o22=orb(group,V(2.25,-1.22,0),.13,ox),water=marker('H₂O',V(2.35,-1.75,0),ox),ap=marker('ATP',V(3.5,-1.75,0),atp);
                 label('O₂ → H₂O',V(1.6,-2.1,0),.65);
-                let fluxTime=0,gradient=0;
-                animateStage=(dt)=>{const supply=Number(lid('respLabOxygen').value)/100;if(respLabState.playing){fluxTime+=dt*supply;gradient+=(supply-gradient)*Math.min(1,dt*1.4);}
+                let fluxTime=0,protonTime=0,gradient=0;
+                animateStage=(dt)=>{const supply=Number(lid('respLabOxygen').value)/100;if(respLabState.playing){fluxTime+=dt*supply;gradient+=(supply-gradient)*Math.min(1,dt*1.4);protonTime+=dt*gradient;}
                     es.forEach((e,i)=>{e.visible=supply>0;e.position.copy(ePaths[i%2].getPointAt((i/es.length+fluxTime*.54)%1));});
-                    hs.forEach((h,i)=>{const x=[-3.5,-.4,1.35][i%3],u=(i*.29+fluxTime*.45)%1;h.visible=i<Math.round(36*gradient);h.position.set(x+.35*Math.sin(i),u<.55?-.95+u/ .55*2.5:1.55+.38*Math.sin(i),.9+.14*Math.cos(i));});
-                    returnH.forEach((h,i)=>{h.visible=gradient>.02;h.position.set(3.5+.1*Math.sin(i),1.6-3*((i/8+fluxTime*.5)%1),.25);});
-                    rotor.rotation.y=fluxTime*4;o2.visible=o22.visible=supply>0;water.visible=supply>0;ap.visible=gradient>.03;
+                    hs.forEach((h,i)=>{const x=[-3.5,-.4,1.35][i%3],u=(i*.29+fluxTime*.45)%1;h.visible=i<Math.round(36*gradient);h.position.set(x+.35*Math.sin(i),supply>0&&u<.55?-.95+u/.55*2.5:1.55+.38*Math.sin(i),.9+.14*Math.cos(i));});
+                    returnH.forEach((h,i)=>{h.visible=gradient>.02;h.position.set(3.5+.1*Math.sin(i),1.6-3*((i/8+protonTime*.5)%1),.25);});
+                    rotor.rotation.y=protonTime*4;o2.visible=o22.visible=supply>0;water.visible=supply>0;ap.visible=gradient>.03;
                     return 'Oxygen supply '+Math.round(supply*100)+'% · proton gradient index '+Math.round(gradient*100)+'% · illustrative ATP synthase activity '+Math.round(gradient*100)+'%. At zero oxygen, sustained electron transport stops.';};
             }else{
                 const bars=[['Oxidative',atp],['Additional demand',co2],['Lactate burden',fad]],items=bars.map(([name,m],i)=>{const x=-2.7+i*2.7;label(name,V(x,-2.1,0),.85);const bar=mesh(new THREE.BoxGeometry(1.05,1,.8),m);bar.position.x=x;return bar;});
@@ -4088,7 +4088,7 @@
                 explodeFactor=0;autoExplodeActive=false;lid('explodeSlider').value=0;lid('autoExplodeBtn').classList.remove('bg-blue-600');
             }
             if(mode==='quiz')learning.questions=[...speciesQuestions[currentModel],...learningQuestions];
-            if(mode==='resp'){lid('respLabStage').value='glycolysis';lid('respLabOxygen').value=100;lid('respLabDemand').value=60;respLabState.playing=true;respLabState.recovery=false;controls.enabled=true;controls.autoRotate=false;currentRig.group.visible=false;}
+            if(mode==='resp'){avianCameraTransition=null;lid('respLabStage').value='glycolysis';lid('respLabOxygen').value=100;lid('respLabDemand').value=60;respLabState.playing=true;respLabState.recovery=false;controls.enabled=true;controls.autoRotate=false;currentRig.group.visible=false;}
             if(mode==='hb'){learning.lab=buildHbLab();scene.add(learning.lab.group);currentRig.group.visible=false;controls.enabled=true;controls.autoRotate=false;focusAvianCamera(new THREE.Vector3(0,0,0),new THREE.Vector3(4,3,9),false);}
             if(mode==='ride'){learning.rideProgress=0;learning.ridePlaying=true;learning.rideFirstPerson=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;learning.rideSolved=false;controls.autoRotate=false;avianCameraTransition=null;camera.near=.025;camera.updateProjectionMatrix();currentRig.group.visible=false;}
             if(mode==='micro'){learning.tissue=false;learning.lab=buildExchangeLab();scene.add(learning.lab.group);currentRig.group.visible=false;focusAvianCamera(new THREE.Vector3(0,0,0),new THREE.Vector3(3,2.2,Math.max(11,11/camera.aspect)));}
@@ -4134,7 +4134,7 @@
                 }
             }
             
-            // Fatigue is directly tied to lactic acid dropping cellular pH
+            // Legacy movement demonstration: a simplified fatigue proxy, not a causal or clinical model.
             fatigueLevel = lacticAcid; 
             
             let effectiveTimeScale = timeScale * (1 - (fatigueLevel * 0.8)); 
