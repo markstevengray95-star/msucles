@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Avian Anatomy Studio V15 | AQA Science</title>
+    <title>Avian Anatomy Studio V16 | AQA Science</title>
 <script id="avianMeshLibrary" type="application/json">__AVIAN_MESH_LIBRARY__</script>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -255,6 +255,7 @@
                         <button id="learningImmersive" class="bg-teal-800 hover:bg-teal-700 rounded px-2 py-2">Immersive mission</button>
                         <button id="learningHb" class="bg-slate-700 hover:bg-slate-600 rounded px-2 py-2">Haemoglobin laboratory</button>
                         <button id="learningResp" class="bg-emerald-800 hover:bg-emerald-700 rounded px-2 py-2">Cellular respiration</button>
+                        <button id="learningNeural" class="col-span-2 bg-indigo-800 hover:bg-indigo-700 rounded px-2 py-2">Nervous system &amp; muscle control</button>
                     </div>
                     <div id="learningContent" class="hidden rounded border border-slate-600 bg-slate-900/80 p-2 space-y-2">
                         <div class="flex items-center justify-between gap-2"><span id="learningTitle" class="text-sky-200 font-semibold"></span><button id="learningClose" class="text-slate-300 hover:text-white rounded px-1" aria-label="Close learning studio">Close</button></div>
@@ -278,7 +279,21 @@
                             <button id="hbPreset" class="w-full rounded bg-slate-700 px-2 py-1.5">Compare low oxygen</button>
                             <div class="text-[10px] text-slate-400">Four coloured globin subunits · gold haem sites · teal oxygen pairs. One idealised molecule, not a measured dissociation curve.</div>
                         </div>
-                        <div id="respLabControls" class="hidden space-y-2">
+                        <div id="neuralControls" class="hidden space-y-2">
+<label for="neuralStage">Explore a mechanism</label>
+<select id="neuralStage" class="w-full rounded bg-slate-800 border border-slate-600 px-2 py-1.5">
+<option value="neuron">1 · Motor neurone</option><option value="potential">2 · Action potential</option><option value="junction">3 · Neuromuscular junction</option><option value="calcium">4 · Excitation–contraction coupling</option><option value="recruit">5 · Motor unit recruitment</option><option value="pathway">6 · Integrated muscle control</option>
+</select>
+<div class="flex gap-1"><button id="neuralStimulate" class="flex-1 rounded bg-indigo-800 px-2 py-1.5">Stimulate</button><button id="neuralPlay" class="rounded bg-slate-700 px-2 py-1.5">Pause</button><button id="neuralReset" class="rounded bg-slate-700 px-2 py-1.5">Reset</button></div>
+<label class="flex gap-2 items-center"><input type="checkbox" id="neuralRepeat" class="accent-indigo-400" checked> Repeat impulses</label>
+<label for="neuralFrequency">Stimulus frequency (illustrative)</label><input type="range" id="neuralFrequency" min="1" max="20" value="5" class="w-full accent-indigo-400">
+<div id="neuralRecruitControls" class="hidden space-y-1"><label for="neuralDrive">Motor drive</label><input type="range" id="neuralDrive" min="0" max="100" value="50" class="w-full accent-indigo-400"></div>
+<div id="neuralEnergyControls" class="hidden space-y-1"><label for="neuralATP">ATP availability (relative)</label><input type="range" id="neuralATP" min="0" max="100" value="100" class="w-full accent-emerald-400"></div>
+<div id="neuralGraph" class="hidden"><canvas id="neuralVoltage" width="320" height="158" class="w-full rounded bg-slate-950" aria-label="Illustrative action potential graph"></canvas></div>
+<div id="neuralLegend" class="text-[10px] leading-relaxed text-slate-300"></div><div id="neuralReadout" class="rounded bg-slate-800 p-2 text-indigo-100"></div>
+<div id="neuralQuestion" class="text-slate-100"></div><div id="neuralChoices" class="space-y-1"></div><div id="neuralFeedback" role="status" class="text-slate-200"></div>
+</div>
+<div id="respLabControls" class="hidden space-y-2">
     <label for="respLabStage">Explore a pathway</label>
     <select id="respLabStage" class="w-full rounded bg-slate-800 border border-slate-600 px-2 py-1.5">
       <option value="glycolysis">1 · Glycolysis</option><option value="link">2 · Link reaction</option><option value="krebs">3 · Krebs cycle</option><option value="etc">4 · Oxidative phosphorylation</option><option value="anaerobic">5 · Lactate pathway</option><option value="exercise">6 · Exercise and recovery</option>
@@ -3543,12 +3558,13 @@
         }
         function renderLearning(){
             const mode=learning.mode;
-            ['learningNav','learningAnswers','learningMicroControls','learningFeedback','rideControls','hbControls','respLabControls'].forEach(id=>lid(id).classList.add('hidden'));
+            ['learningNav','learningAnswers','learningMicroControls','learningFeedback','rideControls','hbControls','respLabControls','neuralControls'].forEach(id=>lid(id).classList.add('hidden'));
             const body=lid('learningBody'),title=lid('learningTitle');body.replaceChildren();
             if(mode==='journey'||mode==='dissection'){
                 const steps=lessonSteps(),step=steps[learning.index];title.textContent=(mode==='journey'?'Oxygen journey':'Guided dissection')+' · '+step[0];body.textContent=step[1];
                 lid('learningNav').classList.remove('hidden');lid('learningProgress').textContent=(learning.index+1)+' / '+steps.length;
                 lid('learningBack').disabled=learning.index===0;lid('learningNext').disabled=false;lid('learningNext').textContent=learning.index===steps.length-1?'Finish':'Next';if(mode==='journey')applyJourneyStep();else applyDissectionStep();
+            }else if(mode==='neural'){lid('neuralControls').classList.remove('hidden');renderNeuralStage();
             }else if(mode==='resp'){title.textContent='Cellular respiration laboratory';body.textContent='Explore the pathways that regenerate ATP in animal cells. Use the stage menu to investigate each process, and vary oxygen supply or exercise demand.';lid('respLabControls').classList.remove('hidden');renderRespStage();
             }else if(mode==='hb'){
                 title.textContent='Haemoglobin laboratory';body.textContent='Explore a simplified vertebrate haemoglobin tetramer. Each haem group can reversibly bind one oxygen molecule. Higher oxygen availability favours loading; lower availability favours release. Insects generally deliver oxygen by tracheae, not haemoglobin in red blood cells.';lid('hbControls').classList.remove('hidden');
@@ -3779,6 +3795,117 @@
             }
             function update(delta){const dt=Math.max(0,Math.min(.05,delta));if(respLabState.playing)time+=dt;const value=animateStage(dt);if(value!==last){lid('respLabOutputs').textContent=value;last=value;}}
             return {group,update,dispose(){geos.forEach(g=>g.dispose());mats.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());}};
+        }
+        // V16: vertebrate neuromuscular model. Insect junction chemistry differs.
+        const neuralStages={
+          neuron:{title:'Motor neurone · signal transmission',description:'A motor neurone carries impulses from the central nervous system towards an effector. Dendrites receive signals, the cell body contains the nucleus, and the axon conducts action potentials. Myelin insulates axons; impulses are regenerated at nodes of Ranvier.',legend:'Gold: axon · cream: myelin · cyan: active nodes · rose: cell body. Travel is slowed for teaching.',q:['What is the role of myelin?',['Insulates the axon and speeds conduction','Releases calcium into muscle','Makes ATP at the synapse'],0,'Myelin enables rapid saltatory conduction between nodes.']},
+          potential:{title:'Action potential · membrane voltage',description:'If threshold is reached, voltage-gated sodium channels open and Na⁺ enters. Sodium channels inactivate and potassium channels open; K⁺ leaves, causing repolarisation and a brief hyperpolarisation. The sodium–potassium pump maintains ion gradients over time.',legend:'Blue: sodium influx · pink: potassium efflux · cream: membrane. The graph is an idealised vertebrate action potential.',q:['Which ion enters during rapid depolarisation?',['Potassium','Sodium','Calcium only'],1,'Sodium influx makes the membrane potential less negative and then positive.']},
+          junction:{title:'Neuromuscular junction · vertebrate',description:'An arriving action potential opens voltage-gated calcium channels. Calcium influx triggers vesicle fusion and acetylcholine release. Acetylcholine binds receptors on the muscle membrane; the end-plate depolarises, potentially initiating a muscle action potential. Acetylcholinesterase breaks down acetylcholine.',legend:'Pink: Ca²⁺ · yellow: acetylcholine · teal: postsynaptic receptors. Insects often use glutamate at excitatory skeletal neuromuscular junctions; this is a vertebrate example.',q:['What triggers neurotransmitter vesicle fusion?',['Potassium leaving the muscle','Calcium entering the nerve terminal','ATP leaving the nucleus'],1,'Presynaptic calcium influx triggers vesicle fusion.']},
+          calcium:{title:'Excitation–contraction coupling',description:'The muscle action potential travels along the sarcolemma and into T-tubules. Voltage sensing triggers calcium release from the sarcoplasmic reticulum. Calcium binds troponin, moving tropomyosin to expose actin binding sites. Cross-bridge cycling uses ATP; ATP also allows myosin detachment and calcium reuptake.',legend:'Pink: Ca²⁺ · gold: actin · blue: myosin · green: ATP availability. Sarcomere dimensions are schematic.',q:['What does calcium bind to in skeletal muscle?',['Troponin','DNA','Haemoglobin'],0,'Calcium binds troponin, allowing tropomyosin to move away from myosin-binding sites.']},
+          recruit:{title:'Motor units · recruitment and summation',description:'A motor unit is one motor neurone and the muscle fibres it innervates. Greater motor drive recruits additional motor units; increased firing frequency can increase force through temporal summation. Units are schematic, not a measured force prediction.',legend:'Six colour-coded motor units, each with three representative fibres. Bright active fibres are contracting.',q:['What makes up a motor unit?',['One muscle and every sensory neurone','One motor neurone and the fibres it innervates','One sarcomere'],1,'Each motor unit is controlled by one motor neurone.']},
+          pathway:{title:'Integrated control · impulse to movement',description:'Follow the signal from neurone to junction to calcium release to shortening muscle. ATP is needed for repeated cross-bridge cycles and calcium pumping. Low ATP can impair sustained cycling and relaxation; this simplified activity index does not model rigor or fatigue quantitatively.',legend:'Cyan: impulse · yellow: transmitter · pink: calcium · green: ATP. Sequence is slowed and simplified.',q:['Why does a contracting muscle need ATP?',['Only to produce the nerve impulse','To replace calcium','For cross-bridge cycling and calcium reuptake'],2,'ATP supports myosin detachment, repeated cycling and calcium transport.']}
+        };
+        const neuralState={playing:true,elapsed:0,triggered:true,serial:0};
+        function neuralPulse(t){return Math.max(0,Math.min(1,t));}
+        function voltageAt(p){
+          const points=[[0,-70],[.13,-70],[.22,-55],[.40,30],[.58,-70],[.70,-82],[.90,-70],[1,-70]];
+          for(let i=1;i<points.length;i++)if(p<=points[i][0]){const a=points[i-1],b=points[i];return a[1]+(b[1]-a[1])*(p-a[0])/(b[0]-a[0]);}return -70;
+        }
+        function drawVoltage(p){
+          const c=lid('neuralVoltage'),ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);ctx.fillStyle='#101926';ctx.fillRect(0,0,w,h);
+          const X=t=>35+t*(w-48),Y=v=>12+(40-v)/130*(h-33);
+          ctx.font='10px Arial';ctx.fillStyle='#b9c4d2';ctx.strokeStyle='#435164';ctx.lineWidth=1;
+          for(const v of [30,-55,-70,-80]){ctx.beginPath();ctx.moveTo(35,Y(v));ctx.lineTo(w-12,Y(v));ctx.stroke();ctx.fillText(String(v),5,Y(v)+3);}
+          ctx.fillText('mV',5,10);ctx.fillText('relative time →',w-104,h-4);
+          ctx.strokeStyle='#78bfff';ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<=100;i++){const x=X(i/100),y=Y(voltageAt(i/100));if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.stroke();
+          ctx.fillStyle='#f8d17d';ctx.beginPath();ctx.arc(X(p),Y(voltageAt(p)),4,0,Math.PI*2);ctx.fill();
+        }
+        function renderNeuralStage(){
+          if(learning.mode!=='neural')return;
+          if(learning.lab){scene.remove(learning.lab.group);learning.lab.dispose();}
+          const stage=lid('neuralStage').value,d=neuralStages[stage];lid('learningTitle').textContent=d.title;lid('learningBody').textContent=d.description;lid('neuralLegend').textContent=d.legend;
+          if(currentModel==='insect')lid('learningBody').textContent+=' The laboratory uses a general vertebrate teaching model, not insect-specific physiology.';
+          lid('neuralGraph').classList.toggle('hidden',stage!=='potential');lid('neuralRecruitControls').classList.toggle('hidden',stage!=='recruit');lid('neuralEnergyControls').classList.toggle('hidden',!['calcium','pathway'].includes(stage));
+          lid('neuralQuestion').textContent=d.q[0];lid('neuralFeedback').textContent='';const a=lid('neuralChoices');a.replaceChildren();
+          d.q[1].forEach((v,i)=>{const b=document.createElement('button');b.className='block w-full text-left bg-slate-700 hover:bg-slate-600 rounded px-2 py-1.5';b.textContent=v;b.addEventListener('click',()=>{const ok=i===d.q[2];lid('neuralFeedback').textContent=(ok?'Correct. ':'Not quite. ')+d.q[3];if(ok){b.classList.add('bg-emerald-800');[...a.children].forEach(x=>x.disabled=true);}else b.classList.add('bg-rose-800');});a.appendChild(b);});
+          neuralState.playing=true;neuralState.elapsed=0;neuralState.triggered=true;neuralState.serial++;lid('neuralPlay').textContent='Pause';
+          learning.lab=buildNeuralLab(stage);scene.add(learning.lab.group);focusAvianCamera(new THREE.Vector3(0,0,0),new THREE.Vector3(3,3.2,Math.max(13,13/camera.aspect)),false);learning.lab.update(0);
+        }
+        lid('neuralStage').addEventListener('change',renderNeuralStage);
+        lid('neuralPlay').addEventListener('click',()=>{neuralState.playing=!neuralState.playing;lid('neuralPlay').textContent=neuralState.playing?'Pause':'Play';});
+        lid('neuralStimulate').addEventListener('click',()=>{neuralState.elapsed=0;neuralState.triggered=true;neuralState.playing=true;neuralState.serial++;lid('neuralPlay').textContent='Pause';});
+        lid('neuralReset').addEventListener('click',renderNeuralStage);
+        function buildNeuralLab(stage){
+          const group=new THREE.Group(),geos=new Set(),mats=new Set(),textures=new Set(),V=(x,y,z)=>new THREE.Vector3(x,y,z);
+          const mat=(color,extra={})=>{const m=new THREE.MeshPhysicalMaterial({color,roughness:.64,...extra});mats.add(m);return m;};
+          const mesh=(g,m,parent=group)=>{geos.add(g);const o=new THREE.Mesh(g,m);parent.add(o);return o;};
+          const cream=mat(0xd5c2a0),gold=mat(0xd9ad58),rose=mat(0xbd746e),blue=mat(0x5c9fde),cyan=mat(0x60e7df,{emissive:0x145b5b,emissiveIntensity:.8}),pink=mat(0xe58abb),green=mat(0x65c78a),dim=mat(0x55495d),purple=mat(0x9181c4),mem=mat(0xa8b5ac,{transparent:true,opacity:.6,side:THREE.DoubleSide,depthWrite:false});
+          const ball=new THREE.SphereGeometry(1,20,14);
+          function orb(p,r,m,parent=group){const o=mesh(ball,m,parent);o.position.copy(p);o.scale.setScalar(r);return o;}
+          function oval(p,r,m,parent=group){const o=orb(p,1,m,parent);o.scale.set(...r);return o;}
+          function tube(points,r,m,parent=group){return mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),28,r,10,false),m,parent);}
+          function label(t,p,size=.75){const c=document.createElement('canvas');c.width=512;c.height=128;const x=c.getContext('2d');x.fillStyle='#16212f';x.fillRect(0,0,512,128);x.font='bold 43px Arial';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#ecf1f8';x.fillText(t,256,64,488);const tex=new THREE.CanvasTexture(c);textures.add(tex);const m=new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false});mats.add(m);const o=new THREE.Sprite(m);o.position.copy(p);o.scale.set(size*2.6,size*.65,1);group.add(o);}
+          function rod(a,b,r,m,parent=group){const d=b.clone().sub(a),o=mesh(new THREE.CylinderGeometry(r,r,d.length(),12),m,parent);o.position.copy(a).lerp(b,.5);o.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());return o;}
+          group.add(new THREE.HemisphereLight(0xf5f4ff,0x403044,.9));
+          let run=()=>'',last='',lastSerial=-1,localTime=0;
+          function neuronScene(){
+            const soma=oval(V(-3.8,.1,0),[.68,.73,.57],rose);orb(V(-3.8,.12,.40),.23,purple);
+            for(let i=0;i<7;i++){const a=Math.PI*.48+i*Math.PI/6;const p=V(-3.8+Math.cos(a)*.55,.1+Math.sin(a)*.55,0),q=V(-3.8+Math.cos(a)*1.4,.1+Math.sin(a)*1.4,.18);tube([p,p.clone().lerp(q,.55),q],.075,rose);for(const sign of [-1,1])tube([q,q.clone().add(V(-.30,sign*.27,.12)),q.clone().add(V(-.47,sign*.40,.20))],.038,rose);}
+            tube([V(-3.2,.1,0),V(0,.1,0),V(3.8,.1,0)],.13,gold);
+            const nodes=[];for(let i=0;i<7;i++){const x=-2.95+i*.93;const sheath=mesh(new THREE.CylinderGeometry(.31,.31,.71,24),cream);sheath.rotation.z=Math.PI/2;sheath.position.set(x,.1,0);nodes.push(orb(V(x+.46,.1,0),.16,dim));}
+            for(const z of [-.50,0,.50]){tube([V(3.5,.1,0),V(4.02,.1,z*.65),V(4.48,.1,z)],.08,gold);orb(V(4.48,.1,z),.20,rose);}
+            label('Cell body',V(-3.8,1.8,0));label('Myelinated axon',V(0,1.05,0));label('Nerve endings',V(4,1.1,0));label('Nodes of Ranvier',V(.5,-1.15,0));
+            const pulse=orb(V(-3.1,.1,0),.22,cyan);
+            return p=>{const x=-3.1+7.5*p;pulse.position.x=x;pulse.visible=p>0&&p<1;nodes.forEach((n,i)=>n.material=Math.abs(n.position.x-x)<.42?cyan:dim);return p===0||p===1?'Ready for another impulse':'Action potential regenerating along the axon · '+Math.round(p*100)+'%';};
+          }
+          function junctionScene(){
+            oval(V(0,1.2,0),[2.45,.73,1.05],rose);const nerve=rod(V(0,1.45,0),V(0,2.8,0),.25,gold);
+            const muscle=mesh(new THREE.BoxGeometry(7,.6,2.3),mem);muscle.position.y=-1.03;
+            const vesicles=[];for(let i=0;i<9;i++){const x=-1.8+i*.45;vesicles.push(orb(V(x,.94,.18*Math.sin(i)),.15,gold));}
+            const receptors=[];for(let i=0;i<10;i++){const x=-2.25+i*.50;receptors.push(oval(V(x,-.64,0),[.12,.24,.13],purple));}
+            const ca=Array.from({length:18},(_,i)=>orb(V(-2.35,.7,0),.065,pink));const ach=Array.from({length:25},(_,i)=>orb(V(),.07,gold));
+            label('Presynaptic terminal',V(0,2.05,0));label('Synaptic cleft',V(-3.3,.1,0),.65);label('Muscle membrane',V(0,-1.75,0));label('ACh receptors',V(3.2,-.3,0),.65);
+            return p=>{ca.forEach((o,i)=>{o.visible=p>.12&&p<.52;const u=neuralPulse((p-.12)/.40);o.position.set(-2.75+1.4*u+.15*Math.sin(i),.6+.7*((i*.39)%1),.58+.15*Math.cos(i));});vesicles.forEach((o,i)=>{o.visible=p<.42||p>.90;o.position.y=.94-.40*neuralPulse((p-.22)/.20);});ach.forEach((o,i)=>{const u=neuralPulse((p-.38)/.36);o.visible=p>.38&&p<.86;o.position.set(-2.2+4.4*(i/24),.48-1.04*u,.25+.15*Math.sin(i));});receptors.forEach(o=>o.material=p>.62&&p<.85?cyan:purple);
+            return p<.12?'Waiting for impulse':p<.38?'Ca²⁺ enters terminal':p<.62?'Acetylcholine released into cleft':p<.85?'Receptors activate; muscle membrane depolarises':'Acetylcholine is broken down; junction resets';};
+          }
+          function contractionScene(){
+            const left=new THREE.Group(),right=new THREE.Group();group.add(left,right);const discs=[left,right];
+            for(const d of discs){const o=mesh(new THREE.CylinderGeometry(.72,.72,.10,28),cream,d);o.rotation.z=Math.PI/2;}
+            for(let i=0;i<6;i++){const a=i*Math.PI/3,y=.48*Math.cos(a),z=.48*Math.sin(a);rod(V(0,y,z),V(1.65,y,z),.045,gold,left);rod(V(0,y,z),V(-1.65,y,z),.045,gold,right);}
+            const heads=[];for(const [y,z] of [[0,0],[.22,0],[-.22,0],[0,.22],[0,-.22]]){rod(V(-1.15,y,z),V(1.15,y,z),.065,blue);for(let i=0;i<6;i++){const g=new THREE.Group();group.add(g);g.position.set(-.9+i*.36,y,z);const h=oval(V(0,.14,0),[.045,.12,.045],blue,g);heads.push(g);}}
+            for(const side of [-1,1]){tube([V(-2.9,side*1.15,0),V(0,side*1.25,0),V(2.9,side*1.15,0)],.13,purple);}
+            const calcium=Array.from({length:28},()=>orb(V(),.065,pink));
+            label('Sarcoplasmic reticulum',V(0,1.9,0),.83);label('Actin + myosin',V(0,-1.7,0),.76);label('Z-discs',V(-2.6,-.9,0),.55);
+            return(p,activity)=>{const signal=neuralPulse((p-.17)/.20)*(1-neuralPulse((p-.68)/.32)),shortening=signal*activity;left.position.x=-2.45+.72*shortening;right.position.x=2.45-.72*shortening;heads.forEach((g,i)=>g.rotation.z=.45*shortening*Math.sin(localTime*9+i));calcium.forEach((o,i)=>{o.visible=signal>.02;const a=i*2.399;o.position.set(-2.2+4.4*(i/27),Math.cos(a)*(1.15-.60*signal),Math.sin(a)*.48);});return 'Ca²⁺ release index '+Math.round(signal*100)+'% · ATP availability '+Math.round(activity*100)+'% · illustrative active shortening '+Math.round(shortening*100)+'%';};
+          }
+          if(stage==='neuron')run=neuronScene();
+          else if(stage==='junction')run=junctionScene();
+          else if(stage==='calcium'){const f=contractionScene();run=p=>f(p,Number(lid('neuralATP').value)/100);}
+          else if(stage==='potential'){
+            for(const y of [-.18,.18]){const m=mesh(new THREE.BoxGeometry(8,.09,2.2),mem);m.position.y=y;}
+            const channels=[];for(let i=0;i<8;i++){const x=-3.5+i;const m=mesh(new THREE.CylinderGeometry(.19,.19,.55,18,1,true),i%2?pink:blue);m.position.x=x;channels.push(m);}
+            const ions=Array.from({length:48},(_,i)=>orb(V(),.065,i%2?pink:blue));
+            label('Outside neurone',V(0,2,0));label('Inside neurone',V(0,-2,0));label('Na⁺ channels',V(-2.6,.9,0),.6);label('K⁺ channels',V(2.6,.9,0),.6);
+            run=p=>{const na=neuralPulse((p-.22)/.18),k=neuralPulse((p-.40)/.25);ions.forEach((o,i)=>{const isK=i%2===1;const x=-3.5+(Math.floor(i/6)%4*2)+(isK?1:0);o.position.set(x+.11*Math.sin(i),isK?-1.1+2.2*k:1.1-2.2*na,.65*Math.sin(i*2));});channels.forEach((o,i)=>o.material=i%2?(p>.40&&p<.70?pink:dim):(p>.22&&p<.40?blue:dim));drawVoltage(p);return Math.round(voltageAt(p))+' mV · '+(p<.22?'Rest / threshold':p<.40?'Depolarisation':p<.58?'Repolarisation':p<.9?'Hyperpolarisation and recovery':'Resting potential');};
+          }else if(stage==='recruit'){
+            const colors=[0xbc7d72,0xa08dc5,0x669cb0,0xcfad68,0x81b398,0xb78da7].map(c=>mat(c)),units=[];
+            for(let i=0;i<6;i++){const y=2.1-i*.84;const soma=orb(V(-3.8,y,0),.19,colors[i]);tube([V(-3.6,y,0),V(-1.8,y,0),V(-.8,y,0)],.045,colors[i]);const fibres=[];for(let k=0;k<3;k++){const z=(k-1)*.46;const f=oval(V(1.5,y,z),[2.15,.13,.15],colors[i]);fibres.push(f);tube([V(-.8,y,0),V(-.62,y,z),V(-.5,y,z)],.025,colors[i]);}units.push({fibres,soma});}
+            label('Motor neurones',V(-3.5,2.95,0));label('Muscle fibres',V(1.8,2.95,0));run=p=>{const drive=Number(lid('neuralDrive').value)/100,count=Math.ceil(drive*6),freq=Number(lid('neuralFrequency').value),level=neuralState.triggered?(.25+.75*Math.sin(Math.PI*p)**2):0;units.forEach(({fibres,soma},i)=>{const active=i<count,force=active?level*(.45+.55*freq/20):0;fibres.forEach(f=>{f.scale.set(2.15-.55*force,.13+.035*force,.15+.035*force);f.material=active?colors[i]:dim;});soma.material=active?cyan:dim;});return count+' / 6 motor units recruited · relative force index '+Math.round(count/6*level*(.45+.55*freq/20)*100)+'%';};
+          }else{
+            const nodes=[[-3.8,'Impulse',cyan],[-1.25,'Junction',gold],[1.25,'Calcium',pink],[3.8,'Muscle',green]],objects=[];
+            nodes.forEach(([x,n,m],i)=>{objects.push(orb(V(x,.5,0),.50,m));label(n,V(x,1.5,0),.75);if(i<3)tube([V(x+.5,.5,0),V(x+1.1,.5,0),V(nodes[i+1][0]-.5,.5,0)],.06,cream);});
+            const fibre=oval(V(2.8,-1,0),[1.75,.38,.40],rose);label('ATP-supported cycling',V(1.8,-2,0),.82);const particle=orb(V(-3.8,.5,0),.14,cyan);
+            run=p=>{const energy=Number(lid('neuralATP').value)/100,index=Math.min(3,Math.floor(p*4)),active=p>0&&p<1;particle.position.x=-3.8+7.6*p;particle.visible=active;objects.forEach((o,i)=>o.scale.setScalar(active&&index===i?.68:.50));const force=p>.65?Math.sin(Math.PI*neuralPulse((p-.65)/.35))*energy:0;fibre.scale.set(1.75-.55*force,.38+.12*force,.40+.12*force);return ['Impulse travels along axon','Neurotransmitter crosses junction','Calcium exposes actin sites','ATP supports cross-bridge cycling'][index]+' · ATP availability '+Math.round(energy*100)+'%';};
+          }
+          function update(delta){
+            if(lastSerial!==neuralState.serial){localTime=0;lastSerial=neuralState.serial;}
+            const freq=Number(lid('neuralFrequency').value),duration=5.2/(.75+freq*.065);
+            if(neuralState.playing){const dt=Math.min(.05,Math.max(0,delta));localTime+=dt;if(neuralState.triggered)neuralState.elapsed+=dt;}
+            let p=neuralState.triggered?Math.min(1,neuralState.elapsed/duration):0;
+            if(p>=1){if(lid('neuralRepeat').checked){neuralState.elapsed%=duration;p=neuralState.elapsed/duration;}else neuralState.triggered=false;}
+            const msg=run(p);if(msg!==last){lid('neuralReadout').textContent=msg;last=msg;}
+          }
+          return {group,update,dispose(){geos.forEach(g=>g.dispose());mats.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());}};
         }
         function buildHbLab(){
             const group=new THREE.Group(),geos=new Set(),mats=new Set(),V=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -4083,11 +4210,12 @@
         function openLearning(mode){
             closeLearning();if(isQuizMode)endQuiz();closeInspector();
             learning.mode=mode;learning.index=0;learning.score=0;learning.answered=false;learning.saved=saveLearningState();
-            if(mode==='journey'||mode==='micro'||mode==='dissection'||mode==='ride'||mode==='hb'||mode==='resp'){
+            if(mode==='journey'||mode==='micro'||mode==='dissection'||mode==='ride'||mode==='hb'||mode==='resp'||mode==='neural'){
                 learningToggle('toggleXray',false);learningToggle('toggleSlice',false);learningToggle('toggleBones',true);learningToggle('toggleConn',true);learningToggle('toggleMuscles',true);
                 explodeFactor=0;autoExplodeActive=false;lid('explodeSlider').value=0;lid('autoExplodeBtn').classList.remove('bg-blue-600');
             }
             if(mode==='quiz')learning.questions=[...speciesQuestions[currentModel],...learningQuestions];
+            if(mode==='neural'){avianCameraTransition=null;lid('neuralStage').value='neuron';lid('neuralFrequency').value=5;lid('neuralDrive').value=50;lid('neuralATP').value=100;lid('neuralRepeat').checked=true;controls.enabled=true;controls.autoRotate=false;currentRig.group.visible=false;}
             if(mode==='resp'){avianCameraTransition=null;lid('respLabStage').value='glycolysis';lid('respLabOxygen').value=100;lid('respLabDemand').value=60;respLabState.playing=true;respLabState.recovery=false;controls.enabled=true;controls.autoRotate=false;currentRig.group.visible=false;}
             if(mode==='hb'){learning.lab=buildHbLab();scene.add(learning.lab.group);currentRig.group.visible=false;controls.enabled=true;controls.autoRotate=false;focusAvianCamera(new THREE.Vector3(0,0,0),new THREE.Vector3(4,3,9),false);}
             if(mode==='ride'){learning.rideProgress=0;learning.ridePlaying=true;learning.rideFirstPerson=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;learning.rideSolved=false;controls.autoRotate=false;avianCameraTransition=null;camera.near=.025;camera.updateProjectionMatrix();currentRig.group.visible=false;}
@@ -4098,6 +4226,7 @@
         lid('learningImmersive').addEventListener('click',()=>openLearning('ride'));
         lid('learningHb').addEventListener('click',()=>openLearning('hb'));
         lid('learningResp').addEventListener('click',()=>openLearning('resp'));
+        lid('learningNeural').addEventListener('click',()=>openLearning('neural'));
         lid('hbPreset').addEventListener('click',()=>{const slider=lid('hbLevel');slider.value=Number(slider.value)>50?15:95;lid('hbPreset').textContent=Number(slider.value)>50?'Compare low oxygen':'Compare high oxygen';});
         lid('learningMicro').addEventListener('click',()=>openLearning('micro'));
         lid('learningQuiz').addEventListener('click',()=>openLearning('quiz'));
@@ -4160,7 +4289,7 @@
                 document.getElementById('explodeSlider').value = explodeFactor;
             }
             
-            if(isAutoRotate && controls && !['ride','rideComplete','hb','resp'].includes(learning.mode)) {
+            if(isAutoRotate && controls && !['ride','rideComplete','hb','resp','neural'].includes(learning.mode)) {
                 controls.update();
             }
             
@@ -4285,7 +4414,7 @@
             }
             
             if(learning.mode==='ride'&&learning.rideFirstPerson){avianCameraTransition=null;}
-            else{if(avianCameraTransition)updateAvianCamera();if(!isAutoRotate||learning.mode==='ride'||learning.mode==='rideComplete'||learning.mode==='hb'||learning.mode==='resp')controls.update();}
+            else{if(avianCameraTransition)updateAvianCamera();if(!isAutoRotate||learning.mode==='ride'||learning.mode==='rideComplete'||learning.mode==='hb'||learning.mode==='resp'||learning.mode==='neural')controls.update();}
             renderer.render(scene, camera);
         }
 
