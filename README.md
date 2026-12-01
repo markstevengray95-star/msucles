@@ -1,4 +1,4 @@
-# Avian Anatomy Studio V10
+# Avian Anatomy Studio V11
 
 Interactive anatomy and biomechanics explorer. The repository includes editable Blender models, a GLB gallery, the original mesh library and the browser application.
 
@@ -38,3 +38,8 @@ In Tissue exploration, External wing shows the articulated one-wing model with s
 Mammal Biped: continuous bone profiles, sculpted unilateral pelvis, fibula, paired menisci, foot bones, layered quadriceps and calf muscle forms. Insect Jump: tapered locust-like cuticle, tibial spines, segmented tarsus and simplified tracheal branches. Vertebrate blood overlays are suppressed for insect muscle. Snake Spine: short illustrative series of sculpted vertebrae, neural spines, paired curved ribs, and tapered muscles. Fish Thrust: generic bony fish head and gill arches/filaments, operculum, folded myomere approximations and a ray-supported tail fin. The existing gait and locomotion animations are retained; spine transforms are updated before muscle attachment positions. All five tabs now receive model-specific camera framing. Geometry is generated in Three.js, not newly exported from Blender; the existing avian GLB is preserved. All reconstructions remain schematic teaching models, not specimen scans, and the gill filaments do not model respiratory flow yet. Syntax, DOM IDs and swept-mesh winding/index checks passed; live browser testing is still required.
 
 References: https://pmc.ncbi.nlm.nih.gov/articles/PMC9119618/ (fish myomeres), https://pubmed.ncbi.nlm.nih.gov/32396605/ (snake ribs), https://askabiologist.asu.edu/locust-anatomy (locust anatomy), https://pubmed.ncbi.nlm.nih.gov/9319226/ (locust jumping).
+
+## V11 external anatomy and oxygen delivery
+In the non-avian tabs, use Anatomy exploration to choose internal anatomy, external appearance or gas exchange / oxygen delivery. The mammal and insect remain limb-only models; mammalian oxygen delivery uses the existing local muscle blood overlay, and the insect shows tracheal branches, not a whole-body circulation. Fish and snake have continuous moving body envelopes with generated scale textures. Fish respiration shows water flowing over the gills and a schematic single circuit from heart to gills to tissues to heart; the tail connection represents distributed systemic exchange. The snake shows tidal air movement and a simplified elongated right lung, not a complete reptilian cardiovascular system. Animated flow tracers can be disabled. No new Blender export is needed. Syntax, 120 DOM IDs and body mesh index/winding checks passed; live rendering has not been tested.
+
+Respiratory references: https://pubmed.ncbi.nlm.nih.gov/25555231/ ; https://pmc.ncbi.nlm.nih.gov/articles/PMC3242868/ ; https://academic.oup.com/icb/article/54/2/307/638038 ; https://marinewaters.fish.wa.gov.au/mwwp/wp-content/uploads/2019/02/2842-17-Bony-Fish-internal-anatomy-labelling-w-info-MAY19.pdf .
