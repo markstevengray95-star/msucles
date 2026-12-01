@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Avian Anatomy Studio V12 | AQA Science</title>
+    <title>Avian Anatomy Studio V13 | AQA Science</title>
 <script id="avianMeshLibrary" type="application/json">__AVIAN_MESH_LIBRARY__</script>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -251,7 +251,8 @@
                         <button id="learningMicro" class="bg-slate-700 hover:bg-slate-600 rounded px-2 py-2">Gas exchange lab</button>
                         <button id="learningQuiz" class="bg-slate-700 hover:bg-slate-600 rounded px-2 py-2">Knowledge check</button>
                         <button id="learningCompare" class="bg-slate-700 hover:bg-slate-600 rounded px-2 py-2">Compare animals</button>
-                        <button id="learningDissection" class="col-span-2 bg-slate-700 hover:bg-slate-600 rounded px-2 py-2">Guided dissection</button>
+                        <button id="learningDissection" class="bg-slate-700 hover:bg-slate-600 rounded px-2 py-2">Guided dissection</button>
+                        <button id="learningImmersive" class="bg-teal-800 hover:bg-teal-700 rounded px-2 py-2">Immersive mission</button>
                     </div>
                     <div id="learningContent" class="hidden rounded border border-slate-600 bg-slate-900/80 p-2 space-y-2">
                         <div class="flex items-center justify-between gap-2"><span id="learningTitle" class="text-sky-200 font-semibold"></span><button id="learningClose" class="text-slate-300 hover:text-white rounded px-1" aria-label="Close learning studio">Close</button></div>
@@ -267,6 +268,19 @@
                             <div id="learningDiffusionRate" class="text-sky-200"></div>
                             <div class="text-[10px] text-slate-400">Teal: oxygen · red discs: red blood cells · cream: exchange barrier. Relative model, not measured rates.</div>
                             <button id="learningTissue" class="w-full rounded bg-slate-700 px-2 py-1.5">Switch to tissue exchange</button>
+                        </div>
+                        <div id="rideControls" class="hidden space-y-2">
+                            <div class="flex gap-1">
+                                <button id="ridePlay" class="flex-1 rounded bg-slate-700 px-2 py-1.5">Pause</button>
+                                <button id="rideCamera" class="flex-1 rounded bg-slate-700 px-2 py-1.5">Switch to orbit</button>
+                            </div>
+                            <label for="ridePosition">Journey position</label>
+                            <input id="ridePosition" type="range" min="0" max="1000" value="0" class="w-full accent-teal-400">
+                            <label for="rideSpeed">Travel speed</label>
+                            <select id="rideSpeed" class="w-full rounded bg-slate-800 px-2 py-1 border border-slate-600"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+                            <div id="rideStatus" class="text-teal-100 text-[11px]" aria-live="off"></div>
+                            <div class="text-[10px] text-slate-400">Teal = O₂ · amber = CO₂ · gold outline = tracked parcel / cell. Magnified scenes, illustrative speeds.</div>
+                            <div id="rideObjective" class="rounded bg-slate-800 p-2 text-slate-100"></div>
                         </div>
                         <div id="learningAnswers" class="hidden space-y-1"></div>
                         <div id="learningFeedback" class="hidden text-slate-200 rounded bg-slate-800 p-2" role="status"></div>
@@ -3466,17 +3480,19 @@
             ['Insect','Tracheoles','Open haemolymph system','Direct gas delivery'],
             ['Snake','Lung exchange surfaces','Reptilian circulation','Often dominant right lung']
         ];
-        const learning={mode:null,index:0,score:0,answered:false,questions:[],lab:null,tissue:false,saved:null};
+        const learning={mode:null,index:0,score:0,answered:false,questions:[],lab:null,tissue:false,saved:null,ride:null,rideProgress:0,ridePlaying:true,rideFirstPerson:true,rideSolved:false};
         const lid=id=>document.getElementById(id);
         function learningToggle(id,checked){
             const e=lid(id);if(e.checked!==checked){e.checked=checked;e.dispatchEvent(new Event('change'));}
         }
         function saveLearningState(){
-            return {explode:explodeFactor,autoExplode:autoExplodeActive,camera:camera.position.clone(),target:controls.target.clone(),compare:lid('comparativeView').value,dissection:lid('avianDissection').value,checks:Object.fromEntries(['toggleBlood','toggleBones','toggleConn','toggleMuscles','toggleXray','toggleSlice','avianFeathers','avianVascularFocus','avianPulmonary','avianBreathing','avianOrganOnly'].map(id=>[id,lid(id).checked]))};
+            return {explode:explodeFactor,autoExplode:autoExplodeActive,controlsEnabled:controls.enabled,autoRotate:controls.autoRotate,near:camera.near,camera:camera.position.clone(),target:controls.target.clone(),compare:lid('comparativeView').value,dissection:lid('avianDissection').value,checks:Object.fromEntries(['toggleBlood','toggleBones','toggleConn','toggleMuscles','toggleXray','toggleSlice','avianFeathers','avianVascularFocus','avianPulmonary','avianBreathing','avianOrganOnly'].map(id=>[id,lid(id).checked]))};
         }
         function closeLearning(restore=true){
             if(!learning.mode)return;
             if(learning.lab){scene.remove(learning.lab.group);learning.lab.dispose();learning.lab=null;}
+            learning.ride=null;
+            if(learning.saved){controls.enabled=learning.saved.controlsEnabled;controls.autoRotate=learning.saved.autoRotate;camera.near=learning.saved.near;camera.updateProjectionMatrix();}
             if(currentRig)currentRig.group.visible=true;
             const saved=learning.saved;learning.mode=null;learning.saved=null;
             lid('learningContent').classList.add('hidden');
@@ -3502,12 +3518,14 @@
         }
         function renderLearning(){
             const mode=learning.mode;
-            ['learningNav','learningAnswers','learningMicroControls','learningFeedback'].forEach(id=>lid(id).classList.add('hidden'));
+            ['learningNav','learningAnswers','learningMicroControls','learningFeedback','rideControls'].forEach(id=>lid(id).classList.add('hidden'));
             const body=lid('learningBody'),title=lid('learningTitle');body.replaceChildren();
             if(mode==='journey'||mode==='dissection'){
                 const steps=lessonSteps(),step=steps[learning.index];title.textContent=(mode==='journey'?'Oxygen journey':'Guided dissection')+' · '+step[0];body.textContent=step[1];
                 lid('learningNav').classList.remove('hidden');lid('learningProgress').textContent=(learning.index+1)+' / '+steps.length;
-                lid('learningBack').disabled=learning.index===0;lid('learningNext').textContent=learning.index===steps.length-1?'Finish':'Next';if(mode==='journey')applyJourneyStep();else applyDissectionStep();
+                lid('learningBack').disabled=learning.index===0;lid('learningNext').disabled=false;lid('learningNext').textContent=learning.index===steps.length-1?'Finish':'Next';if(mode==='journey')applyJourneyStep();else applyDissectionStep();
+            }else if(mode==='ride'){
+                renderRideStage();
             }else if(mode==='micro'){
                 title.textContent=learning.tissue?'Tissue exchange lab':'Respiratory exchange lab';
                 body.textContent=learning.tissue?'Oxygen moves from blood into cells, where it supports aerobic respiration.':'Oxygen moves from a respiratory medium into blood across a thin exchange barrier. Adjust the controls to investigate diffusion.';
@@ -3528,7 +3546,7 @@
                 q[1].forEach((text,i)=>{const b=document.createElement('button');b.className='block w-full text-left bg-slate-700 hover:bg-slate-600 rounded px-2 py-1.5';b.textContent=text;b.addEventListener('click',()=>{
                     if(learning.answered)return;learning.answered=true;if(i===q[2])learning.score++;
                     [...answers.children].forEach((x,j)=>{x.disabled=true;if(j===q[2])x.classList.add('bg-emerald-800');else if(j===i)x.classList.add('bg-rose-800');});
-                    lid('learningFeedback').textContent=(i===q[2]?'Correct. ':'Not quite. ')+q[3];lid('learningFeedback').classList.remove('hidden');lid('learningNav').classList.remove('hidden');lid('learningBack').disabled=true;lid('learningNext').textContent='Next';
+                    lid('learningFeedback').textContent=(i===q[2]?'Correct. ':'Not quite. ')+q[3];lid('learningFeedback').classList.remove('hidden');lid('learningNav').classList.remove('hidden');lid('learningBack').disabled=true;lid('learningNext').disabled=false;lid('learningNext').textContent='Next';
                 });answers.appendChild(b);});
             }
         }
@@ -3608,26 +3626,89 @@
             }
             return {group,update,dispose(){new Set(geometries).forEach(g=>g.dispose());new Set(materials).forEach(m=>m.dispose());}};
         }
+        // V13: separate magnified environments avoid flying through unrelated schematic world coordinates.
+        const rideContent={
+            airway:{title:'Respiratory passage',text:'Travel with the inhaled respiratory medium toward the exchange surface. Oxygen travels in air or dissolved in water; carbon dioxide leaves by the reverse route.',objective:'Reach the gas exchange surface.',question:['What carries oxygen toward a fish’s gills?',['Water','Red blood cells outside the fish','Air sacs'],0],kind:'air'},
+            pulmonary:{title:'Respiratory exchange',text:'Oxygen moves down its partial-pressure gradient into blood; carbon dioxide moves the opposite way. The highlighted red blood cell changes from dark red to brighter red.',objective:'Load oxygen onto haemoglobin.',question:['What drives oxygen diffusion?',['A partial-pressure gradient','The colour of the cell','ATP pumping oxygen across the barrier'],0],kind:'load'},
+            pump:{title:'Heart outflow',text:'Follow the red blood cell as the heart provides pressure to drive circulation. This short chamber and outflow are illustrative, not a complete heart reconstruction.',objective:'Leave the pumping chamber.',question:['What provides pressure to drive blood flow?',['The heart','The red blood cell nucleus','The respiratory membrane'],0],kind:'heart'},
+            arterial:{title:'Artery to capillaries',text:'Oxygen-rich blood flows toward the active muscle. Arteries branch into smaller vessels and capillaries; their walls differ from capillary walls.',objective:'Deliver oxygen to the muscle capillary.',question:['Where does most exchange with muscle cells occur?',['Capillaries','Large arteries','Tendons'],0],kind:'artery'},
+            tissue:{title:'Tissue gas exchange',text:'Oxygen leaves the blood and diffuses into muscle cells. Carbon dioxide produced by metabolism diffuses toward blood. The tracked cell remains inside the vessel.',objective:'Release oxygen and collect carbon dioxide.',question:['Which way does oxygen move here?',['Blood to active cells','Cells to blood only','It remains permanently attached to haemoglobin'],0],kind:'unload'},
+            cell:{title:'Inside a muscle cell',text:'Follow an oxygen molecule, not the red blood cell, into a magnified cell. Mitochondria carry out key stages of aerobic respiration and produce most ATP. Carbon dioxide is produced during carbon metabolism.',objective:'Reach a mitochondrion and identify the energy-transfer process.',question:['What is produced using energy transferred by aerobic respiration?',['ATP','New oxygen atoms','Haemoglobin in the mitochondrion'],0],kind:'cell'},
+            vein:{title:'Venous return',text:'Follow a different oxygen-poor red blood cell returning toward the heart. Blood remains red even when less oxygenated. Carbon dioxide is transported in several forms, mainly bicarbonate.',objective:'Return to the heart and complete the circuit.',question:['What is the real colour of oxygen-poor blood?',['Dark red','Blue','Colourless'],0],kind:'vein'},
+            trachea:{title:'Tracheal passage',text:'Follow an air parcel through a magnified insect trachea. Gas moves through branching tubes rather than being carried by a vertebrate red blood cell.',objective:'Reach the fine tracheoles.',question:['What normally carries oxygen directly to insect tissues?',['Tracheae and tracheoles','Red blood cells','Gills'],0],kind:'air'},
+            tracheole:{title:'Tracheole to muscle',text:'Oxygen diffuses from a fine tracheole toward muscle cells. Carbon dioxide moves outward. There is no red blood cell in this scene.',objective:'Deliver oxygen directly to a cell.',question:['Does this pathway normally require haemoglobin in red blood cells?',['No','Yes, in all insects','Only when the insect jumps'],0],kind:'tracheole'}
+        };
+        function rideStages(species){
+            if(species==='insect')return ['trachea','tracheole','cell'];
+            if(species==='fish')return ['airway','pump','pulmonary','arterial','tissue','cell','vein'];
+            return ['airway','pulmonary','pump','arterial','tissue','cell','vein'];
+        }
+        function rideStageInfo(species,key){
+            const d=rideContent[key],result={...d};
+            if(key==='airway'){
+                if(species==='fish'){result.title='Water through the gills';result.text='Follow water through the mouth and toward the gill exchange surfaces; oxygen is dissolved in the water.';}
+                else{result.question=['What moves down a partial-pressure gradient at a respiratory surface?',['Oxygen','A red blood cell through the membrane','An entire air sac'],0];
+                    result.title=species==='bird'?'Airway to avian lung':species==='snake'?'Airway to elongated lung':'Airway to alveoli';
+                    result.text=species==='bird'?'Follow an air parcel toward the rigid lung. Air sacs ventilate the lungs across successive breaths. The tube is an illustrative passage, not the complete two-cycle route.':species==='snake'?'Follow inhaled air toward a magnified region of the elongated lung. The model is a generic reptilian respiratory passage.':'Follow inhaled air along a simplified airway toward the alveolar exchange region.';}
+            }
+            if(key==='pump'&&species==='fish')result.text='The fish heart pumps oxygen-poor blood to its gills before systemic delivery. This is the outflow of the single circulation.';
+            if(key==='pump'&&species==='snake')result.text='The heart drives blood flow toward the body. This scene does not depict the complex reptilian chamber anatomy or shunting.';
+            if(key==='cell'&&species==='insect')result.text='Follow an oxygen molecule into a magnified insect muscle cell. Mitochondria carry out key stages of aerobic respiration; ATP supports muscle contraction.';
+            return result;
+        }
+        function renderRideStage(){
+            if(learning.lab){scene.remove(learning.lab.group);learning.lab.dispose();}
+            const keys=rideStages(currentModel),key=keys[learning.index],stage=rideStageInfo(currentModel,key);
+            learning.rideProgress=0;learning.ridePlaying=true;learning.rideSolved=false;
+            learning.lab=buildRideScene(stage.kind,currentModel,key);learning.ride=learning.lab;scene.add(learning.lab.group);
+            lid('learningTitle').textContent='Immersive mission · '+stage.title;
+            lid('learningBody').textContent=stage.text;
+            lid('rideControls').classList.remove('hidden');lid('learningNav').classList.remove('hidden');lid('learningProgress').textContent=(learning.index+1)+' / '+keys.length;
+            lid('learningBack').disabled=learning.index===0;lid('learningNext').disabled=true;lid('learningNext').textContent=learning.index===keys.length-1?'Finish':'Next';
+            lid('ridePosition').value=0;lid('ridePlay').textContent='Pause';lid('rideObjective').textContent=stage.objective+' Travel to the end to unlock the question.';
+            lid('rideStatus').textContent='Ready to travel';lid('rideCamera').textContent=learning.rideFirstPerson?'Switch to orbit':'Switch to first person';
+            if(learning.rideFirstPerson){controls.enabled=false;avianCameraTransition=null;}else{controls.enabled=true;focusAvianCamera(new THREE.Vector3(0,0,-2),new THREE.Vector3(8,5,10),false);}
+            learning.lab.update(0);
+        }
+        function unlockRideQuestion(){
+            if(learning.mode!=='ride'||learning.rideSolved||lid('learningAnswers').classList.contains('hidden')===false)return;
+            const stage=rideStageInfo(currentModel,rideStages(currentModel)[learning.index]),q=stage.question,answers=lid('learningAnswers');
+            lid('rideObjective').textContent=q[0];answers.replaceChildren();answers.classList.remove('hidden');
+            // Rotate options deterministically to avoid always placing the correct answer first.
+            const order=q[1].map((_,i)=>(i+learning.index+1)%q[1].length);
+            for(const i of order){
+                const b=document.createElement('button');b.className='block w-full text-left bg-slate-700 hover:bg-slate-600 rounded px-2 py-1.5';b.textContent=q[1][i];b.addEventListener('click',()=>{
+                    if(learning.rideSolved)return;const ok=i===q[2];lid('learningFeedback').textContent=ok?'Correct — objective complete.':'Not quite. Read the stage explanation and try again.';lid('learningFeedback').classList.remove('hidden');
+                    if(ok){learning.rideSolved=true;learning.score++;b.classList.add('bg-emerald-800');[...answers.children].forEach(x=>x.disabled=true);lid('learningNext').disabled=false;}else b.classList.add('bg-rose-800');
+                });answers.appendChild(b);
+            }
+        }
+        lid('ridePlay').addEventListener('click',()=>{if(learning.mode!=='ride')return;if(learning.rideProgress>=1)learning.rideProgress=0;learning.ridePlaying=!learning.ridePlaying||learning.rideProgress===0;lid('ridePlay').textContent=learning.ridePlaying?'Pause':'Play';});
+        lid('ridePosition').addEventListener('input',e=>{if(learning.mode==='ride'){learning.rideProgress=Number(e.target.value)/1000;learning.ridePlaying=false;lid('ridePlay').textContent='Play';}});
+        lid('rideCamera').addEventListener('click',()=>{if(learning.mode!=='ride')return;learning.rideFirstPerson=!learning.rideFirstPerson;controls.enabled=!learning.rideFirstPerson;avianCameraTransition=null;lid('rideCamera').textContent=learning.rideFirstPerson?'Switch to orbit':'Switch to first person';if(!learning.rideFirstPerson)focusAvianCamera(new THREE.Vector3(0,0,-2),new THREE.Vector3(8,5,10),false);});
         function openLearning(mode){
             closeLearning();if(isQuizMode)endQuiz();closeInspector();
             learning.mode=mode;learning.index=0;learning.score=0;learning.answered=false;learning.saved=saveLearningState();
-            if(mode==='journey'||mode==='micro'||mode==='dissection'){
+            if(mode==='journey'||mode==='micro'||mode==='dissection'||mode==='ride'){
                 learningToggle('toggleXray',false);learningToggle('toggleSlice',false);learningToggle('toggleBones',true);learningToggle('toggleConn',true);learningToggle('toggleMuscles',true);
                 explodeFactor=0;autoExplodeActive=false;lid('explodeSlider').value=0;lid('autoExplodeBtn').classList.remove('bg-blue-600');
             }
             if(mode==='quiz')learning.questions=[...speciesQuestions[currentModel],...learningQuestions];
+            if(mode==='ride'){learning.rideProgress=0;learning.ridePlaying=true;learning.rideFirstPerson=true;learning.rideSolved=false;controls.autoRotate=false;avianCameraTransition=null;camera.near=.025;camera.updateProjectionMatrix();currentRig.group.visible=false;}
             if(mode==='micro'){learning.tissue=false;learning.lab=buildExchangeLab();scene.add(learning.lab.group);currentRig.group.visible=false;focusAvianCamera(new THREE.Vector3(0,0,0),new THREE.Vector3(3,2.2,Math.max(11,11/camera.aspect)));}
             lid('learningContent').classList.remove('hidden');renderLearning();
         }
         lid('learningJourney').addEventListener('click',()=>openLearning('journey'));
+        lid('learningImmersive').addEventListener('click',()=>openLearning('ride'));
         lid('learningMicro').addEventListener('click',()=>openLearning('micro'));
         lid('learningQuiz').addEventListener('click',()=>openLearning('quiz'));
         lid('learningCompare').addEventListener('click',()=>openLearning('compare'));
         lid('learningDissection').addEventListener('click',()=>openLearning('dissection'));
         lid('learningClose').addEventListener('click',()=>closeLearning());
-        lid('learningBack').addEventListener('click',()=>{if(['journey','dissection'].includes(learning.mode)&&learning.index>0){learning.index--;renderLearning();}});
+        lid('learningBack').addEventListener('click',()=>{if(['journey','dissection','ride'].includes(learning.mode)&&learning.index>0){learning.index--;learning.rideSolved=false;renderLearning();}});
         lid('learningNext').addEventListener('click',()=>{
             if(['journey','dissection'].includes(learning.mode)){if(learning.index>=lessonSteps().length-1){closeLearning();return;}learning.index++;renderLearning();}
+            else if(learning.mode==='ride'&&learning.rideSolved){if(learning.index>=rideStages(currentModel).length-1){closeLearning();return;}learning.index++;learning.rideSolved=false;renderLearning();}
             else if(learning.mode==='quiz'&&learning.answered){learning.index++;learning.answered=false;renderLearning();}
         });
         lid('learningTissue').addEventListener('click',()=>{learning.tissue=!learning.tissue;renderLearning();});
@@ -3680,7 +3761,7 @@
                 document.getElementById('explodeSlider').value = explodeFactor;
             }
             
-            if(isAutoRotate && controls) {
+            if(isAutoRotate && controls && learning.mode!=='ride') {
                 controls.update();
             }
             
@@ -3804,8 +3885,8 @@
                 console.error("3D Rig Math Error:", e);
             }
             
-            if(avianCameraTransition)updateAvianCamera();
-            if(!isAutoRotate) controls.update();
+            if(learning.mode==='ride'&&learning.rideFirstPerson){avianCameraTransition=null;}
+            else{if(avianCameraTransition)updateAvianCamera();if(!isAutoRotate||learning.mode==='ride')controls.update();}
             renderer.render(scene, camera);
         }
 
