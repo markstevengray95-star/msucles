@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Avian Anatomy Studio V20.3 | AQA Science</title>
+    <title>Avian Anatomy Studio V21 | AQA Science</title>
 <script id="avianMeshLibrary" type="application/json">__AVIAN_MESH_LIBRARY__</script>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -65,6 +65,8 @@
         #humanWorkspace #humanControls button,#humanWorkspace #humanControls select {min-height:32px;}
         #humanWorkspace #humanQuick {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0;}
         #humanWorkspace #humanQuick button {background:#243747;border:1px solid #476274;border-radius:6px;padding:8px 3px;font-size:12px;color:#e1eff4;}
+        #humanCardioControls button[aria-pressed="true"] {background:#126560;border:1px solid #58bdb0;}
+        body.human-workspace #humanQuick.hidden {display:none;}
         #humanWorkspace #humanQuick button[aria-pressed="true"] {background:#126560;border-color:#58bdb0;}
         #humanWorkspace #humanViewOnly {position:sticky;bottom:0;background:#18303d;border:1px solid #496c7b;padding:8px;border-radius:6px;margin-top:10px;}
         #humanReturnControls {display:none;position:absolute;z-index:70;top:12px;right:12px;padding:10px;background:#18303d;border:1px solid #547780;border-radius:8px;}
@@ -78,7 +80,7 @@
 
     <div id="canvas-container"></div>
     <div id="tooltip"></div>
-    <aside id="humanWorkspace" aria-label="Human anatomy controls"><div class="text-lg font-bold text-teal-100">Human anatomy · V20.3</div><div class="text-xs text-slate-400">Drag to rotate · scroll to zoom · click a structure</div><div id="humanQuick"><button data-human-view="overview">Overview</button><button data-human-view="skeleton">Skeleton</button><button data-human-view="muscles">Muscles</button><button data-human-view="organs">Organs</button><button data-human-view="blood">Blood vessels</button><button data-human-view="nerves">Nerves</button></div><div id="humanWorkspaceContent"></div><button id="humanViewOnly">Full-screen model view</button><button id="humanExit" class="mt-2 rounded bg-slate-700 p-2 text-sm">Return to animal models</button></aside>
+    <aside id="humanWorkspace" aria-label="Human anatomy controls"><div class="text-lg font-bold text-teal-100">Human anatomy · V21</div><div class="text-xs text-slate-400">Drag to rotate · scroll to zoom · click a structure</div><div id="humanQuick"><button data-human-view="overview">Overview</button><button data-human-view="skeleton">Skeleton</button><button data-human-view="muscles">Muscles</button><button data-human-view="organs">Organs</button><button data-human-view="blood">Blood vessels</button><button data-human-view="nerves">Nerves</button></div><button id="humanHeartLab" class="rounded bg-teal-800 p-2 text-sm font-bold">Heart &amp; blood cell journey</button><div id="humanCardioControls" class="hidden space-y-2 rounded bg-slate-900 p-3"><div class="text-lg font-bold text-teal-100">Cardiovascular lab</div><div class="grid grid-cols-2 gap-1"><button data-cardio-scene="heart" class="bg-slate-700 rounded p-2">Heart section</button><button data-cardio-scene="lung" class="bg-slate-700 rounded p-2">Alveolus</button><button data-cardio-scene="tissue" class="bg-slate-700 rounded p-2">Body tissue</button><button data-cardio-scene="journey" class="bg-teal-800 rounded p-2">Follow blood cell</button></div><div id="cardioStage" class="font-bold text-teal-200"></div><div id="cardioExplanation" class="text-sm leading-relaxed"></div><div id="cardioOxygen" class="text-sm font-semibold"></div><div id="cardioPhase" class="text-sm text-slate-300"></div><label class="flex gap-2 items-center"><input type="checkbox" id="cardioLabels" checked> Structure labels</label><label class="flex gap-2 items-center"><input type="checkbox" id="cardioFollow"> Follow cell with camera</label><label class="block">Animation speed <input type="range" id="cardioSpeed" min="25" max="200" value="100" class="w-full accent-teal-400"></label><div class="flex gap-1"><button id="cardioBack" class="flex-1 rounded bg-slate-700 p-2">Previous</button><button id="cardioPlay" class="flex-1 rounded bg-teal-800 p-2">Pause</button><button id="cardioNext" class="flex-1 rounded bg-slate-700 p-2">Next</button></div><button id="cardioReset" class="w-full rounded bg-slate-700 p-2">Restart circuit</button><div class="text-xs text-slate-400">Anterior teaching cutaway: anatomical right is on your left. Blue represents oxygen-poor blood; real blood is never blue. Timing and scale are illustrative.</div><button id="cardioExit" class="w-full rounded bg-slate-700 p-2">Return to whole body</button></div><div id="humanWorkspaceContent"></div><button id="humanViewOnly">Full-screen model view</button><button id="humanExit" class="mt-2 rounded bg-slate-700 p-2 text-sm">Return to animal models</button></aside>
     <button id="humanReturnControls">Show anatomy controls</button>
 
     <div id="fiberLegend" class="absolute left-6 top-1/4 glass-panel p-4 rounded-xl w-64 pointer-events-none transition-opacity duration-300 opacity-0 z-40">
@@ -1643,7 +1645,7 @@
                     
                     raycaster.setFromCamera(mouse, camera);
                     if(learning.mode==='human'&&learning.lab){
-                        if(humanState.quiz>=0)return;
+                        if(humanState.quiz>=0||cardioLab)return;
                         const visible=o=>{for(let p=o;p;p=p.parent)if(!p.visible)return false;return true;};
                         const targets=[];
                         for(const [id,e] of Object.entries(learning.lab.entries))e.g.traverse(o=>{if(o.isMesh&&visible(o))targets.push(o);});
@@ -3618,6 +3620,7 @@
         }
         function closeLearning(restore=true){
             if(!learning.mode)return;
+            if(cardioLab)closeCardioLab(false);
             if(learning.lab){scene.remove(learning.lab.group);learning.lab.dispose();learning.lab=null;}
             learning.ride=null;
             if(learning.saved){controls.enabled=learning.saved.controlsEnabled;controls.autoRotate=learning.saved.autoRotate;camera.near=learning.saved.near;camera.up.set(0,1,0);camera.updateProjectionMatrix();}
@@ -4552,6 +4555,107 @@
           function update(delta){refresh();if(lid('humanAnimate').checked)t+=Math.min(.05,Math.max(0,delta));const beat=1+.055*Math.pow(Math.max(0,Math.sin(t*7.5)),5),breath=1+.045*Math.sin(t*1.9);heartBeat.scale.set(beat,beat,beat);for(const o of lungParts)o.scale.set(.65*breath,1.13*breath,.55*breath);diaphragmMesh.position.y=2.23-.10*Math.sin(t*1.9);for(const r of tracers)r.o.position.copy(r.curve.getPointAt((r.phase+t*r.speed)%1));}
           return {group,entries,refresh,update,dispose(){geos.forEach(g=>g.dispose());mats.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());}};
         }
+
+        // V21 magnified cardiovascular lab; the atlas is retained while the lab is open.
+        let cardioLab=null;
+        function openCardioLab(){
+          if(learning.mode!=='human'||!learning.lab||cardioLab)return;
+          cardioLab=buildCardioLab();scene.add(cardioLab.group);learning.lab.group.visible=false;
+          for(const id of ['humanWorkspaceContent','humanQuick','humanHeartLab'])lid(id).classList.add('hidden');
+          lid('humanCardioControls').classList.remove('hidden');lid('cardioLabels').checked=true;lid('cardioFollow').checked=false;lid('cardioSpeed').value=100;cardioLab.choose('heart');
+        }
+        function closeCardioLab(restore=true){
+          if(!cardioLab)return;scene.remove(cardioLab.group);cardioLab.dispose();cardioLab=null;
+          for(const id of ['humanWorkspaceContent','humanQuick','humanHeartLab'])lid(id).classList.remove('hidden');
+          lid('humanCardioControls').classList.add('hidden');if(restore&&learning.lab){learning.lab.group.visible=true;humanFocus(lid('humanRegion').value);}
+        }
+        function buildCardioLab(){
+          const group=new THREE.Group(),geos=new Set(),mats=new Set(),textures=new Set(),V=(x,y,z)=>new THREE.Vector3(x,y,z);
+          const views={heart:new THREE.Group(),lung:new THREE.Group(),tissue:new THREE.Group()};Object.values(views).forEach(g=>group.add(g));
+          const mat=(color,opts={})=>{const m=new THREE.MeshPhysicalMaterial({color,roughness:.58,...opts});mats.add(m);return m;};
+          const wall=mat(0xc77564,{side:THREE.DoubleSide}),muscle=mat(0xa04440),rich=mat(0xe34e43),poor=mat(0x517db9),valveMat=mat(0xf2d9ac,{side:THREE.DoubleSide}),air=mat(0xe1c1a7,{transparent:true,opacity:.27,depthWrite:false,side:THREE.DoubleSide}),tissueMat=mat(0xb57f95),nucleus=mat(0xe2adbb),oxygen=mat(0x69e5d2,{emissive:0x195f52}),carbon=mat(0xf2be5a,{emissive:0x725019});
+          const sphere=new THREE.SphereGeometry(1,32,24);
+          function mesh(g,geo,m){geos.add(geo);const o=new THREE.Mesh(geo,m);g.add(o);return o;}
+          function oval(g,p,scale,m){const o=mesh(g,sphere,m);o.position.set(...p);o.scale.set(...scale);return o;}
+          function path(pts){return new THREE.CatmullRomCurve3(pts.map(p=>V(...p)));}
+          function tube(g,pts,r,m){return mesh(g,new THREE.TubeGeometry(path(pts),Math.max(32,pts.length*12),r,14,false),m);}
+          const labels=[];
+          function label(g,txt,p,w=1.8){const c=document.createElement('canvas');c.width=512;c.height=90;const x=c.getContext('2d');x.fillStyle='#132431';x.fillRect(0,0,512,90);x.strokeStyle='#9ac2cc';x.strokeRect(2,2,508,86);x.fillStyle='#ffffff';x.font='bold 34px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,256,45,490);const t=new THREE.CanvasTexture(c);textures.add(t);const m=new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true});mats.add(m);const o=new THREE.Sprite(m);o.position.set(...p);o.scale.set(w,w*90/512,1);o.renderOrder=20;g.add(o);labels.push(o);}
+          const key=new THREE.DirectionalLight(0xffe9d1,1.5);key.position.set(3,5,7);group.add(new THREE.HemisphereLight(0xfff4e5,0x455369,1.05),key);
+          const heart=views.heart,beat=new THREE.Group();heart.add(beat);
+          // Open bowl walls with inset cavities and variable myocardium thickness.
+          function chamber(cx,cy,rx,ry,d,thick,m){
+            const pos=[],idx=[],n=56,k=22;
+            for(const inner of [false,true]){const base=pos.length/3;for(let i=0;i<=k;i++){const u=i/k,rr=Math.sin(u*Math.PI/2);for(let j=0;j<=n;j++){const a=j/n*Math.PI*2;pos.push(cx+rr*(rx-(inner?thick:0))*Math.cos(a),cy+rr*(ry-(inner?thick:0))*Math.sin(a),-d*Math.cos(u*Math.PI/2)+(inner?thick:0));if(i<k&&j<n){const q=base+i*(n+1)+j;idx.push(q,q+1,q+n+1,q+1,q+n+2,q+n+1);}}}}
+            const offset=(k+1)*(n+1),rim=k*(n+1);for(let j=0;j<n;j++){const a=rim+j,b=a+offset;idx.push(a,b,a+1,a+1,b,b+1);}
+            const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setIndex(idx);geo.computeVertexNormals();mesh(beat,geo,wall);
+            oval(beat,[cx,cy,-d*.52],[rx-thick*1.25,ry-thick*1.25,.12],m);
+          }
+          chamber(-1.14,1.02,.91,.79,.69,.12,poor);chamber(1.14,1.02,.91,.79,.69,.12,rich);
+          chamber(-.97,-.75,1.02,1.26,.98,.15,poor);chamber(1.02,-.79,1.07,1.43,1.08,.31,rich);
+          tube(beat,[[0,1.67,-.10],[0,.5,.07],[.03,-.55,.14],[.17,-1.50,.06],[.42,-2.06,-.08]],.20,muscle);
+          tube(heart,[[-1.5,3,-.40],[-1.5,2.15,-.38],[-1.17,1.52,-.25]],.25,poor);
+          tube(heart,[[-2.45,-2.5,-.6],[-2.45,-.15,-.55],[-1.74,.65,-.35]],.24,poor);
+          tube(heart,[[-.65,-.30,-.48],[-.28,1.36,-.60],[-.40,2.18,-.45],[-1.95,2.48,-.42]],.24,poor);
+          tube(heart,[[-.40,2.18,-.45],[.18,2.52,-.60],[1.95,2.60,-.70]],.22,poor);
+          tube(heart,[[2.65,1.80,-.18],[1.98,1.53,-.20],[1.45,1.18,-.24]],.20,rich);
+          tube(heart,[[2.65,1.05,-.40],[1.98,1.04,-.35],[1.45,.90,-.24]],.18,rich);
+          tube(heart,[[.66,-.36,-.76],[.24,.82,-.89],[.48,2.40,-.84],[1.25,2.90,-.68],[2.25,2.78,-.70],[2.45,2.00,-.75]],.31,rich);
+          const flaps=[];
+          function valve(x,y,z,type,count){const g=new THREE.Group();g.position.set(x,y,z);beat.add(g);const ring=mesh(g,new THREE.TorusGeometry(.30,.045,10,32),valveMat);ring.rotation.x=Math.PI/2;
+            for(let i=0;i<count;i++){const pivot=new THREE.Group();pivot.rotation.y=i/count*Math.PI*2;g.add(pivot);const leaf=new THREE.Group();leaf.position.z=.27;pivot.add(leaf);oval(leaf,[0,0,-.125],[.24,.035,.15],valveMat);flaps.push({leaf,type});}}
+          valve(-1.12,.25,.06,'av',3);valve(1.12,.25,.06,'av',2);valve(-.38,1.91,-.45,'sl',3);valve(.46,2.13,-.76,'sl',3);
+          for(const [name,p,w] of [['Right atrium',[-1.18,1.1,.75],1.55],['Left atrium',[1.18,1.1,.75],1.55],['Right ventricle',[-1.12,-.9,.75],1.7],['Left ventricle',[1.21,-1.02,.75],1.7],['Tricuspid valve',[-1.82,.23,1],1.6],['Mitral valve',[1.88,.23,1],1.5],['Vena cava',[-1.7,3.18,.2],1.5],['Pulmonary artery',[-1.8,2.54,.1],1.8],['Aorta',[1.21,3.18,.1],1.3],['Pulmonary veins',[2.47,1.93,.65],1.8],['Pulmonary valve',[-.76,1.91,.75],1.5],['Aortic valve',[.77,2.18,.75],1.4],['Septum',[.02,-2.19,.6],1.2]])label(heart,name,p,w);
+          const lung=views.lung,tissue=views.tissue;
+          for(const [x,y,z,r] of [[-1,.7,0,.87],[.45,.95,-.35,.82],[1.42,.28,-.3,.78]])oval(lung,[x,y,z],[r,r*.9,r*.72],air);
+          tube(lung,[[-2.9,2.6,-.4],[-2,1.5,-.3],[-1,.7,-.2]],.30,air);tube(lung,[[-2,1.5,-.3],[.45,.95,-.35]],.23,air);
+          const lp=[[-3,-1.4,.45],[-2.1,-.95,.45],[-1.3,-.18,.55],[0,-.17,.60]],lr=[[0,-.17,.60],[1.15,-.2,.55],[2.05,-.85,.45],[3,-1.4,.45]];
+          tube(lung,lp,.18,poor);tube(lung,lr,.18,rich);
+          for(let i=0;i<6;i++){const x=-1.9+i*.76,y=1.15+.14*Math.sin(i);oval(tissue,[x,y,-.15],[.45,.54,.39],tissueMat);oval(tissue,[x,y,.17],[.13,.13,.10],nucleus);}
+          const tr=[[-3,-1.15,.40],[-1.6,-.55,.45],[0,-.48,.48]],tp=[[0,-.48,.48],[1.6,-.55,.45],[3,-1.15,.40]];tube(tissue,tr,.20,rich);tube(tissue,tp,.20,poor);
+          label(lung,'Alveolar air',[0,2.05,.5],1.9);label(lung,'Thin exchange surface',[0,.15,1.1],2.2);label(lung,'Oxygen-poor blood',[-2.17,-1.9,.4],2.1);label(lung,'Oxygen-rich blood',[2.17,-1.9,.4],2.1);
+          label(tissue,'Respiring body cells',[0,2.05,.5],2.2);label(tissue,'Oxygen-rich blood',[-2.1,-1.65,.4],2.1);label(tissue,'Oxygen-poor blood',[2.1,-1.65,.4],2.1);
+          const gases=[];
+          for(const [g,kind] of [[lung,'lung'],[tissue,'tissue']]){for(let i=0;i<12;i++){const isO=i%2===0,o=oval(g,[0,0,0],[.07,.07,.07],isO?oxygen:carbon);gases.push({o,kind,isO,phase:i/12,x:-.95+(i%6)*.39});}label(g,kind==='lung'?'O₂ into blood':'O₂ into cells',[-1.40,.48,1.35],1.5);label(g,kind==='lung'?'CO₂ into air':'CO₂ into blood',[1.40,.48,1.35],1.6);}
+          const cellMat=mat(0xb82e32,{emissive:0x411515,emissiveIntensity:.4}),profile=[];
+          for(let i=0;i<=24;i++){const t=i/24,r=Math.sin(Math.PI*t);profile.push(new THREE.Vector2(.25*r,(t<.5?1:-1)*.11*(.4+.6*Math.sin(Math.PI*r))));}
+          profile[0].set(0,.044);profile[24].set(0,-.044);const cell=mesh(group,new THREE.LatheGeometry(profile,40),cellMat);cell.rotation.x=.6;
+          const haloMat=new THREE.MeshBasicMaterial({color:0xffe3a2});mats.add(haloMat);const halo=mesh(group,new THREE.TorusGeometry(.33,.018,8,32),haloMat);
+          const stages=[
+            ['heart','Vena cava','Oxygen-poor blood returns from the body to the right atrium.',0,[[-1.5,2.85,-.2],[-1.5,2.1,.04],[-1.14,1.05,.16]]],
+            ['heart','Right atrium → tricuspid valve','Blood passes through the tricuspid valve into the right ventricle.',0,[[-1.14,1.05,.16],[-1.12,.25,.17],[-.94,-.74,.17]]],
+            ['heart','Right ventricle → pulmonary artery','The right ventricle contracts and ejects blood through the pulmonary valve to the lungs.',0,[[-.94,-.74,.17],[-.65,-.30,.17],[-.38,1.91,-.17],[-1.95,2.48,-.10]]],
+            ['lung','Alveolar gas exchange','Oxygen diffuses from alveolar air into the blood. Carbon dioxide diffuses in the opposite direction.',2,[...lp,...lr.slice(1)]],
+            ['heart','Pulmonary veins → left atrium','Oxygen-rich blood returns from the lungs to the left atrium.',1,[[2.65,1.8,.13],[1.98,1.53,.13],[1.15,1.05,.16]]],
+            ['heart','Mitral valve → left ventricle','Blood passes through the mitral valve. The left ventricular wall is thicker than the right.',1,[[1.15,1.05,.16],[1.12,.25,.17],[1,-.88,.17]]],
+            ['heart','Left ventricle → aorta','The left ventricle contracts, opening the aortic valve and ejecting blood to the body.',1,[[1,-.88,.17],[.66,-.36,-.4],[.46,2.13,-.45],[1.25,2.9,-.33],[2.25,2.78,-.35]]],
+            ['tissue','Systemic gas exchange','Oxygen diffuses to respiring cells; carbon dioxide enters the blood. Venous blood returns to the heart.',3,[...tr,...tp.slice(1)]]
+          ].map(a=>({view:a[0],title:a[1],detail:a[2],state:a[3],curve:path(a[4])}));
+          let mode='heart',step=0,progress=0,time=0,playing=true,active='heart',followLast=false;
+          function focus(){const target=V(0,.25,0),v=Math.tan(camera.fov*Math.PI/360),d=Math.max((active==='heart'?7.4:5.4)/(2*v),7.4/(2*v*Math.max(.15,camera.aspect)))+1.5;focusAvianCamera(target,target.clone().add(V(0,0,d)),false);}
+          function describe(){const q=stages[step],next=mode==='journey'?q.view:mode,changed=next!==active;active=next;for(const [k,g] of Object.entries(views))g.visible=k===active;if(changed)focus();cell.visible=halo.visible=mode==='journey';
+            lid('cardioStage').textContent=mode==='journey'?(step+1)+' / '+stages.length+' · '+q.title:mode==='heart'?'Four-chamber heart cutaway':mode==='lung'?'Alveolar gas exchange':'Systemic tissue exchange';
+            lid('cardioExplanation').textContent=mode==='journey'?q.detail:mode==='heart'?'Compare the four chambers, septum, thicker left ventricular wall and four valves. Watch filling and ventricular ejection.':mode==='lung'?'Oxygen diffuses into the blood; carbon dioxide diffuses into alveolar air. Teal particles are oxygen and amber particles are carbon dioxide.':'Oxygen leaves the blood for aerobic respiration and carbon dioxide moves from cells into blood.';
+            for(const id of ['cardioBack','cardioNext','cardioFollow'])lid(id).disabled=mode!=='journey';lid('cardioPlay').textContent=playing?'Pause':'Play';document.querySelectorAll('[data-cardio-scene]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cardioScene===mode)));
+          }
+          function choose(v){mode=v;step=0;progress=0;time=0;playing=true;followLast=false;describe();update(0);focus();}
+          function advance(dir){if(mode!=='journey')return;step=(step+dir+stages.length)%stages.length;progress=0;describe();update(0);}
+          function update(delta){const dt=Math.min(.08,Math.max(0,delta))*Number(lid('cardioSpeed').value)/100;if(playing){time+=dt;if(mode==='journey'){progress+=dt/5.5;if(progress>=1){progress=0;step=(step+1)%stages.length;describe();}}}
+            const q=stages[step],phase=(time%1.3)/1.3,forcedEject=mode==='journey'&&(step===2||step===6),forcedFill=mode==='journey'&&(step===1||step===5),eject=forcedEject||(!forcedFill&&phase>.30&&phase<.58),fill=!eject&&(forcedFill||phase>.65);
+            beat.scale.setScalar(eject?.95:1);for(const f of flaps)f.leaf.rotation.x=(f.type==='av'?fill:eject)?-.95:0;
+            lid('cardioPhase').textContent=active==='heart'?(eject?'Ventricular systole · semilunar valves open':fill?'Ventricular filling · AV valves open':'Transition · valves closed'):'Diffusion down concentration gradients';
+            labels.forEach(o=>o.visible=lid('cardioLabels').checked);
+            for(const g of gases){const t=(time*.38+g.phase)%1,up=g.kind==='lung'?!g.isO:g.isO;g.o.position.set(g.x,up?-.20+t*1.32:1.12-t*1.32,.85);}
+            if(mode==='journey'){cell.position.copy(q.curve.getPointAt(Math.min(.9999,progress)));cell.position.z+=.27;halo.position.copy(cell.position);halo.quaternion.copy(camera.quaternion);const sat=q.state===2?progress:q.state===3?1-progress:q.state;cellMat.color.setRGB(.35+.42*sat,.075+.04*sat,.095);lid('cardioOxygen').textContent=sat>.8?'Tracked cell: oxygen-rich':sat<.2?'Tracked cell: oxygen-poor':'Tracked cell: exchanging oxygen';
+              const follow=lid('cardioFollow').checked;if(follow){const t=cell.position.clone(),d=Math.max(4,4/Math.max(.4,camera.aspect));controls.target.lerp(t,.1);camera.position.lerp(t.clone().add(V(0,.35,d)),.1);}else if(followLast)focus();followLast=follow;
+            }else lid('cardioOxygen').textContent='Red: oxygen-rich · Blue: oxygen-poor';
+          }
+          return {group,choose,focus,advance,update,toggle(){playing=!playing;lid('cardioPlay').textContent=playing?'Pause':'Play';},dispose(){geos.forEach(g=>g.dispose());mats.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());}};
+        }
+        lid('humanHeartLab').addEventListener('click',openCardioLab);lid('cardioExit').addEventListener('click',()=>closeCardioLab());
+        document.querySelectorAll('[data-cardio-scene]').forEach(b=>b.addEventListener('click',()=>cardioLab?.choose(b.dataset.cardioScene)));
+        lid('cardioPlay').addEventListener('click',()=>cardioLab?.toggle());lid('cardioBack').addEventListener('click',()=>cardioLab?.advance(-1));lid('cardioNext').addEventListener('click',()=>cardioLab?.advance(1));lid('cardioReset').addEventListener('click',()=>cardioLab?.choose('journey'));
+
         function buildHbLab(){
             const group=new THREE.Group(),geos=new Set(),mats=new Set(),V=(x,y,z)=>new THREE.Vector3(x,y,z);
             function material(opts){const m=new THREE.MeshPhysicalMaterial(opts);mats.add(m);return m;}
@@ -4953,7 +5057,7 @@
             try {
                 updateVisibility(); 
 
-                if (learning.lab) learning.lab.update(delta);
+                if(cardioLab)cardioLab.update(delta);else if (learning.lab) learning.lab.update(delta);
                 else if (currentRig) currentRig.update(animationTime);
                 
                 if (explodeFactor === 0 && !isZenMode) {
@@ -5083,7 +5187,7 @@
             camera.aspect = width / height;
             camera.updateProjectionMatrix();
             renderer.setSize(width, height);
-            if(learning.mode==='human'&&learning.lab)humanFocus(lid('humanRegion').value);
+            if(cardioLab)cardioLab.focus();else if(learning.mode==='human'&&learning.lab)humanFocus(lid('humanRegion').value);
         }
         window.addEventListener('resize', handleResize);
 
