@@ -93,7 +93,8 @@
         catch(e){console.info('Using bundled human mesh library; optional Blender export not present or invalid.');}
       }catch(e){console.warn('Human mesh library unavailable; using built-in atlas geometry',e);}
       const humanSource=human.used.length?'Human Blender GLB: '+human.used.length+'/'+Object.keys(human.assets).length+' meshes':Object.keys(human.assets).length?'Bundled shaped human meshes: '+Object.keys(human.assets).length:'Built-in human geometry';
-      const html=template.replace('__AVIAN_MESH_LIBRARY__',()=>JSON.stringify({...result.assets,...human.assets})).replace('__AVIAN_ASSET_SOURCE__',source).replace('__HUMAN_ASSET_SOURCE__',humanSource);
+      let heartLab={};try{const a=await get('heart_lab_meshes.json','json');if(a&&typeof a==='object'&&!Array.isArray(a))heartLab=a;}catch(e){console.info('Optional Blender heart build not available; using detailed procedural walls.');}
+      const html=template.replace('__AVIAN_MESH_LIBRARY__',()=>JSON.stringify({...result.assets,...human.assets,heartLab})).replace('__AVIAN_ASSET_SOURCE__',source).replace('__HUMAN_ASSET_SOURCE__',humanSource).replace('__HEART_ASSET_SOURCE__',Object.keys(heartLab).length?'Heart build data loaded':'Detailed procedural wall meshes');
       if(html===template)throw Error('Template marker missing');
       document.open();document.write(html);document.close();
     }catch(e){status.textContent='Could not load Anatomy Studio: '+e.message+'. Open the previous standalone version below.';console.error(e);}
