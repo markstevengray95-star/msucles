@@ -2376,7 +2376,8 @@
                     const t=(j+.42+(row%2)*.22)/n,seed=j*1.73+row*3.1;
                     const L=span*(1+.15*Math.sin(seed)-.12*row);
                     dummy.position.set(len*t,front-row*.22,(underside?-1:1)*(.48+row*.035-.07*t));
-                    dummy.rotation.set(.05*Math.sin(seed),(underside?Math.PI:0)+.10*Math.cos(seed),(underside?Math.PI:0)-1.12+.25*t+.055*Math.sin(seed));
+                    const direction=-1.12+.25*t+.055*Math.sin(seed);
+                    dummy.rotation.set((underside?Math.PI:0)+.05*Math.sin(seed),.10*Math.cos(seed),underside?-direction:direction);
                     dummy.scale.set(L,.24+.045*Math.sin(seed+1),.34);
                     dummy.updateMatrix();im.setMatrixAt(i,dummy.matrix);
                     const lift=underside?.12:0;color.setRGB(.82+lift+.17*Math.sin(seed+3),.85+lift+.13*Math.sin(seed+2),.86+lift+.12*Math.sin(seed+1));im.setColorAt(i,color);i++;
@@ -2944,7 +2945,7 @@
             focusAvianCamera(new THREE.Vector3(4.2,.8,0),new THREE.Vector3(4.2+d*.17,3.8,d),animateView);
         }
         function applyAvianLighting(mode='studio',shadows=true){
-            const p={studio:[.78,2.45,.90,1.40,.58,1.07],detail:[.48,2.85,.42,1.8,.28,1.03],classroom:[1.18,2.0,1.25,.85,.72,1.15]}[mode];
+            const p={studio:[.78,2.45,.90,1.40,.58,1.07],detail:[.48,2.85,.42,1.8,.28,1.03],classroom:[1.18,2.0,1.25,.85,.72,1.15],legacy:[.72,2.85,.80,1.62,.70,1.02]}[mode];
             hemiLight.intensity=p[0];keyLight.intensity=p[1];fillLight.intensity=p[2];rimLight.intensity=p[3];topSoftLight.intensity=p[4];renderer.toneMappingExposure=p[5];
             if(mode==='detail')keyLight.position.set(12,7,8);else keyLight.position.set(10,16,12);
             if(renderer.shadowMap.enabled!==shadows){renderer.shadowMap.enabled=shadows;scene.traverse(o=>{if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>m.needsUpdate=true);}});}
@@ -2953,10 +2954,10 @@
             if(currentModel==='bird')applyAvianLighting(document.getElementById('avianLighting').value,document.getElementById('avianShadows').checked);
         }
         ['avianLighting','avianShadows'].forEach(id=>document.getElementById(id).addEventListener('change',refreshAvianLighting));
-        document.getElementById('avianFit').addEventListener('click',()=>{document.getElementById('avianOrganOnly').checked=false;document.getElementById('avianDissection').value='normal';fitAvianWing();updateVisibility();});
-        document.getElementById('avianFitOrgans').addEventListener('click',()=>{document.getElementById('avianDissection').value='normal';document.getElementById('avianOrganOnly').checked=true;document.getElementById('avianBreathing').checked=true;focusAvianCamera(new THREE.Vector3(0,-.25,-.3),new THREE.Vector3(3,1.1,Math.max(10,10/camera.aspect)));updateVisibility();});
+        document.getElementById('avianFit').addEventListener('click',()=>{closeInspector();document.getElementById('avianOrganOnly').checked=false;document.getElementById('avianDissection').value='normal';fitAvianWing();updateVisibility();});
+        document.getElementById('avianFitOrgans').addEventListener('click',()=>{closeInspector();document.getElementById('avianDissection').value='normal';document.getElementById('avianOrganOnly').checked=true;document.getElementById('avianBreathing').checked=true;focusAvianCamera(new THREE.Vector3(0,-.25,-.3),new THREE.Vector3(3,1.1,Math.max(10,10/camera.aspect)));updateVisibility();});
         document.getElementById('avianDissection').addEventListener('change',e=>{
-            clearSelectionHighlight();
+            closeInspector();
             document.getElementById('avianOrganOnly').checked=false;
             if(['micro','joint','bone'].includes(e.target.value)){
                 focusAvianCamera(new THREE.Vector3(0,0,0),new THREE.Vector3(e.target.value==='bone'?3.7:1.6,2.1,Math.max(10,10/camera.aspect)));
@@ -2966,6 +2967,7 @@
         document.getElementById('avianMicroActivation').addEventListener('input',()=>{document.getElementById('avianMicroAuto').checked=false;});
         ['avianFeathers','avianVascularFocus','avianPulmonary','avianBreathing','avianOrganOnly'].forEach(id=>document.getElementById(id).addEventListener('change',()=>updateVisibility()));
         function switchModel(modelId) {
+            currentModel=modelId;
             avianCameraTransition=null;
             clearSelectionHighlight();
             if (currentRig){scene.remove(currentRig.group);if(currentRig.dispose)currentRig.dispose();}
@@ -2985,7 +2987,7 @@
                 scene.add(currentRig.group);
                 if(modelId !== 'snake' && modelId !== 'fish') currentRig.group.position.set(0, -1, 0);
                 animationTime = 0;
-                if (modelId === "bird"){fitAvianWing(false);refreshAvianLighting();}else{applyAvianLighting('studio',true);}
+                if (modelId === "bird"){fitAvianWing(false);refreshAvianLighting();}else{applyAvianLighting('legacy',true);}
                 updateFibers();
                 updateVisibility();
                 updateClipping();
@@ -3183,6 +3185,7 @@
 
         try {
             handleResize();
+            updateOverview('bird');
             switchModel('bird');
             animate();
         } catch(err) {
