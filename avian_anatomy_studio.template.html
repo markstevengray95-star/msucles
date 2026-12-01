@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Avian Anatomy Studio V13 | AQA Science</title>
+    <title>Avian Anatomy Studio V14 | AQA Science</title>
 <script id="avianMeshLibrary" type="application/json">__AVIAN_MESH_LIBRARY__</script>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -279,6 +279,8 @@
                             <label for="rideSpeed">Travel speed</label>
                             <select id="rideSpeed" class="w-full rounded bg-slate-800 px-2 py-1 border border-slate-600"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
                             <div id="rideStatus" class="text-teal-100 text-[11px]" aria-live="off"></div>
+                            <label class="flex items-center gap-2"><input type="checkbox" id="rideDetail" checked class="accent-teal-400"> Detailed tissue layers</label>
+                            <div id="rideDetailNote" class="text-[10px] leading-relaxed text-slate-300"></div>
                             <div class="text-[10px] text-slate-400">Teal = O₂ · amber = CO₂ · gold outline = tracked parcel / cell. Magnified scenes, illustrative speeds.</div>
                             <div id="rideObjective" class="rounded bg-slate-800 p-2 text-slate-100"></div>
                         </div>
@@ -3657,7 +3659,7 @@
             return result;
         }
         function buildRideScene(kind,species,key){
-            const group=new THREE.Group(),geometries=new Set(),materials=new Set();
+            const group=new THREE.Group(),geometries=new Set(),materials=new Set(),textures=new Set();
             const V=(x,y,z)=>new THREE.Vector3(x,y,z);
             const physical=opts=>{const m=new THREE.MeshPhysicalMaterial(opts);materials.add(m);return m;};
             const basic=opts=>{const m=new THREE.MeshBasicMaterial(opts);materials.add(m);return m;};
@@ -3668,7 +3670,7 @@
             const air=kind==='air',cell=kind==='cell',tracheole=kind==='tracheole',gas=air||tracheole||cell;
             const exchange=kind==='load'||kind==='unload'||tracheole;
             const rich=kind==='artery'||(kind==='heart'&&species!=='fish');
-            const vesselRadius=kind==='heart'?1.75:exchange?.82:1.38;
+            const vesselRadius=kind==='heart'?1.75:exchange?.66:1.38;
             const radius=cell?2.4:air?1.50:vesselRadius;
             const path=new THREE.CatmullRomCurve3([V(0,0,5),V(.25,.06,2.5),V(-.28,.18,0),V(.65,-.12,-3),V(.25,.16,-6),V(-.25,0,-9)]);
             const frameCount=100,frames=path.computeFrenetFrames(frameCount,false);
@@ -3677,7 +3679,18 @@
                 return {p:path.getPointAt(u),t:path.getTangentAt(u).normalize(),n:frames.normals[i],b:frames.binormals[i]};
             }
             function at(t,r,a){const f=sample(t);return f.p.clone().addScaledVector(f.n,r*Math.cos(a)).addScaledVector(f.b,r*Math.sin(a));}
-            const wallMat=physical({color:cell?0xd9a68a:gas?0xb48b75:kind==='artery'?0xb85c54:0xa16b68,roughness:.72,side:THREE.DoubleSide,transparent:true,opacity:.39,depthWrite:false});
+            // Fine deterministic tissue relief; the texture is a teaching illustration.
+            const tc=document.createElement('canvas');tc.width=512;tc.height=256;const ctx=tc.getContext('2d');
+            const pixels=ctx.createImageData(tc.width,tc.height);let seed=91;
+            for(let y=0;y<tc.height;y++)for(let x=0;x<tc.width;x++){
+                seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+                const u=x/tc.width,v=y/tc.height;
+                const value=170+17*Math.sin(u*85+3*Math.sin(v*13))+11*Math.cos(v*105+u*21)+18*(seed/4294967296-.5);
+                const i=(y*tc.width+x)*4;pixels.data[i]=pixels.data[i+1]=pixels.data[i+2]=value;pixels.data[i+3]=255;
+            }
+            ctx.putImageData(pixels,0,0);
+            const relief=new THREE.CanvasTexture(tc);relief.wrapS=relief.wrapT=THREE.RepeatWrapping;relief.repeat.set(2,5);textures.add(relief);
+            const wallMat=physical({color:cell?0xd9a68a:gas?0xb48b75:kind==='artery'?0xb85c54:0xa16b68,bumpMap:relief,bumpScale:.042,roughness:.68,side:THREE.DoubleSide,transparent:true,opacity:.43,depthWrite:false});
             const ringMat=physical({color:gas?0xd8bd9c:0xd69b8a,roughness:.78,side:THREE.DoubleSide,transparent:true,opacity:.48,depthWrite:false});
             // Thin vessel walls are shown schematically; a cutaway in orbit exposes the interior.
             function sweptWall(radius,cutaway){
@@ -3691,10 +3704,39 @@
                 const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(indices);g.computeVertexNormals();return g;
             }
             const fullWall=mesh(sweptWall(radius,false),wallMat),cutWall=mesh(sweptWall(radius,true),wallMat);
+            const wallDetail=new THREE.Group();group.add(wallDetail);
+            const orbitDetail=new THREE.Group();wallDetail.add(orbitDetail);
+            const bloodPassage=!gas&&!cell;
             const boundaries=new THREE.Group();group.add(boundaries);
             const ringGeo=new THREE.TorusGeometry(radius*.99,.045,7,40);
             for(let i=0;i<17;i++){
                 const f=sample((i+.35)/17),o=mesh(ringGeo,ringMat,boundaries);o.position.copy(f.p);o.quaternion.setFromUnitVectors(V(0,0,1),f.t);
+            }
+            // Lumen-facing endothelial cells; arteries and veins have distinct outer layers.
+            if(bloodPassage){
+                const endothelialMat=physical({color:0xc98d83,roughness:.67,transparent:true,opacity:.72,depthWrite:false,bumpMap:relief,bumpScale:.016});
+                const endoGeo=new THREE.SphereGeometry(1,12,8);geometries.add(endoGeo);
+                const count=24*10,endo=new THREE.InstancedMesh(endoGeo,endothelialMat,count),dummy=new THREE.Object3D();
+                for(let i=0;i<24;i++)for(let j=0;j<10;j++){
+                    const t=(i+.5)/24,a=j*Math.PI/5+(i%2)*.19,f=sample(t);
+                    dummy.position.copy(at(t,radius*.973,a));dummy.quaternion.setFromUnitVectors(V(0,1,0),f.t);
+                    dummy.scale.set(.12,.28,.11);dummy.updateMatrix();endo.setMatrixAt(i*10+j,dummy.matrix);
+                }
+                endo.instanceMatrix.needsUpdate=true;endo.frustumCulled=false;wallDetail.add(endo);
+                if(!exchange&&kind!=='heart'){
+                    const mediaThickness=kind==='artery'?.27:.11;
+                    const media=physical({color:kind==='artery'?0x9b4948:0xad7570,bumpMap:relief,bumpScale:.045,roughness:.78,transparent:true,opacity:.63,side:THREE.DoubleSide,depthWrite:false});
+                    const adventitia=physical({color:0xd3ad90,bumpMap:relief,bumpScale:.03,roughness:.86,transparent:true,opacity:.52,side:THREE.DoubleSide,depthWrite:false});
+                    mesh(sweptWall(radius+mediaThickness,true),media,orbitDetail);
+                    mesh(sweptWall(radius+mediaThickness+.13,true),adventitia,orbitDetail);
+                    // Exposed ends of the layered wall clarify the difference in thickness.
+                    for(const t of [.035,.965]){
+                        const f=sample(t);
+                        for(const [rad,color] of [[radius+.045,endothelialMat],[radius+mediaThickness*.55,media],[radius+mediaThickness+.105,adventitia]]){
+                            const m=mesh(new THREE.TorusGeometry(rad,.045,7,40,Math.PI*1.10),color,orbitDetail);m.position.copy(f.p);m.quaternion.setFromUnitVectors(V(0,0,1),f.t);
+                        }
+                    }
+                }
             }
             if(air||tracheole){
                 // Cartilage-like or cuticular rings are intentionally generic, not histological structures.
@@ -3713,6 +3755,7 @@
             const rbcGeo=nucleated?new THREE.SphereGeometry(1,22,14):new THREE.LatheGeometry([[0,.055],[.13,.055],[.27,.13],[.40,.14],[.47,.045],[.47,-.045],[.40,-.14],[.27,-.13],[.13,-.055],[0,-.055]].map(p=>new THREE.Vector2(...p)),28);
             const nucleusGeo=new THREE.SphereGeometry(1,14,10);
             const rbcList=[];
+            const branchCells=[];
             function makeRbc(tracked=false){
                 const g=new THREE.Group();redCells.add(g);const body=mesh(rbcGeo,dark,g);
                 if(nucleated){body.scale.set(.47,.125,.30);const n=mesh(nucleusGeo,nucleus,g);n.scale.set(.19,.13,.13);}
@@ -3720,6 +3763,21 @@
                 return {g,body};
             }
             if(!gas)for(let i=0;i<19;i++)rbcList.push(makeRbc(i===0));
+            // Branching parallel capillary pathways split from and rejoin the main passage.
+            // This is a perfused schematic network, not a measured vascular reconstruction.
+            const branchGroup=new THREE.Group();group.add(branchGroup);
+            if(exchange&&!tracheole||kind==='artery'){
+                const capMat=physical({color:0xb47068,roughness:.7,transparent:true,opacity:.42,side:THREE.DoubleSide,depthWrite:false,bumpMap:relief,bumpScale:.016});
+                const capRad=exchange?.28:.38;
+                for(let j=0;j<6;j++){
+                    const a=j*Math.PI/3+.34,start=.16+.035*(j%3),end=.83-.025*(j%3),width=radius+1.0+(j%2)*.32;
+                    const curve=new THREE.CatmullRomCurve3([path.getPointAt(start),at(start+.12,width*.70,a),at(.48,width,a+.11),at(end-.10,width*.68,a+.13),path.getPointAt(end)]);
+                    mesh(new THREE.TubeGeometry(curve,44,capRad,12,false),capMat,branchGroup);
+                    for(let k=0;k<3;k++){
+                        const rc=makeRbc();branchGroup.add(rc.g);branchCells.push({...rc,curve,offset:(k+.35)/3+j*.04,scale:capRad/.47*.83});
+                    }
+                }
+            }
             const tracer=gas?oval(group,V(),V(.16,.16,.16),oxygen):null;
             if(tracer){const halo=mesh(new THREE.TorusGeometry(.26,.027,8,32),gold,tracer);halo.scale.setScalar(1/.16);}
             const particleGeo=new THREE.SphereGeometry(.053,10,8),molecules=[];
@@ -3729,16 +3787,23 @@
             // Exchange surfaces are adjacent to the passage, not on the red cell trajectory.
             const support=new THREE.Group();group.add(support);
             const tissueMat=physical({color:0xd3a17c,roughness:.72,transparent:true,opacity:.70,depthWrite:false});
-            const mitoMat=physical({color:0xb9583d,roughness:.62}),cristaMat=physical({color:0xf5bf8a,roughness:.60});
+            const mitoMat=physical({color:0xb9583d,roughness:.62,transparent:true,opacity:.66,depthWrite:false,side:THREE.DoubleSide}),cristaMat=physical({color:0xf5bf8a,roughness:.60,side:THREE.DoubleSide});
             const membraneMat=physical({color:0xe4d1ac,roughness:.79,transparent:true,opacity:.67,depthWrite:false});
             function mitochondrion(parent,p,scale=1){
                 const g=new THREE.Group();parent.add(g);g.position.copy(p);g.scale.setScalar(scale);
-                oval(g,V(),V(.73,.39,.34),mitoMat);
-                // Raised cristae folds visible in an illustrative cutaway.
-                for(let j=0;j<6;j++){
-                    const x=-.49+j*.19;
-                    const c=new THREE.CatmullRomCurve3([V(x,-.16,.31),V(x+.055,.05,.36),V(x-.04,.22,.27)]);
-                    mesh(new THREE.TubeGeometry(c,9,.028,6,false),cristaMat,g);
+                // Open outer membrane and nested inner membrane with folded sheets.
+                const outer=mesh(new THREE.SphereGeometry(1,28,20,0,Math.PI*1.38,0,Math.PI),mitoMat,g);outer.scale.set(.75,.42,.39);
+                const inner=mesh(new THREE.SphereGeometry(1,24,18,0,Math.PI*1.38,0,Math.PI),cristaMat,g);inner.scale.set(.66,.34,.29);
+                const matrix=oval(g,V(),V(.62,.30,.25),physical({color:0x995a43,roughness:.74,transparent:true,opacity:.25,depthWrite:false}));
+                for(let j=0;j<7;j++){
+                    const x=-.53+j*.17,extent=.26*Math.sqrt(Math.max(.13,1-(x/.68)**2));
+                    const pos=[],idx=[],n=14;
+                    for(let k=0;k<=n;k++){
+                        const t=k/n,y=(t-.5)*extent*2;
+                        for(let side=0;side<2;side++)pos.push(x+.065*Math.sin(t*Math.PI*2),y,(side===0?-.13:.20)*Math.sin(Math.PI*t)+.025);
+                        if(k<n){const a=k*2;idx.push(a,a+1,a+2,a+1,a+3,a+2);}
+                    }
+                    const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setIndex(idx);geo.computeVertexNormals();mesh(geo,cristaMat,g);
                 }
                 return g;
             }
@@ -3775,13 +3840,18 @@
                 if(lastView!==learning.rideFirstPerson){
                     fullWall.visible=learning.rideFirstPerson&&!cell;cutWall.visible=!learning.rideFirstPerson||cell;lastView=learning.rideFirstPerson;
                 }
+                const detail=lid('rideDetail').checked;wallDetail.visible=detail;orbitDetail.visible=detail&&!learning.rideFirstPerson;branchGroup.visible=detail;boundaries.visible=detail&&!bloodPassage&&!cell;
                 rbcList.forEach(({g,body},i)=>{
                     const t=i===0?trackedT:((i*.173+p*.68)%1+.001)%1;
                     const f=sample(t),angle=i*2.39+elapsed*.22,r=i===0?0:radius*(.18+.28*((i*.271)%1));
                     g.position.copy(at(t,r,angle));g.quaternion.setFromUnitVectors(V(0,1,0),f.t);
                     g.rotateY(i*.72+elapsed*.4);
+                    // Smooth reversible deformation in the narrow capillary regions.
+                    const squeeze=exchange?Math.pow(Math.sin(Math.PI*t),2):kind==='artery'?.12*Math.sin(Math.PI*t):0;
+                    g.scale.set(1-.32*squeeze,1+.48*squeeze,1-.24*squeeze);
                     const oxygenated=kind==='load'?t>.54:kind==='unload'?t<.53:rich;body.material=oxygenated?bright:dark;
                 });
+                branchCells.forEach(({g,body,curve,offset,scale})=>{const t=(offset+p*.72)%1;g.position.copy(curve.getPointAt(t));g.quaternion.setFromUnitVectors(V(0,1,0),curve.getTangentAt(t).normalize());g.scale.set(scale*.72,scale*1.40,scale*.80);body.material=(kind==='load'?t>.5:kind==='unload'?t<.5:rich)?bright:dark;});
                 if(tracer){tracer.position.copy(at(trackedT,0,0));tracer.rotation.y=elapsed;}
                 molecules.forEach(({m,isCO,i})=>{
                     const t=((i*.137+elapsed*.056*(air&&isCO?-1:1))%1+1)%1,a=Math.PI*.68+.14*Math.sin(i*2.6),u=(i*.197+elapsed*.23)%1;
@@ -3802,7 +3872,7 @@
                 if(label!==lastLabel){lid('rideStatus').textContent=label;lastLabel=label;}
                 if(p>=1)unlockRideQuestion();
             }
-            return {group,update,dispose(){geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());}};
+            return {group,update,dispose(){geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());}};
         }
         function renderRideStage(){
             if(learning.lab){scene.remove(learning.lab.group);learning.lab.dispose();}
@@ -3814,7 +3884,8 @@
             lid('rideControls').classList.remove('hidden');lid('learningNav').classList.remove('hidden');lid('learningProgress').textContent=(learning.index+1)+' / '+keys.length;
             lid('learningBack').disabled=learning.index===0;lid('learningNext').disabled=true;lid('learningNext').textContent=learning.index===keys.length-1?'Finish':'Next';
             lid('ridePosition').value=0;lid('ridePlay').textContent='Pause';lid('rideObjective').textContent=stage.objective+' Travel to the end to unlock the question.';
-            lid('rideStatus').textContent='Ready to travel';lid('rideCamera').textContent=learning.rideFirstPerson?'Switch to orbit':'Switch to first person';
+            lid('rideStatus').textContent='Ready to travel';
+            lid('rideDetailNote').textContent=stage.kind==='artery'?'Cutaway reveals endothelium, muscular media and outer connective layer; branches illustrate smaller vessels.':stage.kind==='load'||stage.kind==='unload'?'Thin capillary walls and parallel pathways; red cells deform schematically in narrow spaces.':stage.kind==='cell'?'Cutaway mitochondria reveal outer and inner membranes and folded cristae.':stage.kind==='vein'?'Vein cutaway has a thinner illustrative muscular layer than the arterial scene.':'Surface relief and layered anatomy are magnified for teaching.';lid('rideCamera').textContent=learning.rideFirstPerson?'Switch to orbit':'Switch to first person';
             if(learning.rideFirstPerson){controls.enabled=false;avianCameraTransition=null;}else{controls.enabled=true;focusAvianCamera(new THREE.Vector3(0,0,-2),new THREE.Vector3(8,5,10),false);}
             learning.lab.update(0);
         }
