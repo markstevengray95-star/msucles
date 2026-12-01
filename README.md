@@ -1,4 +1,4 @@
-# Avian Anatomy Studio V6
+# Avian Anatomy Studio V7
 
 Interactive anatomy and biomechanics explorer. The repository includes editable Blender models, a GLB gallery, the original mesh library and the browser application.
 
@@ -6,14 +6,14 @@ Interactive anatomy and biomechanics explorer. The repository includes editable 
 
 1. Fetch/pull the latest main branch in GitHub Desktop.
 2. Open the repository folder and double-click **OPEN_STUDIO.bat**. Keep its terminal window open. The launcher serves the app on localhost and opens it in your browser.
-3. Select Avian Flight. Check the asset-source text in the avian controls. V6 imports the eight named mesh geometries from the Blender GLB; incompatible assets fall back individually to the original mesh library. Gallery object transforms are deliberately not used.
+3. Select Avian Flight. Check the asset-source text in the avian controls. V7 imports the eight named mesh geometries from the Blender GLB; incompatible assets fall back individually to the original mesh library. Gallery object transforms are deliberately not used.
 4. Enable Blood Flow and optionally Pulmonary circuit and heart chambers. Turn on Breathing & air sacs to see a tracer follow two breaths through posterior sacs, rigid lungs, anterior sacs and out of the trachea. Focus organs hides wing structures; Fit wing restores the wing view. The organ model groups air sacs rather than depicting every individual sac; the valves and airflow are educational approximations, not physiological timing or computational fluid dynamics.
 
-The earlier standalone avian_anatomy_studio.html is preserved as a fallback. The new index.html is the entry point for V6; use a local HTTP server rather than opening index.html directly from disk.
+The earlier standalone avian_anatomy_studio.html is preserved as a fallback. The new index.html is the entry point for V7; use a local HTTP server rather than opening index.html directly from disk.
 
 ## Blender workflow
 
-Open avian_anatomy_assets.blend to edit the gallery. Preserve the named meshes and their original local coordinate systems. Export as GLB with the same filename, avian_blender_assets.glb, then reload V6. Geometry and vertex colours are imported; application materials, animation, and transforms remain controlled by Three.js. Commit and push your edited BLEND and GLB via GitHub Desktop.
+Open avian_anatomy_assets.blend to edit the gallery. Preserve the named meshes and their original local coordinate systems. Export as GLB with the same filename, avian_blender_assets.glb, then reload V7. Geometry and vertex colours are imported; application materials, animation, and transforms remain controlled by Three.js. Commit and push your edited BLEND and GLB via GitHub Desktop.
 
 BUILD_IN_BLENDER.bat regenerates the original assets and overwrites the generated BLEND/GLB; **do not rerun it after custom modelling unless you have backed up those edits**.
 
@@ -22,3 +22,6 @@ The template and studio-loader.js are the editable web source. The build script 
 ## Anatomy references
 - Avian respiratory structure and function: https://pmc.ncbi.nlm.nih.gov/articles/PMC11864839/
 - Chicken heart and right muscular atrioventricular valve: https://pmc.ncbi.nlm.nih.gov/articles/PMC6742899/
+
+## V7 tissue exploration
+Select Avian Flight and use Tissue exploration to remove feathers, expose 19 schematic fascicles per flight muscle, inspect the skeleton, or enter the magnified sliding-filament model. Use Animate contraction or the manual slider to change Z-disc separation; filament lengths are held constant. Fit wing returns to full anatomy. These models are procedural and magnified for teaching, not histological reconstructions. The existing GLB geometry and V6 organ features are retained. Run OPEN_STUDIO.bat to load the latest template; the old generated standalone file is not automatically rebuilt.
