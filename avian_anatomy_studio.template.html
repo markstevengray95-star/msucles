@@ -253,6 +253,7 @@
                         <button id="learningCompare" class="bg-slate-700 hover:bg-slate-600 rounded px-2 py-2">Compare animals</button>
                         <button id="learningDissection" class="bg-slate-700 hover:bg-slate-600 rounded px-2 py-2">Guided dissection</button>
                         <button id="learningImmersive" class="bg-teal-800 hover:bg-teal-700 rounded px-2 py-2">Immersive mission</button>
+                        <button id="learningHb" class="col-span-2 bg-slate-700 hover:bg-slate-600 rounded px-2 py-2">Haemoglobin laboratory</button>
                     </div>
                     <div id="learningContent" class="hidden rounded border border-slate-600 bg-slate-900/80 p-2 space-y-2">
                         <div class="flex items-center justify-between gap-2"><span id="learningTitle" class="text-sky-200 font-semibold"></span><button id="learningClose" class="text-slate-300 hover:text-white rounded px-1" aria-label="Close learning studio">Close</button></div>
@@ -268,6 +269,13 @@
                             <div id="learningDiffusionRate" class="text-sky-200"></div>
                             <div class="text-[10px] text-slate-400">Teal: oxygen · red discs: red blood cells · cream: exchange barrier. Relative model, not measured rates.</div>
                             <button id="learningTissue" class="w-full rounded bg-slate-700 px-2 py-1.5">Switch to tissue exchange</button>
+                        </div>
+                        <div id="hbControls" class="hidden space-y-2">
+                            <label for="hbLevel">Oxygen availability (illustrative)</label>
+                            <input id="hbLevel" type="range" min="0" max="100" value="75" class="w-full accent-teal-400">
+                            <div id="hbReadout" class="text-teal-100"></div>
+                            <button id="hbPreset" class="w-full rounded bg-slate-700 px-2 py-1.5">Compare low oxygen</button>
+                            <div class="text-[10px] text-slate-400">Four coloured globin subunits · gold haem sites · teal oxygen pairs. One idealised molecule, not a measured dissociation curve.</div>
                         </div>
                         <div id="rideControls" class="hidden space-y-2">
                             <div class="flex gap-1">
@@ -3520,12 +3528,14 @@
         }
         function renderLearning(){
             const mode=learning.mode;
-            ['learningNav','learningAnswers','learningMicroControls','learningFeedback','rideControls'].forEach(id=>lid(id).classList.add('hidden'));
+            ['learningNav','learningAnswers','learningMicroControls','learningFeedback','rideControls','hbControls'].forEach(id=>lid(id).classList.add('hidden'));
             const body=lid('learningBody'),title=lid('learningTitle');body.replaceChildren();
             if(mode==='journey'||mode==='dissection'){
                 const steps=lessonSteps(),step=steps[learning.index];title.textContent=(mode==='journey'?'Oxygen journey':'Guided dissection')+' · '+step[0];body.textContent=step[1];
                 lid('learningNav').classList.remove('hidden');lid('learningProgress').textContent=(learning.index+1)+' / '+steps.length;
                 lid('learningBack').disabled=learning.index===0;lid('learningNext').disabled=false;lid('learningNext').textContent=learning.index===steps.length-1?'Finish':'Next';if(mode==='journey')applyJourneyStep();else applyDissectionStep();
+            }else if(mode==='hb'){
+                title.textContent='Haemoglobin laboratory';body.textContent='Explore a simplified vertebrate haemoglobin tetramer. Each haem group can reversibly bind one oxygen molecule. Higher oxygen availability favours loading; lower availability favours release. Insects generally deliver oxygen by tracheae, not haemoglobin in red blood cells.';lid('hbControls').classList.remove('hidden');
             }else if(mode==='ride'){
                 renderRideStage();
             }else if(mode==='micro'){
@@ -3658,6 +3668,45 @@
             if(key==='cell'&&species==='insect')result.text='Follow an oxygen molecule into a magnified insect muscle cell. Mitochondria carry out key stages of aerobic respiration; ATP supports muscle contraction.';
             return result;
         }
+        function buildHbLab(){
+            const group=new THREE.Group(),geos=new Set(),mats=new Set(),V=(x,y,z)=>new THREE.Vector3(x,y,z);
+            function material(opts){const m=new THREE.MeshPhysicalMaterial(opts);mats.add(m);return m;}
+            function mesh(geo,mat,parent=group){geos.add(geo);const o=new THREE.Mesh(geo,mat);parent.add(o);return o;}
+            const protein=[0xc17f76,0x828bb7,0xd5a48a,0x678f95].map(color=>material({color,roughness:.68,clearcoat:.14}));
+            const haem=material({color:0xd3a451,roughness:.46,metalness:.18}),iron=material({color:0xf2a65b,roughness:.45}),oxygen=material({color:0x65e6d8,roughness:.35,emissive:0x10483f,emissiveIntensity:.5});
+            const beadGeo=new THREE.SphereGeometry(1,16,12),smallGeo=new THREE.SphereGeometry(.105,14,10),siteGroups=[],oxygenPairs=[];
+            const centers=[V(-.95,.86,0),V(.95,.86,0),V(-.86,-.87,0),V(.86,-.87,0)];
+            centers.forEach((center,i)=>{
+                const g=new THREE.Group();group.add(g);g.position.copy(center);siteGroups.push(g);
+                for(let j=0;j<36;j++){
+                    const t=j/35,a=t*Math.PI*7.5+i*.55;
+                    const b=mesh(beadGeo,protein[i],g);b.position.set(.69*Math.cos(a)*(1-.12*Math.sin(t*9)),(t-.5)*1.28,.55*Math.sin(a));b.scale.set(.23,.21,.23);
+                }
+                const ring=mesh(new THREE.TorusGeometry(.32,.065,12,32),haem,g);ring.position.set(0,0,.73);
+                const fe=mesh(smallGeo,iron,g);fe.position.set(0,0,.73);
+                const pair=new THREE.Group();group.add(pair);
+                const p1=mesh(smallGeo,oxygen,pair),p2=mesh(smallGeo,oxygen,pair);p1.position.x=-.087;p2.position.x=.087;
+                oxygenPairs.push(pair);
+            });
+            const ambient=new THREE.HemisphereLight(0xffeee0,0x324c60,1.05);group.add(ambient);
+            let elapsed=0,last=-1;
+            function update(delta){
+                elapsed+=Math.min(.05,delta);
+                const availability=Number(lid('hbLevel').value)/100;
+                const loaded=Math.min(4,Math.round(availability*4));
+                siteGroups.forEach((g,i)=>{
+                    const spread=1+.10*(1-loaded/4);g.position.copy(centers[i]).multiplyScalar(spread);
+                    g.rotation.z=(1-loaded/4)*(i%2===0?.12:-.12);
+                    const p=oxygenPairs[i],bound=i<loaded;
+                    const goal=bound?g.position.clone().add(V(0,0,.99)):g.position.clone().add(V(.40*Math.cos(elapsed+i),.29*Math.sin(elapsed+i),1.65+.25*Math.sin(elapsed*1.2+i)));
+                    if(delta===0)p.position.copy(goal);else p.position.lerp(goal,Math.min(1,delta*7));
+                    p.rotation.z=bound?0:elapsed+i;
+                });
+                if(last!==loaded){lid('hbReadout').textContent=loaded+' of 4 oxygen-binding sites occupied · '+(loaded*25)+'% occupancy in this illustrative molecule';last=loaded;}
+            }
+            update(0);
+            return {group,update,dispose(){geos.forEach(g=>g.dispose());mats.forEach(m=>m.dispose());}};
+        }
         function buildRideScene(kind,species,key){
             const group=new THREE.Group(),geometries=new Set(),materials=new Set(),textures=new Set();
             const V=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -3707,6 +3756,9 @@
             const wallDetail=new THREE.Group();group.add(wallDetail);
             const orbitDetail=new THREE.Group();wallDetail.add(orbitDetail);
             const bloodPassage=!gas&&!cell;
+            // Soft interior illumination moves along the passage with the viewer.
+            const interiorLight=new THREE.PointLight(0xffe1cb,1.3,8,1.6);group.add(interiorLight);
+            const bounceLight=new THREE.HemisphereLight(0xf3d5c4,0x50303b,.42);group.add(bounceLight);
             const boundaries=new THREE.Group();group.add(boundaries);
             const ringGeo=new THREE.TorusGeometry(radius*.99,.045,7,40);
             for(let i=0;i<17;i++){
@@ -3836,6 +3888,7 @@
                     if(learning.rideProgress>=1){learning.ridePlaying=false;lid('ridePlay').textContent='Replay';}
                 }
                 const p=learning.rideProgress,trackedT=.065+.84*p;
+                interiorLight.position.copy(at(Math.max(.015,trackedT-.04),radius*.17,.7));
                 lid('ridePosition').value=Math.round(p*1000);
                 if(lastView!==learning.rideFirstPerson){
                     fullWall.visible=learning.rideFirstPerson&&!cell;cutWall.visible=!learning.rideFirstPerson||cell;lastView=learning.rideFirstPerson;
@@ -3918,17 +3971,20 @@
         function openLearning(mode){
             closeLearning();if(isQuizMode)endQuiz();closeInspector();
             learning.mode=mode;learning.index=0;learning.score=0;learning.answered=false;learning.saved=saveLearningState();
-            if(mode==='journey'||mode==='micro'||mode==='dissection'||mode==='ride'){
+            if(mode==='journey'||mode==='micro'||mode==='dissection'||mode==='ride'||mode==='hb'){
                 learningToggle('toggleXray',false);learningToggle('toggleSlice',false);learningToggle('toggleBones',true);learningToggle('toggleConn',true);learningToggle('toggleMuscles',true);
                 explodeFactor=0;autoExplodeActive=false;lid('explodeSlider').value=0;lid('autoExplodeBtn').classList.remove('bg-blue-600');
             }
             if(mode==='quiz')learning.questions=[...speciesQuestions[currentModel],...learningQuestions];
+            if(mode==='hb'){learning.lab=buildHbLab();scene.add(learning.lab.group);currentRig.group.visible=false;controls.enabled=true;controls.autoRotate=false;focusAvianCamera(new THREE.Vector3(0,0,0),new THREE.Vector3(4,3,9),false);}
             if(mode==='ride'){learning.rideProgress=0;learning.ridePlaying=true;learning.rideFirstPerson=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;learning.rideSolved=false;controls.autoRotate=false;avianCameraTransition=null;camera.near=.025;camera.updateProjectionMatrix();currentRig.group.visible=false;}
             if(mode==='micro'){learning.tissue=false;learning.lab=buildExchangeLab();scene.add(learning.lab.group);currentRig.group.visible=false;focusAvianCamera(new THREE.Vector3(0,0,0),new THREE.Vector3(3,2.2,Math.max(11,11/camera.aspect)));}
             lid('learningContent').classList.remove('hidden');renderLearning();
         }
         lid('learningJourney').addEventListener('click',()=>openLearning('journey'));
         lid('learningImmersive').addEventListener('click',()=>openLearning('ride'));
+        lid('learningHb').addEventListener('click',()=>openLearning('hb'));
+        lid('hbPreset').addEventListener('click',()=>{const slider=lid('hbLevel');slider.value=Number(slider.value)>50?15:95;lid('hbPreset').textContent=Number(slider.value)>50?'Compare low oxygen':'Compare high oxygen';});
         lid('learningMicro').addEventListener('click',()=>openLearning('micro'));
         lid('learningQuiz').addEventListener('click',()=>openLearning('quiz'));
         lid('learningCompare').addEventListener('click',()=>openLearning('compare'));
@@ -3990,7 +4046,7 @@
                 document.getElementById('explodeSlider').value = explodeFactor;
             }
             
-            if(isAutoRotate && controls && !['ride','rideComplete'].includes(learning.mode)) {
+            if(isAutoRotate && controls && !['ride','rideComplete','hb'].includes(learning.mode)) {
                 controls.update();
             }
             
@@ -4115,7 +4171,7 @@
             }
             
             if(learning.mode==='ride'&&learning.rideFirstPerson){avianCameraTransition=null;}
-            else{if(avianCameraTransition)updateAvianCamera();if(!isAutoRotate||learning.mode==='ride'||learning.mode==='rideComplete')controls.update();}
+            else{if(avianCameraTransition)updateAvianCamera();if(!isAutoRotate||learning.mode==='ride'||learning.mode==='rideComplete'||learning.mode==='hb')controls.update();}
             renderer.render(scene, camera);
         }
 
