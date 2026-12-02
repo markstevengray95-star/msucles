@@ -137,6 +137,23 @@ function integrateBlenderAutomation(template,code){
  return s;
 }
 
+  function integrateAvian31(template){
+    let s=template;
+    const rep=(a,b)=>{if(!s.includes(a))throw Error('V31A integration missing: '+a.slice(0,65));s=s.replace(a,()=>b);};
+    rep('Avian Anatomy Studio V30 |','Avian Anatomy Studio V31A |');
+    rep('<div id="avianBreathStatus"','<div class="mt-2 border-t border-slate-700/50 pt-2 text-[11px] space-y-1"><strong class="text-teal-200">Flight mechanics · V31A</strong><label class="block">Wingbeat speed <span id="avian31SpeedValue">100%</span><input id="avian31Speed" type="range" min="10" max="200" value="100"></label><label class="block">Stroke amplitude <span id="avian31AmplitudeValue">100%</span><input id="avian31Amplitude" type="range" min="25" max="130" value="100"></label><label class="block">Wing position<select id="avian31Pose" class="w-full rounded bg-slate-800 p-1"><option value="cycle">Animated wingbeat</option><option value="up">Raised wing</option><option value="down">Lowered wing</option><option value="glide">Extended glide pose</option></select></label><div id="avian31Readout" class="text-slate-300"></div><div class="text-slate-400">Representative wing, not a species-specific flight simulation. Speed affects wing movement, not blood flow.</div></div><div id="avianBreathStatus"');
+    rep('const phase=time*5.2;const wave=explodeFactor>0?0:Math.sin(phase),d=explodeFactor>0?0:Math.cos(phase);const up=Math.max(0,d),down=Math.max(0,-d);',
+    "const speed=Number(document.getElementById('avian31Speed').value)/100,amp=Number(document.getElementById('avian31Amplitude').value)/100,pose=document.getElementById('avian31Pose').value;const dt=lastWingTime===null?0:Math.min(.10,Math.max(0,time-lastWingTime));lastWingTime=time;wingPhase+=dt*5.2*speed;const phase=pose==='up'?Math.PI/2:pose==='down'?Math.PI*1.5:pose==='glide'?0:wingPhase;const held=explodeFactor>0||pose!=='cycle',wave=explodeFactor>0?0:Math.sin(phase)*amp,d=held?0:Math.cos(phase);const up=Math.max(0,d),down=Math.max(0,-d);document.getElementById('avian31SpeedValue').textContent=Math.round(speed*100)+'%';document.getElementById('avian31AmplitudeValue').textContent=Math.round(amp*100)+'%';document.getElementById('avian31Readout').textContent=pose==='cycle'?(d<0?'Downstroke · pectoralis active':'Upstroke · supracoracoideus active'):'Held pose · dynamic contraction not simulated';");
+    rep('            const update=(time)=>{\n                const speed=','            let lastWingTime=null,wingPhase=0;\n            const update=(time)=>{\n                const speed=');
+    rep('elbow.rotation.z=-.31-up*.40;elbow.rotation.y=-.12-up*.13;wrist.rotation.z=.16-up*.30;wrist.rotation.y=-.07+down*.13;',
+    "elbow.rotation.z=pose==='glide'?-.10:-.31-(pose==='up'?.30:up*.40);elbow.rotation.y=-.12-up*.13;wrist.rotation.z=pose==='glide'?.05:.16-(pose==='up'?.20:up*.30);wrist.rotation.y=-.07+down*.13;");
+    rep("document.getElementById('avianPhase').textContent=jointLab.visible?","document.getElementById('avianPhase').textContent=pose!=='cycle'&&!jointLab.visible&&!boneLab.visible&&!microGroup.visible?'Held wing pose':jointLab.visible?");
+    rep("for(let i=0;i<10;i++)feather(wrist,'Primary Flight Feathers',V(.07+i*.235,-.10,.17+i*.012),3.08+i*.19,.37,-1.05+i*.085,1,i+40);","for(let i=0;i<10;i++){const t=i/9;feather(wrist,'Primary Flight Feathers',V(.07+i*.235,-.10,.17+i*.012),3.0+2.05*Math.sin(t*Math.PI*.66),.37+.04*Math.sin(t*Math.PI),-1.15+i*.096+(i>6?(i-6)*.045:0),1,i+40);}");
+    rep("for(let i=0;i<10;i++)feather(elbow,'Secondary Flight Feathers',V(.14+i*.40,-.18,.12+i*.009),2.92+i*.035,.42,-1.31+i*.043,0,i);","for(let i=0;i<10;i++){const t=i/9;feather(elbow,'Secondary Flight Feathers',V(.14+i*.40,-.18,.12+i*.009),2.65+.70*Math.sin(t*Math.PI*.78),.44+.025*Math.sin(t*Math.PI),-1.35+i*.043,0,i);}");
+    rep("for(let i=0;i<9;i++)feather(elbow,'Wing Coverts'","for(let i=0;i<8;i++)feather(elbow,'Greater Wing Coverts',V(.24+i*.49,-.09,.28+i*.006),1.45+.08*Math.sin(i),.34,-1.30+i*.032,2,i+140);\n            for(let i=0;i<6;i++)feather(wrist,'Greater Wing Coverts',V(.12+i*.33,-.05,.33+i*.008),1.27+i*.08,.29,-1.10+i*.075,2,i+160);\n            for(let i=0;i<9;i++)feather(elbow,'Wing Coverts'");
+    rep("const spread=f.layer===1?.12:f.layer===0?.045:.025;f.g.rotation.z=f.angle+down*spread-up*spread*.35;f.g.rotation.y=down*.10-up*.10+.035*Math.sin(phase-f.seed*.2);","const spread=f.layer===1?.19:f.layer===0?.055:.025;const fan=f.layer===1?(.45+.55*Math.sin(f.seed*.35)**2):1;f.g.rotation.z=f.angle+(down-up*.45)*spread*fan;f.g.rotation.y=pose==='cycle'?down*.12-up*.11+.035*Math.sin(phase-f.seed*.2):0;");
+    return s;
+  }
   // Avoid document.write after async fetches: browsers can block external scripts
   // inserted by document.write, leaving an apparently blank studio.
   async function mountStudio(html){
@@ -167,13 +184,14 @@ function integrateBlenderAutomation(template,code){
   async function boot(){
     const status=document.getElementById('status');
     try{
-      const [baseTemplate,fallback,renalCode,jointCode,blenderCode]=await Promise.all([get('avian_anatomy_studio.template.html','text'),get('mesh_assets.json','json'),get('human-renal-lab.js','text'),get('human-joint-lab.js','text'),get('blender-browser.js','text')]);
+      const [baseTemplate,baseFallback,renalCode,jointCode,blenderCode,featherModule]=await Promise.all([get('avian_anatomy_studio.template.html','text'),get('mesh_assets.json','json'),get('human-renal-lab.js','text'),get('human-joint-lab.js','text'),get('blender-browser.js','text'),get('avian-feather-assets.js','text')]);
+      const fallback=new Function(featherModule+'\nreturn improvedAvianFeathers;')()(baseFallback);
       const normalize=text=>text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
-      const template=integrateBlenderAutomation(integrateJoints(integrateRenal(normalize(baseTemplate),normalize(renalCode)),normalize(jointCode)),normalize(blenderCode));
+      const template=integrateAvian31(integrateBlenderAutomation(integrateJoints(integrateRenal(normalize(baseTemplate),normalize(renalCode)),normalize(jointCode)),normalize(blenderCode)));
       let result={assets:fallback,used:[],skipped:Object.keys(fallback)};
-      try{result=mergeAssets(fallback,parseGLB(await get('avian_blender_assets.glb','arrayBuffer')));}
+      try{const exported=parseGLB(await get('avian_blender_assets.glb','arrayBuffer'));for(const k of ['feather_0','feather_1','feather_2'])delete exported[k];result=mergeAssets(fallback,exported);}
       catch(e){console.warn('Blender export unavailable; using original meshes',e);}
-      const source=result.used.length?'Blender GLB: '+result.used.length+'/'+Object.keys(fallback).length+' meshes':'Original mesh library (GLB fallback)';
+      const source='V31A enhanced feathers · '+(result.used.length?'Blender GLB: '+result.used.length+' other meshes':'built-in bone and muscle meshes');
       let human={assets:{},used:[],skipped:[]};
       try{
         const base=await get('human_mesh_assets.json','json');
