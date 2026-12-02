@@ -79,6 +79,25 @@ class BuildQueue:
                     continue
                 self.jobs[key] = {"id": key, "kind": kind, "state": "complete", "folder": folder.relative_to(self.root).as_posix(), "message": "Existing output files found (not rebuilt)", "files": [(folder / f).relative_to(self.root).as_posix() for f in expected]}
 
+    def latest_assets(self):
+        # Only base geometry libraries are compatible with the studio's live rigs.
+        # Atlas snapshots use world-space poses and must not replace live meshes.
+        result = {}
+        allowed = {
+            "avian": ("avian_blender_assets.glb", "mesh_assets.json"),
+            "human": ("human_blender_assets.glb",),
+            "heart": ("heart_lab_meshes.json",),
+        }
+        with self.lock:
+            completed = [dict(j) for j in self.jobs.values() if j["state"] == "complete"]
+        for kind, names in allowed.items():
+            candidates = sorted((j for j in completed if j["kind"] == kind), key=lambda j: j["id"], reverse=True)
+            if not candidates:
+                continue
+            folder = self.root / candidates[0]["folder"]
+            result[kind] = {name: (folder / name).relative_to(self.root).as_posix() for name in names if (folder / name).is_file()}
+        return result
+
     def snapshot(self):
         with self.lock:
             return {"available": bool(self.executable), "jobs": [dict(j) for j in self.jobs.values()], "models": [{"kind": k, "saved": k in BASE or k.startswith("joint_") or (self.root / (ATLAS[k][1] + ".json")).is_file()} for k in (*BASE, *ATLAS)]}
