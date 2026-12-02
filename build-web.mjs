@@ -19,6 +19,8 @@ const files=[
   "dissection32-integration.js",
   "visual33-integration.js",
   "comparative-anatomy.html",
+  "learning-lab.html",
+  "lessons34-data.js",
   "avian_anatomy_studio.html"
 ];
 mkdirSync('public-build',{recursive:true});
