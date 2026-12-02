@@ -60,8 +60,24 @@ class BuildQueue:
         self.pending = queue.Queue()
         self.lock = threading.Lock()
         self.jobs = {}
+        self._restore_completed()
         self.worker = threading.Thread(target=self._worker, daemon=True)
         self.worker.start()
+
+    def _restore_completed(self):
+        # Existing builds from previous sessions are retained and shown again.
+        for kind in (*BASE, *ATLAS):
+            parent = self.output / kind
+            if not parent.is_dir():
+                continue
+            expected = BASE[kind][2] if kind in BASE else (ATLAS[kind][1] + ".blend", ATLAS[kind][1] + ".glb")
+            for folder in sorted(parent.iterdir()):
+                if not folder.is_dir() or not all((folder / f).is_file() and (folder / f).stat().st_size > 0 for f in expected):
+                    continue
+                key = folder.name
+                if key in self.jobs:
+                    continue
+                self.jobs[key] = {"id": key, "kind": kind, "state": "complete", "folder": folder.relative_to(self.root).as_posix(), "message": "Existing output files found (not rebuilt)", "files": [(folder / f).relative_to(self.root).as_posix() for f in expected]}
 
     def snapshot(self):
         with self.lock:
