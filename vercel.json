@@ -1,0 +1,21 @@
+{
+  "framework": null,
+  "buildCommand": "node build-web.mjs",
+  "outputDirectory": "public-build",
+  "installCommand": "",
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    }
+  ]
+}
