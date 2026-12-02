@@ -135,6 +135,33 @@ function integrateBlenderAutomation(template,code){
  return s;
 }
 
+  // Avoid document.write after async fetches: browsers can block external scripts
+  // inserted by document.write, leaving an apparently blank studio.
+  async function mountStudio(html){
+    const parsed=new DOMParser().parseFromString(html,'text/html');
+    const scripts=Array.from(parsed.querySelectorAll('script')).filter(el=>el.type!=='application/json').map(el=>({src:el.getAttribute('src'),text:el.textContent,type:el.type}));
+    parsed.querySelectorAll('script').forEach(el=>{if(el.type!=='application/json')el.remove();});
+    document.title=parsed.title;document.head.replaceChildren(...Array.from(parsed.head.childNodes).map(n=>document.importNode(n,true)));document.body.replaceChildren(...Array.from(parsed.body.childNodes).map(n=>document.importNode(n,true)));
+    const diagnostic=document.createElement('div');diagnostic.id='studioStartupDiagnostic';diagnostic.setAttribute('role','alert');diagnostic.style.cssText='position:fixed;z-index:9999;top:8px;left:8px;right:8px;padding:12px;background:#172c39;color:#fff;border:1px solid #67b7c8;border-radius:8px;font:14px system-ui;white-space:pre-wrap';document.body.appendChild(diagnostic);
+    function show(message){diagnostic.hidden=false;diagnostic.textContent=message;}
+    let failed=false;
+    function report(message){failed=true;show('Anatomy Studio could not initialise: '+message+'\nCheck the connection or WebGL support. Use the local Blender dashboard for model builds.');console.error(message);}
+    window.addEventListener('error',e=>{if(e.message)report(e.message);});window.addEventListener('unhandledrejection',e=>report(e.reason?.message||String(e.reason)));
+    window.__studioStartupError=report;window.__studioStartupReady=()=>{if(!failed)diagnostic.hidden=true;};
+    function load(src){return new Promise((resolve,reject)=>{const el=document.createElement('script');el.src=src;el.async=false;const timer=setTimeout(()=>{el.remove();reject(Error('Timed out loading '+src));},15000);el.onload=()=>{clearTimeout(timer);resolve();};el.onerror=()=>{clearTimeout(timer);el.remove();reject(Error('Could not load '+src));};document.head.appendChild(el);});}
+    for(const entry of scripts){
+      if(entry.src){show('Loading '+(entry.src.includes('OrbitControls')?'3D camera controls':entry.src.includes('three.min')?'3D engine':'interface styling')+'…');
+        if(entry.src.includes('tailwindcss')){try{await load(entry.src);}catch(e){console.warn(e);show('Interface stylesheet unavailable. Retrying startup…');}continue;}
+        try{await load(entry.src);}catch(e){const fallback=entry.src.includes('three.min.js')?'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js':entry.src.includes('OrbitControls.js')?'https://unpkg.com/three@0.128.0/examples/js/controls/OrbitControls.js':null;if(!fallback){report(e.message);return;}try{await load(fallback);}catch(err){report(err.message);return;}}
+      }else{
+        if(!window.THREE||!window.THREE.OrbitControls){report('Three.js or OrbitControls did not load.');return;}
+        show('Initialising anatomy models…');
+        const el=document.createElement('script');el.textContent=entry.text;document.body.appendChild(el);
+      }
+    }
+    setTimeout(()=>{if(!diagnostic.hidden&&!failed)report('The renderer did not report readiness. Open Developer Tools > Console for details.');},15000);
+  }
+
   async function boot(){
     const status=document.getElementById('status');
     try{
@@ -153,10 +180,11 @@ function integrateBlenderAutomation(template,code){
       }catch(e){console.warn('Human mesh library unavailable; using built-in atlas geometry',e);}
       const humanSource=human.used.length?'Human Blender GLB: '+human.used.length+'/'+Object.keys(human.assets).length+' meshes':Object.keys(human.assets).length?'Bundled shaped human meshes: '+Object.keys(human.assets).length:'Built-in human geometry';
       let heartLab={};try{const a=await get('heart_lab_meshes.json','json');if(a&&typeof a==='object'&&!Array.isArray(a))heartLab=a;}catch(e){console.info('Optional Blender heart build not available; using detailed procedural walls.');}
-      const html=template.replace('__AVIAN_MESH_LIBRARY__',()=>JSON.stringify({...result.assets,...human.assets,heartLab})).replace('__AVIAN_ASSET_SOURCE__',source).replace('__HUMAN_ASSET_SOURCE__',humanSource).replace('__HEART_ASSET_SOURCE__',Object.keys(heartLab).length?'Heart build data loaded':'Detailed procedural wall meshes');
+      const readyTemplate=template.replace('            animate();\n        } catch(err) {','            animate();\n            window.__studioStartupReady?.();\n        } catch(err) {\n            window.__studioStartupError?.(err.message);');
+      const html=readyTemplate.replace('__AVIAN_MESH_LIBRARY__',()=>JSON.stringify({...result.assets,...human.assets,heartLab})).replace('__AVIAN_ASSET_SOURCE__',source).replace('__HUMAN_ASSET_SOURCE__',humanSource).replace('__HEART_ASSET_SOURCE__',Object.keys(heartLab).length?'Heart build data loaded':'Detailed procedural wall meshes');
       if(html===template)throw Error('Template marker missing');
-      document.open();document.write(html);document.close();
-    }catch(e){status.textContent='Could not load Anatomy Studio: '+e.message+'. Open the previous standalone version below.';console.error(e);}
+      await mountStudio(html);
+    }catch(e){if(status.isConnected)status.textContent='Could not load Anatomy Studio: '+e.message+'. Open the previous standalone version below.';else if(window.__studioStartupError)window.__studioStartupError(e.message);console.error(e);}
   }
   boot();
 })(typeof globalThis!=='undefined'?globalThis:this);
