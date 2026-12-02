@@ -115,11 +115,31 @@ function integrateJoints(template,code){
  return s;
 }
 
+function integrateBlenderAutomation(template,code){
+ let s=template;
+ const download=/const url=URL\.createObjectURL\(new Blob\(\[JSON\.stringify\((out|data)\)\],\{type:'application\/json'\}\)\),a=document\.createElement\('a'\);a\.href=url;a\.download=([^;]+);document\.body\.appendChild\(a\);a\.click\(\);a\.remove\(\);setTimeout\(\(\)=>URL\.revokeObjectURL\(url\),3000\);/g;
+ let count=0;s=s.replace(download,(_,data,name)=>{count++;return 'queueAtlas('+name+','+data+');';});
+ if(count!==6)throw Error('Blender export integration expected six exporters, got '+count);
+ s=s.replace(/(lid\('(humanAttachmentInfo|humanBoneExportStatus|respHumanExportStatus|digestExportStatus|neuroExportStatus|renalExportStatus|jointExportStatus)'\)\.textContent=)('[^'\n]*(?:Run BUILD_|Run BUILD)[^'\n]*'[^;]*);/g,(all,prefix,field,expr)=>prefix+"autoBlenderState.local?'Export submitted; check Blender build queue.':("+expr+");");
+ // The muscle and skeleton handlers use concatenated messages, so handle these separately.
+ s=s.replace("lid('humanAttachmentInfo').textContent='Exported '+n+' named muscle groups. Run BUILD_MUSCLES_IN_BLENDER.bat. It automatically finds the export in your Downloads folder.';","lid('humanAttachmentInfo').textContent=autoBlenderState.local?'Export submitted; check Blender build queue.':'Exported '+n+' muscle groups. Run BUILD_MUSCLES_IN_BLENDER.bat.';");
+ s=s.replace("lid('humanBoneExportStatus').textContent='Exported '+n+' skeletal groups. Run BUILD_SKELETON_IN_BLENDER.bat.';","lid('humanBoneExportStatus').textContent=autoBlenderState.local?'Export submitted; check Blender build queue.':'Exported '+n+' skeletal groups. Run BUILD_SKELETON_IN_BLENDER.bat.';");
+ const css='<style>#blenderQueueToggle{position:fixed;bottom:12px;left:12px;z-index:110;background:#126560;color:#fff;border:1px solid #69c6b9;border-radius:8px;padding:10px 14px;font-weight:700}#blenderQueuePanel{position:fixed;bottom:62px;left:12px;width:min(390px,92vw);max-height:72vh;overflow:auto;z-index:115;background:#142635;color:#e8f2f5;border:1px solid #537787;border-radius:10px;padding:14px;box-shadow:0 5px 25px #0008;font:13px system-ui}#blenderQueuePanel[hidden],#blenderQueueToggle[hidden]{display:none!important}#blenderQueuePanel button{background:#126560;color:white;border-radius:6px;padding:8px 12px;margin:6px 0}#blenderQueuePanel button:disabled{opacity:.5}#blenderQueuePanel a{color:#9bd8ff;display:inline-block;margin-right:10px;text-decoration:underline}.blender-job{border-top:1px solid #405363;padding:8px 0}.blender-job div{color:#b1c3cb;font-size:12px}#blenderQueueNote{overflow-wrap:anywhere;color:#c6e4e4;margin:6px 0}</style>';
+ s=s.replace('</head>',css+'</head>');
+ const panel='<button id="blenderQueueToggle" hidden type="button">Blender build queue</button><section id="blenderQueuePanel" hidden aria-label="Blender automation"><div style="display:flex;align-items:center;justify-content:space-between"><strong>Automatic Blender builds</strong><button id="blenderQueueClose" type="button">Close</button></div><div id="blenderQueueSummary">Checking local Blender…</div><button id="blenderAllButton" type="button" disabled>Build all 13 models</button><div id="blenderQueueNote"></div><div style="font-size:12px;color:#b1c3cb">Builds run sequentially. Keep the local server open. Outputs are saved in blender_builds, not over your existing files.</div><div id="blenderJobList"></div></section>';
+ s=s.replace('<div id="canvas-container"></div>','<div id="canvas-container"></div>'+panel);
+ s=s.replace('        function buildHbLab(){',()=>code+'\n        function buildHbLab(){');
+ const init='            animate();\n        } catch(err) {';
+ if(!s.includes(init))throw Error('Blender startup anchor missing');
+ s=s.replace(init,'            setupBlenderQueue();\n'+init);
+ return s;
+}
+
   async function boot(){
     const status=document.getElementById('status');
     try{
-      const [baseTemplate,fallback,renalCode,jointCode]=await Promise.all([get('avian_anatomy_studio.template.html','text'),get('mesh_assets.json','json'),get('human-renal-lab.js','text'),get('human-joint-lab.js','text')]);
-      const template=integrateJoints(integrateRenal(baseTemplate,renalCode),jointCode);
+      const [baseTemplate,fallback,renalCode,jointCode,blenderCode]=await Promise.all([get('avian_anatomy_studio.template.html','text'),get('mesh_assets.json','json'),get('human-renal-lab.js','text'),get('human-joint-lab.js','text'),get('blender-browser.js','text')]);
+      const template=integrateBlenderAutomation(integrateJoints(integrateRenal(baseTemplate,renalCode),jointCode),blenderCode);
       let result={assets:fallback,used:[],skipped:Object.keys(fallback)};
       try{result=mergeAssets(fallback,parseGLB(await get('avian_blender_assets.glb','arrayBuffer')));}
       catch(e){console.warn('Blender export unavailable; using original meshes',e);}
