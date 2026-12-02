@@ -191,7 +191,8 @@ function integrateBlenderAutomation(template,code){
       const snakeTemplate=new Function(snakeModule+'\nreturn integrateSnake31;')()(fishTemplate);
       const compareTemplate=new Function(compareModule+'\nreturn integrateCompare31;')()(snakeTemplate);
       const dissectionTemplate=new Function(dissectionModule+'\nreturn integrateDissection32;')()(compareTemplate);
-      const template=new Function(visualModule+'\nreturn integrateVisual33;')()(dissectionTemplate);
+      const visualTemplate=new Function(visualModule+'\nreturn integrateVisual33;')()(dissectionTemplate);
+      const template=visualTemplate.replace('Avian Anatomy Studio V33 |','Avian Anatomy Studio V34 |').replace('<a id="dissect32Direct" href="index.html?view=dissection">Virtual dissection</a>','<a id="dissect32Direct" href="index.html?view=dissection">Virtual dissection</a><a id="learning34Direct" href="learning-lab.html">Learning laboratory</a>').replace('</style>','#learning34Direct{position:fixed;right:16px;top:168px;z-index:106;background:#146c67;color:white;border:1px solid #80d4c7;border-radius:8px;padding:9px 13px;font:700 14px system-ui;text-decoration:none} #fish31Controls:not(.hidden),#snake31Panel:not(.hidden){top:214px!important}body.compare-compact #learning34Direct,body.dissection32 #learning34Direct{display:none!important}@media(max-width:700px){#learning34Direct{right:6px;font-size:12px}}</style>');
       let localAssets={};if(location.protocol==='http:'&&location.hostname==='127.0.0.1'){try{localAssets=await get('/__blender/assets','json');}catch(e){console.info('Local build library unavailable; using bundled assets.');}}
       const localPath=(kind,name)=>{const p=localAssets?.[kind]?.[name];return typeof p==='string'&&p.startsWith('blender_builds/'+kind+'/')&&p.endsWith('/'+name)&&!p.includes('..')?p:null;};
       let localAvianUsed=false,localHumanUsed=false,localHeartUsed=false,localFeathers=false;
