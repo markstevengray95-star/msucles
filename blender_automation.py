@@ -8,6 +8,7 @@ import subprocess
 import threading
 import time
 import uuid
+from joint_atlas_generator import generate_joint
 
 # Only repository-owned scripts and fixed filenames may be executed or written.
 ATLAS = {
@@ -64,7 +65,7 @@ class BuildQueue:
 
     def snapshot(self):
         with self.lock:
-            return {"available": bool(self.executable), "jobs": [dict(j) for j in self.jobs.values()], "models": [{"kind": k, "saved": k in BASE or (not k.startswith("joint_") and (self.root / (ATLAS[k][1] + ".json")).is_file())} for k in (*BASE, *ATLAS)]}
+            return {"available": bool(self.executable), "jobs": [dict(j) for j in self.jobs.values()], "models": [{"kind": k, "saved": k in BASE or k.startswith("joint_") or (self.root / (ATLAS[k][1] + ".json")).is_file()} for k in (*BASE, *ATLAS)]}
 
     def submit(self, kind, atlas=None):
         if not self.executable:
@@ -72,7 +73,9 @@ class BuildQueue:
         if kind not in ATLAS and kind not in BASE:
             raise ValueError("Unknown build type.")
         if kind in ATLAS:
-            if atlas is None and not kind.startswith("joint_"):
+            if atlas is None and kind.startswith("joint_"):
+                atlas = generate_joint(kind[6:])
+            if atlas is None:
                 source = self.root / (ATLAS[kind][1] + ".json")
                 if not source.is_file():
                     raise ValueError("No saved atlas. Export a fresh model from the studio.")
