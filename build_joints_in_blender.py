@@ -42,7 +42,7 @@ for item in data['muscles']:
         vertices=[(p[j],-p[j+2],p[j+1]) for j in range(0,len(p),3)]
         faces=[tuple(idx[j:j+3]) for j in range(0,len(idx),3)]
         me=bpy.data.meshes.new(item['id']+'_'+str(i));me.from_pydata(vertices,[],faces);me.update()
-        ob=bpy.data.objects.new(item['name']+' '+'mesh'+' '+str(i+1),me);c.objects.link(ob);ob['structure_id']=item['id'];ob['depth']=item['depth']
+        ob=bpy.data.objects.new(part.get('name',item['name']+' mesh '+str(i+1)),me);c.objects.link(ob);ob['structure_id']=item['id'];ob['depth']=item['depth']
         me.materials.append(color_material(part.get('color',0xffffff)))
         layer=me.uv_layers.new(name='UVMap')
         for loop in me.loops:
