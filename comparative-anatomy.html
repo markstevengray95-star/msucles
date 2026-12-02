@@ -19,7 +19,8 @@ const data={
 const systems={skeleton:'Skeleton',muscles:'Muscles & movement',respiration:'Gas exchange',circulation:'Circulation'};
 let pair=['human','bird'],topic='respiration',loaded=false;
 const $=id=>document.getElementById(id),names=Object.keys(data);
-const svg=(body)=>'<svg viewBox="0 0 360 220" role="img" aria-label="Schematic anatomical comparison"><defs><marker id="arrowX" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="context-stroke"/></marker></defs>'+body+'</svg>';
+let diagramSerial=0;
+const svg=(body)=>('<svg viewBox="0 0 360 220" role="img" aria-label="Schematic anatomical comparison"><defs><marker id="arrowX" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="context-stroke"/></marker></defs>'+body+'</svg>').replaceAll('arrowX','arrow'+(++diagramSerial));
 const label=(x,y,t)=>'<text x="'+x+'" y="'+y+'" fill="#d9e8ef" font-size="12" text-anchor="middle">'+t+'</text>';
 const line=(x1,y1,x2,y2,c,w=3)=>'<path d="M'+x1+' '+y1+'L'+x2+' '+y2+'" stroke="'+c+'" stroke-width="'+w+'" fill="none" stroke-linecap="round"/>';
 const ell=(x,y,rx,ry,c)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+c+'"/>';
