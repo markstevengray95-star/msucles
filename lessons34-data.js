@@ -5,7 +5,7 @@ window.ANATOMY_LESSONS=[
     "title": "Heart and double circulation",
     "level": "GCSE",
     "ref": "4.2.2.2",
-    "view": "human&system=circulation",
+    "view": "heart",
     "goal": "Trace the route of blood and explain the functions of the four chambers.",
     "teach": [
       "The right side pumps blood to the lungs. The left side pumps blood to the rest of the body.",
@@ -286,7 +286,7 @@ window.ANATOMY_LESSONS=[
     "id": "kidneys",
     "title": "Kidneys and water balance",
     "level": "GCSE",
-    "ref": "4.5.3.3 (separate Biology; HT detail)",
+    "ref": "4.5.3.3 (Biology only; ADH higher tier)",
     "view": "kidneys",
     "goal": "Explain filtration, selective reabsorption and water balance.",
     "teach": [
@@ -399,7 +399,7 @@ window.ANATOMY_LESSONS=[
     "title": "Cardiac cycle and pressure",
     "level": "A-level",
     "ref": "3.3.4.1",
-    "view": "human&system=circulation",
+    "view": "heart",
     "goal": "Explain valve movement and the cardiac cycle using pressure differences.",
     "teach": [
       "Atrial systole helps fill ventricles. Ventricular systole raises ventricular pressure and ejects blood. During diastole chambers relax and fill.",
