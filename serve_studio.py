@@ -68,6 +68,8 @@ url = f"http://127.0.0.1:{server.server_port}/index.html"
 view = os.environ.get("ANATOMY_START_VIEW")
 if view == "blender":
     url = f"http://127.0.0.1:{server.server_port}/blender-builds.html"
+elif view == "learning":
+    url = f"http://127.0.0.1:{server.server_port}/learning-lab.html"
 elif view == "compare":
     url = f"http://127.0.0.1:{server.server_port}/comparative-anatomy.html"
 elif view in {"lungs", "digestive", "nervous", "kidneys", "joints", "fish", "snake", "dissection"}:
