@@ -7,9 +7,12 @@ import threading
 import webbrowser
 import json
 import secrets
-from blender_automation import BuildQueue, MAX_BYTES
+import sys
 
 root = Path(__file__).resolve().parent
+# Blender --python does not always add the script directory to sys.path.
+sys.path.insert(0, str(root))
+from blender_automation import BuildQueue, MAX_BYTES
 builds = BuildQueue(root)
 token = secrets.token_urlsafe(32)
 
