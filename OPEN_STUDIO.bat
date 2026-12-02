@@ -2,7 +2,7 @@
 setlocal
 title Avian Anatomy Studio
 cd /d "%~dp0"
-echo Starting Anatomy Studio V30.3...
+echo Starting Anatomy Studio V31A...
 if /i "%~1"=="lungs" set "ANATOMY_START_VIEW=lungs"
 if /i "%~1"=="digestive" set "ANATOMY_START_VIEW=digestive"
 if /i "%~1"=="nervous" set "ANATOMY_START_VIEW=nervous"
