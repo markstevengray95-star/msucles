@@ -12,6 +12,7 @@ import json
 import os
 import shutil
 import struct
+import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parent
@@ -114,7 +115,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--kind", choices=list(MODELS), action="append")
     parser.add_argument("--yes", action="store_true", help="Stage without interactive confirmation")
-    args = parser.parse_args()
+    # Blender supplies its own command-line flags before the -- separator.
+    argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
+    args = parser.parse_args(argv)
     kinds = args.kind or list(MODELS)
     print("Only completed GLB model exports will be staged, NOT Blender source, logs or JSON atlases.")
     if not args.yes and input("Stage selected models for public hosting? [y/N] ").strip().lower() != "y":
