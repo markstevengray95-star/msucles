@@ -33,6 +33,10 @@ class StudioHandler(SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
+        if self.path == "/__blender/gallery":
+            if not self.local_host():
+                return self.respond(403, {"error": "Local studio only."})
+            return self.respond(200, builds.gallery())
         if self.path == "/__blender/assets":
             if not self.local_host():
                 return self.respond(403, {"error": "Local studio only."})
