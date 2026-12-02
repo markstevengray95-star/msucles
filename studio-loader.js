@@ -188,21 +188,24 @@ function integrateBlenderAutomation(template,code){
       const fallback=new Function(featherModule+'\nreturn improvedAvianFeathers;')()(baseFallback);
       const normalize=text=>text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
       const template=integrateAvian31(integrateBlenderAutomation(integrateJoints(integrateRenal(normalize(baseTemplate),normalize(renalCode)),normalize(jointCode)),normalize(blenderCode)));
+      let localAssets={};if(location.protocol==='http:'&&location.hostname==='127.0.0.1'){try{localAssets=await get('/__blender/assets','json');}catch(e){console.info('Local build library unavailable; using bundled assets.');}}
+      const localPath=(kind,name)=>{const p=localAssets?.[kind]?.[name];return typeof p==='string'&&p.startsWith('blender_builds/'+kind+'/')&&p.endsWith('/'+name)&&!p.includes('..')?p:null;};
+      let localAvianUsed=false,localHumanUsed=false,localHeartUsed=false,localFeathers=false;
       let result={assets:fallback,used:[],skipped:Object.keys(fallback)};
-      try{const exported=parseGLB(await get('avian_blender_assets.glb','arrayBuffer'));for(const k of ['feather_0','feather_1','feather_2'])delete exported[k];result=mergeAssets(fallback,exported);}
+      try{const path=localPath('avian','avian_blender_assets.glb');let exported;try{exported=parseGLB(await get(path||'avian_blender_assets.glb','arrayBuffer'));localAvianUsed=!!path;}catch(e){exported=parseGLB(await get('avian_blender_assets.glb','arrayBuffer'));}const keys=['feather_0','feather_1','feather_2'];let fresh=false;if(localAvianUsed){try{const generated=await get(localPath('avian','mesh_assets.json'),'json');fresh=keys.every(k=>generated[k]?.position?.length===fallback[k].position.length&&[301,1001,3001].every(i=>Math.abs(generated[k].position[i]-fallback[k].position[i])<.00001));}catch(e){}}if(!fresh)for(const k of keys)delete exported[k];result=mergeAssets(fallback,exported);localFeathers=fresh&&keys.every(k=>result.used.includes(k));}
       catch(e){console.warn('Blender export unavailable; using original meshes',e);}
-      const source='V31A enhanced feathers · '+(result.used.length?'Blender GLB: '+result.used.length+' other meshes':'built-in bone and muscle meshes');
+      const source=(localFeathers?'V31A local Blender feathers':'V31A enhanced procedural feathers')+' · '+(result.used.length?(localAvianUsed?'Local Blender GLB: ':'Bundled Blender GLB: ')+result.used.length+' compatible meshes':'built-in bone and muscle meshes');
       let human={assets:{},used:[],skipped:[]};
       try{
         const base=await get('human_mesh_assets.json','json');
         human={assets:base,used:[],skipped:Object.keys(base)};
-        try{human=mergeAssets(base,parseGLB(await get('human_blender_assets.glb','arrayBuffer')));}
+        try{const path=localPath('human','human_blender_assets.glb');let exported;try{exported=parseGLB(await get(path||'human_blender_assets.glb','arrayBuffer'));localHumanUsed=!!path;}catch(e){exported=parseGLB(await get('human_blender_assets.glb','arrayBuffer'));}human=mergeAssets(base,exported);}
         catch(e){console.info('Using bundled human mesh library; optional Blender export not present or invalid.');}
       }catch(e){console.warn('Human mesh library unavailable; using built-in atlas geometry',e);}
-      const humanSource=human.used.length?'Human Blender GLB: '+human.used.length+'/'+Object.keys(human.assets).length+' meshes':Object.keys(human.assets).length?'Bundled shaped human meshes: '+Object.keys(human.assets).length:'Built-in human geometry';
-      let heartLab={};try{const a=await get('heart_lab_meshes.json','json');if(a&&typeof a==='object'&&!Array.isArray(a))heartLab=a;}catch(e){console.info('Optional Blender heart build not available; using detailed procedural walls.');}
+      const humanSource=human.used.length?(localHumanUsed?'Local human Blender GLB: ':'Human Blender GLB: ')+human.used.length+'/'+Object.keys(human.assets).length+' meshes':Object.keys(human.assets).length?'Bundled shaped human meshes: '+Object.keys(human.assets).length:'Built-in human geometry';
+      let heartLab={};try{const path=localPath('heart','heart_lab_meshes.json');let a;try{a=await get(path||'heart_lab_meshes.json','json');localHeartUsed=!!path;}catch(e){a=await get('heart_lab_meshes.json','json');}if(a&&typeof a==='object'&&!Array.isArray(a))heartLab=a;}catch(e){console.info('Optional Blender heart build not available; using detailed procedural walls.');}
       const readyTemplate=template.replace(/(\banimate\(\);)(\s*\}\s*catch\s*\(\s*err\s*\)\s*\{)/,(_,run,handler)=>run+'\n            window.__studioStartupReady?.();'+handler+'\n            window.__studioStartupError?.(err.message);');
-      const html=readyTemplate.replace('__AVIAN_MESH_LIBRARY__',()=>JSON.stringify({...result.assets,...human.assets,heartLab})).replace('__AVIAN_ASSET_SOURCE__',source).replace('__HUMAN_ASSET_SOURCE__',humanSource).replace('__HEART_ASSET_SOURCE__',Object.keys(heartLab).length?'Heart build data loaded':'Detailed procedural wall meshes');
+      const html=readyTemplate.replace('__AVIAN_MESH_LIBRARY__',()=>JSON.stringify({...result.assets,...human.assets,heartLab})).replace('__AVIAN_ASSET_SOURCE__',source).replace('__HUMAN_ASSET_SOURCE__',humanSource).replace('__HEART_ASSET_SOURCE__',Object.keys(heartLab).length?(localHeartUsed?'Local Blender heart build loaded':'Heart build data loaded'):'Detailed procedural wall meshes');
       if(html===template)throw Error('Template marker missing');
       await mountStudio(html);
     }catch(e){if(status.isConnected)status.textContent='Could not load Anatomy Studio: '+e.message+'. Open the previous standalone version below.';else if(window.__studioStartupError)window.__studioStartupError(e.message);console.error(e);}
