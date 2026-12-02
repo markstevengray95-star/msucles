@@ -36,7 +36,7 @@ def find_blender():
         return found
     for env in ("ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA"):
         base = Path(os.environ.get(env, "")) / "Blender Foundation"
-        if base.is_dir():
+        if os.environ.get(env) and base.is_dir():
             matches = sorted(base.glob("Blender*/blender.exe"), reverse=True)
             if matches:
                 return str(matches[0])
@@ -74,7 +74,7 @@ class BuildQueue:
         if kind in ATLAS:
             if not isinstance(atlas, dict) or atlas.get("schema") != 1 or not isinstance(atlas.get("muscles"), list) or not atlas["muscles"]:
                 raise ValueError("Missing or invalid atlas export.")
-            if kind.startswith("joint_") and (len(atlas["muscles"]) != 1 or atlas["muscles"][0].get("id") != kind[6:]):
+            if kind.startswith("joint_") and (len(atlas["muscles"]) != 1 or not isinstance(atlas["muscles"][0], dict) or atlas["muscles"][0].get("id") != kind[6:]):
                 raise ValueError("Joint export does not match selected model.")
         elif atlas is not None:
             raise ValueError("Base builds do not accept atlas data.")
