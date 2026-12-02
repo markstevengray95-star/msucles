@@ -129,9 +129,11 @@ function integrateBlenderAutomation(template,code){
  const panel='<button id="blenderQueueToggle" hidden type="button">Blender build queue</button><section id="blenderQueuePanel" hidden aria-label="Blender automation"><div style="display:flex;align-items:center;justify-content:space-between"><strong>Automatic Blender builds</strong><button id="blenderQueueClose" type="button">Close</button></div><div id="blenderQueueSummary">Checking local Blender…</div><button id="blenderAllButton" type="button" disabled>Build all 13 models</button><div id="blenderQueueNote"></div><div style="font-size:12px;color:#b1c3cb">Builds run sequentially. Keep the local server open. Outputs are saved in blender_builds, not over your existing files.</div><div id="blenderJobList"></div></section>';
  s=s.replace('<div id="canvas-container"></div>','<div id="canvas-container"></div>'+panel);
  s=s.replace('        function buildHbLab(){',()=>code+'\n        function buildHbLab(){');
- const init='            animate();\n        } catch(err) {';
- if(!s.includes(init))throw Error('Blender startup anchor missing');
- s=s.replace(init,'            setupBlenderQueue();\n'+init);
+ // Install the optional queue independently of the studio's initial animation.
+ // Windows Git checkouts can use CRLF, and indentation can differ across versions.
+ const end=/<\/script>\s*<\/body>\s*<\/html>\s*$/i;
+ if(end.test(s))s=s.replace(end,()=>"\ntry { setupBlenderQueue(); } catch(e) { console.warn('Blender panel unavailable',e); }\n</script>\n</body>\n</html>");
+ else console.warn('Blender panel startup hook skipped; main studio remains available.');
  return s;
 }
 
@@ -166,7 +168,8 @@ function integrateBlenderAutomation(template,code){
     const status=document.getElementById('status');
     try{
       const [baseTemplate,fallback,renalCode,jointCode,blenderCode]=await Promise.all([get('avian_anatomy_studio.template.html','text'),get('mesh_assets.json','json'),get('human-renal-lab.js','text'),get('human-joint-lab.js','text'),get('blender-browser.js','text')]);
-      const template=integrateBlenderAutomation(integrateJoints(integrateRenal(baseTemplate,renalCode),jointCode),blenderCode);
+      const normalize=text=>text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
+      const template=integrateBlenderAutomation(integrateJoints(integrateRenal(normalize(baseTemplate),normalize(renalCode)),normalize(jointCode)),normalize(blenderCode));
       let result={assets:fallback,used:[],skipped:Object.keys(fallback)};
       try{result=mergeAssets(fallback,parseGLB(await get('avian_blender_assets.glb','arrayBuffer')));}
       catch(e){console.warn('Blender export unavailable; using original meshes',e);}
@@ -180,7 +183,7 @@ function integrateBlenderAutomation(template,code){
       }catch(e){console.warn('Human mesh library unavailable; using built-in atlas geometry',e);}
       const humanSource=human.used.length?'Human Blender GLB: '+human.used.length+'/'+Object.keys(human.assets).length+' meshes':Object.keys(human.assets).length?'Bundled shaped human meshes: '+Object.keys(human.assets).length:'Built-in human geometry';
       let heartLab={};try{const a=await get('heart_lab_meshes.json','json');if(a&&typeof a==='object'&&!Array.isArray(a))heartLab=a;}catch(e){console.info('Optional Blender heart build not available; using detailed procedural walls.');}
-      const readyTemplate=template.replace('            animate();\n        } catch(err) {','            animate();\n            window.__studioStartupReady?.();\n        } catch(err) {\n            window.__studioStartupError?.(err.message);');
+      const readyTemplate=template.replace(/(\banimate\(\);)(\s*\}\s*catch\s*\(\s*err\s*\)\s*\{)/,(_,run,handler)=>run+'\n            window.__studioStartupReady?.();'+handler+'\n            window.__studioStartupError?.(err.message);');
       const html=readyTemplate.replace('__AVIAN_MESH_LIBRARY__',()=>JSON.stringify({...result.assets,...human.assets,heartLab})).replace('__AVIAN_ASSET_SOURCE__',source).replace('__HUMAN_ASSET_SOURCE__',humanSource).replace('__HEART_ASSET_SOURCE__',Object.keys(heartLab).length?'Heart build data loaded':'Detailed procedural wall meshes');
       if(html===template)throw Error('Template marker missing');
       await mountStudio(html);
