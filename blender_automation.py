@@ -64,7 +64,7 @@ class BuildQueue:
 
     def snapshot(self):
         with self.lock:
-            return {"available": bool(self.executable), "jobs": [dict(j) for j in self.jobs.values()]}
+            return {"available": bool(self.executable), "jobs": [dict(j) for j in self.jobs.values()], "models": [{"kind": k, "saved": k in BASE or (not k.startswith("joint_") and (self.root / (ATLAS[k][1] + ".json")).is_file())} for k in (*BASE, *ATLAS)]}
 
     def submit(self, kind, atlas=None):
         if not self.executable:
@@ -72,6 +72,13 @@ class BuildQueue:
         if kind not in ATLAS and kind not in BASE:
             raise ValueError("Unknown build type.")
         if kind in ATLAS:
+            if atlas is None and not kind.startswith("joint_"):
+                source = self.root / (ATLAS[kind][1] + ".json")
+                if not source.is_file():
+                    raise ValueError("No saved atlas. Export a fresh model from the studio.")
+                if source.stat().st_size > MAX_BYTES:
+                    raise ValueError("Saved atlas exceeds size limit.")
+                atlas = json.loads(source.read_text(encoding="utf-8"))
             if not isinstance(atlas, dict) or atlas.get("schema") != 1 or not isinstance(atlas.get("muscles"), list) or not atlas["muscles"]:
                 raise ValueError("Missing or invalid atlas export.")
             if kind.startswith("joint_") and (len(atlas["muscles"]) != 1 or not isinstance(atlas["muscles"][0], dict) or atlas["muscles"][0].get("id") != kind[6:]):
