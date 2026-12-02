@@ -98,6 +98,26 @@ class BuildQueue:
             result[kind] = {name: (folder / name).relative_to(self.root).as_posix() for name in names if (folder / name).is_file()}
         return result
 
+    def gallery(self):
+        """Only fixed-name completed GLB outputs may be shown by the local gallery."""
+        from stage_blender_models import MODELS, validate_glb
+        with self.lock:
+            completed = [dict(j) for j in self.jobs.values() if j["state"] == "complete"]
+        models = {}
+        for job in sorted(completed, key=lambda j: j["id"], reverse=True):
+            kind = job["kind"]
+            if kind not in MODELS or kind in models:
+                continue
+            path = self.root / job["folder"] / MODELS[kind]
+            try:
+                if path.is_symlink() or not path.resolve().is_relative_to(self.output.resolve()):
+                    continue
+                validate_glb(path)
+            except (OSError, ValueError):
+                continue
+            models[kind] = {"file": path.relative_to(self.root).as_posix(), "source": "Latest completed local Blender build"}
+        return {"models": models}
+
     def snapshot(self):
         with self.lock:
             return {"available": bool(self.executable), "jobs": [dict(j) for j in self.jobs.values()], "models": [{"kind": k, "saved": k in BASE or k.startswith("joint_") or (self.root / (ATLAS[k][1] + ".json")).is_file()} for k in (*BASE, *ATLAS)]}
