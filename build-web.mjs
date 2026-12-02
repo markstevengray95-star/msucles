@@ -18,6 +18,8 @@ const files=[
   "compare31-integration.js",
   "dissection32-integration.js",
   "visual33-integration.js",
+  "classroom35-integration.js",
+  "audit36-integration.js",
   "comparative-anatomy.html",
   "learning-lab.html",
   "lessons34-data.js",
