@@ -70,7 +70,7 @@ if view == "blender":
     url = f"http://127.0.0.1:{server.server_port}/blender-builds.html"
 elif view == "compare":
     url = f"http://127.0.0.1:{server.server_port}/comparative-anatomy.html"
-elif view in {"lungs", "digestive", "nervous", "kidneys", "joints", "fish", "snake"}:
+elif view in {"lungs", "digestive", "nervous", "kidneys", "joints", "fish", "snake", "dissection"}:
     url += "?view=" + view
 print("Avian Anatomy Studio:", url, flush=True)
 print("If no browser opens, copy the address above into Chrome or Edge.", flush=True)
