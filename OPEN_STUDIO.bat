@@ -2,7 +2,7 @@
 setlocal
 title Avian Anatomy Studio
 cd /d "%~dp0"
-echo Starting Anatomy Studio V31C...
+echo Starting Anatomy Studio V31D...
 if /i "%~1"=="lungs" set "ANATOMY_START_VIEW=lungs"
 if /i "%~1"=="digestive" set "ANATOMY_START_VIEW=digestive"
 if /i "%~1"=="nervous" set "ANATOMY_START_VIEW=nervous"
@@ -11,6 +11,7 @@ if /i "%~1"=="joints" set "ANATOMY_START_VIEW=joints"
 if /i "%~1"=="blender" set "ANATOMY_START_VIEW=blender"
 if /i "%~1"=="fish" set "ANATOMY_START_VIEW=fish"
 if /i "%~1"=="snake" set "ANATOMY_START_VIEW=snake"
+if /i "%~1"=="compare" set "ANATOMY_START_VIEW=compare"
 echo.
 if not exist "%~dp0index.html" goto missing
 if not exist "%~dp0serve_studio.py" goto missing
