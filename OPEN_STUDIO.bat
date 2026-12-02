@@ -2,10 +2,11 @@
 setlocal
 title Avian Anatomy Studio
 cd /d "%~dp0"
-echo Starting Anatomy Studio V28...
+echo Starting Anatomy Studio V29...
 if /i "%~1"=="lungs" set "ANATOMY_START_VIEW=lungs"
 if /i "%~1"=="digestive" set "ANATOMY_START_VIEW=digestive"
 if /i "%~1"=="nervous" set "ANATOMY_START_VIEW=nervous"
+if /i "%~1"=="kidneys" set "ANATOMY_START_VIEW=kidneys"
 echo.
 if not exist "%~dp0index.html" goto missing
 if not exist "%~dp0serve_studio.py" goto missing
@@ -41,7 +42,7 @@ goto fallback
 if not errorlevel 1 goto done
 echo The local server stopped with an error.
 :fallback
-echo The latest studio could not start. The old standalone does not include V28.
+echo The latest studio could not start. The old standalone does not include V29.
 echo Please check Python or Blender is installed and pull the latest repository files.
 
 :done
