@@ -184,10 +184,10 @@ function integrateBlenderAutomation(template,code){
   async function boot(){
     const status=document.getElementById('status');
     try{
-      const [baseTemplate,baseFallback,renalCode,jointCode,blenderCode,featherModule]=await Promise.all([get('avian_anatomy_studio.template.html','text'),get('mesh_assets.json','json'),get('human-renal-lab.js','text'),get('human-joint-lab.js','text'),get('blender-browser.js','text'),get('avian-feather-assets.js','text')]);
+      const [baseTemplate,baseFallback,renalCode,jointCode,blenderCode,featherModule,fishModule]=await Promise.all([get('avian_anatomy_studio.template.html','text'),get('mesh_assets.json','json'),get('human-renal-lab.js','text'),get('human-joint-lab.js','text'),get('blender-browser.js','text'),get('avian-feather-assets.js','text'),get('fish31-integration.js','text')]);
       const fallback=new Function(featherModule+'\nreturn improvedAvianFeathers;')()(baseFallback);
       const normalize=text=>text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
-      const template=integrateAvian31(integrateBlenderAutomation(integrateJoints(integrateRenal(normalize(baseTemplate),normalize(renalCode)),normalize(jointCode)),normalize(blenderCode)));
+      const template=new Function(fishModule+'\nreturn integrateFish31;')()(integrateAvian31(integrateBlenderAutomation(integrateJoints(integrateRenal(normalize(baseTemplate),normalize(renalCode)),normalize(jointCode)),normalize(blenderCode))));
       let localAssets={};if(location.protocol==='http:'&&location.hostname==='127.0.0.1'){try{localAssets=await get('/__blender/assets','json');}catch(e){console.info('Local build library unavailable; using bundled assets.');}}
       const localPath=(kind,name)=>{const p=localAssets?.[kind]?.[name];return typeof p==='string'&&p.startsWith('blender_builds/'+kind+'/')&&p.endsWith('/'+name)&&!p.includes('..')?p:null;};
       let localAvianUsed=false,localHumanUsed=false,localHeartUsed=false,localFeathers=false;
