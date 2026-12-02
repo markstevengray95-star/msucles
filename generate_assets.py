@@ -19,21 +19,25 @@ def mesh_grid(n,k,fn,closed=False):
 def linear(x): return x/12.92 if x<=.04045 else ((x+.055)/1.055)**2.4
 
 def feather(layer):
+    # Representative broad-winged bird: primaries have narrow leading vanes,
+    # secondaries broader rounded ends; coverts are shorter and more symmetric.
     def f(t,b):
-        v=b*2-1; env=max(.0002,sin(pi*t))**.56*(1-.14*t)
-        # Curved, unequal vanes, taper toward tip and minute edge scallops.
-        side=.69 if v<0 else 1.24
-        scallop=1-.035*(abs(v)**6)*(0.5+.5*sin(t*185))
-        y=v*env*side*scallop+.09*sin(pi*t)*t
-        z=.16*(1-v*v)*sin(pi*t)-.20*t*t+.015*sin(t*135-11*abs(v))*abs(v)**1.5
-        # Pigment gradation and oblique barb bands.
-        barb=.035*sin(t*390-24*abs(v))+.021*sin(t*185-9*abs(v))
-        band=.07*sin(t*23+layer*1.7)+.032*sin(t*62+layer)
-        shade=max(.15,min(.95,.73-.19*t-.17*abs(v)+barb+band))
-        base=[.68,.57,.45] if layer!=2 else [.78,.69,.56]
-        col=tuple(linear(min(.99,x*shade+.13)) for x in base)
+        v=b*2-1; a=abs(v)
+        power=(.58,.50,.66)[layer]
+        env=max(.00015,sin(pi*t))**power*(1-(.12,.22,.04)[layer]*t)
+        side=((.80,1.14),(.53,1.36),(.88,1.04))[layer][v>=0]
+        notch=1-(.075 if layer==1 else .025)*exp(-((t-.81)/.085)**2)*max(0,-v)**5
+        edge=1-.024*a**7*(.5+.5*sin(t*220+layer))
+        centre=.10*sin(pi*t)*t
+        y=v*env*side*notch*edge+centre
+        z=.15*(1-v*v)*sin(pi*t)-.20*t*t+.018*sin(t*180-14*a)*a**1.6
+        barb=.038*sin(t*440-36*a)+.020*sin(t*211-14*a)
+        band=.065*sin(t*24+layer*1.7)+.027*cos(t*64+layer)
+        shade=max(.16,min(.95,.77-.23*t-.16*a+barb+band))
+        base=(.68,.58,.47) if layer!=2 else (.80,.70,.57)
+        col=tuple(linear(min(.99,x*shade+.11)) for x in base)
         return (t,y,z),col
-    return mesh_grid(104,20,f)
+    return mesh_grid(128,24,f)
 
 def bone(style):
     # Unit length; radius scaled separately. Articular ends taper to closed tips.
