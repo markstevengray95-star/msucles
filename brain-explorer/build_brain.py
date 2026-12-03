@@ -32,7 +32,8 @@ def source_files(group, filename):
         finally:
             if temp.exists():
                 temp.unlink()
-    digest = hashlib.file_digest(archive.open("rb"), "sha256").hexdigest()
+    with archive.open("rb") as handle:
+        digest = hashlib.file_digest(handle, "sha256").hexdigest()
     dest = CACHE / group
     dest.mkdir(exist_ok=True)
     files = []
