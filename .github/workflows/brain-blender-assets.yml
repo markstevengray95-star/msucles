@@ -1,0 +1,62 @@
+name: Generate Anatomy Lab Blender assets
+on:
+  push:
+    branches: [brain-explorer-blender]
+    paths:
+      - 'brain-explorer/build_*.py'
+      - 'brain-explorer/upgrade_brain_materials.py'
+      - 'brain-explorer/ci_generate.sh'
+      - '.github/workflows/brain-blender-assets.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: brain-blender-assets-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  generate:
+    if: github.ref == 'refs/heads/brain-explorer-blender'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Blender LTS
+        shell: bash
+        run: |
+          set -euo pipefail
+          v=4.5.16
+          name="blender-$v-linux-x64.tar.xz"
+          base=https://download.blender.org/release/Blender4.5
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 3 "$base/$name" -o "$name"
+          curl --fail --location --retry 3 "$base/blender-$v.sha256" -o blender.sha256
+          grep " $name$" blender.sha256 | sha256sum --check -
+          mkdir -p blender
+          tar -xJf "$name" -C blender --strip-components=1
+          echo "$RUNNER_TEMP/blender" >> "$GITHUB_PATH"
+      - name: Generate changed or missing models
+        run: bash brain-explorer/ci_generate.sh
+      - name: Upload build logs and editable source models
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: blender-build-${{ github.run_id }}
+          path: |
+            brain-explorer/ci-logs/
+            brain-explorer/generated/**/*.blend
+            brain-explorer/generated/**/*.json
+            brain-explorer/generated/**/ATTRIBUTION.txt
+          retention-days: 7
+          if-no-files-found: warn
+      - name: Publish validated GLB assets to development branch
+        run: |
+          set -euo pipefail
+          git add brain-explorer/web-assets
+          if git diff --cached --quiet; then
+            echo "No asset changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Build validated Anatomy Lab web models [skip ci]"
+          git push origin HEAD:brain-explorer-blender
