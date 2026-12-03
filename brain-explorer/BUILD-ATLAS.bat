@@ -21,21 +21,24 @@ if not exist "%BLENDER%" (
   exit /b 1
 )
 echo Using "%BLENDER%"
+echo Atlas output: "%~dp0generated\atlas"
 echo First run downloads the original MRI meshes. Internet is required.
 echo Build output will be displayed here and saved in build-atlas.log.
 set "BRAIN_ATLAS=1"
 set "BRAIN_BLENDER=%BLENDER%"
-set "BRAIN_SCRIPT=%~dp0build_brain.py"
+set "BRAIN_SCRIPT=%~dp0build_atlas.py"
 set "BRAIN_LOG=%~dp0build-atlas.log"
 powershell -NoProfile -Command "& $env:BRAIN_BLENDER --background --factory-startup --python-exit-code 1 --python $env:BRAIN_SCRIPT 2>&1 | Tee-Object -FilePath $env:BRAIN_LOG; exit $LASTEXITCODE"
 if errorlevel 1 (
   echo.
-  echo Build failed. Send build-atlas.log to the developer.
+  echo Build failed. Opening the log for troubleshooting.
+  if exist "%~dp0build-atlas.log" start "" notepad.exe "%~dp0build-atlas.log"
   pause
   exit /b 1
 )
 if not exist "%~dp0generated\atlas\brain.glb" (
-  echo Brain model was not exported. Inspect build-atlas.log.
+  echo Brain model was not exported. Opening the log.
+  if exist "%~dp0build-atlas.log" start "" notepad.exe "%~dp0build-atlas.log"
   pause
   exit /b 1
 )
