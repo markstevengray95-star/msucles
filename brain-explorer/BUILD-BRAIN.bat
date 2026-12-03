@@ -26,7 +26,7 @@ echo Build output will be displayed here and saved in build-brain.log.
 set "BRAIN_BLENDER=%BLENDER%"
 set "BRAIN_SCRIPT=%~dp0build_brain.py"
 set "BRAIN_LOG=%~dp0build-brain.log"
-powershell -NoProfile -Command "& $env:BRAIN_BLENDER --background --factory-startup --python-exit-code 1 --python $env:BRAIN_SCRIPT 2^>^&1 | Tee-Object -FilePath $env:BRAIN_LOG; exit $LASTEXITCODE"
+powershell -NoProfile -Command "& $env:BRAIN_BLENDER --background --factory-startup --python-exit-code 1 --python $env:BRAIN_SCRIPT 2>&1 | Tee-Object -FilePath $env:BRAIN_LOG; exit $LASTEXITCODE"
 if errorlevel 1 (
   echo.
   echo Build failed. Send build-brain.log to the developer.
