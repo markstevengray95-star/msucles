@@ -35,3 +35,7 @@ Current phase: asset builder authored; execution and anatomical review pending.
 ## Phase 3 — realistic tissue upgrade
 
 After successfully building brain.blend, double-click UPGRADE-BRAIN.bat. It uses the existing MRI geometry offline and writes separate brain-realistic.blend, brain-realistic.glb and brain-realistic-manifest.json files in generated. Original files are preserved. Open OPEN-BRAIN.html and choose the upgraded GLB. Baked vertex colours must appear in every exported mesh primitive or the script reports an error. The colours are illustrative, not acquired from MRI. No anatomy or vessels are added in this upgrade. Blender execution and visual quality require desktop verification. If the upgrade fails, send upgrade-brain.log.
+
+## Phase 5 — cerebral circulation
+
+Run BUILD-CIRCULATION.bat (no downloads required) and then open OPEN-CIRCULATION.html. Choose generated/circulation/circulation.glb. This separate Blender model is an illustrative reconstruction, not registered to the MRI data. It shows named cerebral arteries, communicating pathways, venous drainage and a magnified parallel capillary bed. The viewer animates biconcave red cells along embedded centerlines, with wall transparency, pause, speed, selection, isolation and optional educational colours. The flow speeds are arbitrary, with no fixed direction assigned to communicating arteries. This is not a continuous haemodynamic simulation. Desktop build and visual testing remain outstanding. If the build fails, send build-circulation.log.
