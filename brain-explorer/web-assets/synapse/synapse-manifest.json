@@ -1,0 +1,14 @@
+{
+  "scope": "Illustrative, not microscopy or molecular scale",
+  "objects": 37,
+  "parts": [
+    "active_zone",
+    "calcium_channel",
+    "mitochondrion",
+    "postsynaptic",
+    "presynaptic",
+    "receptor",
+    "transporter",
+    "vesicle"
+  ]
+}
