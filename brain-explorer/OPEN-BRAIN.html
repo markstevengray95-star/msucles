@@ -50,7 +50,7 @@ const anatomy=[
 function describe(g){
  const label=g.label.toLowerCase().replace(/[^a-z0-9]/g,'');
  if(g.kind==='cortex'&&/^(lh|rh|left|right)(pial)?$|^pial(lh|rh|left|right)$/.test(label))return ['Cerebral hemisphere','The folded outer cerebral surface contains networks for perception, movement and cognition.'];
- const hit=anatomy.find(([keys])=>keys.split('|').some(k=>label.includes(k)));
+ const hit=anatomy.find(([keys])=>keys.split('|').some(k=>label.includes(k))&&!(keys==='hippocampus'&&label.includes('parahippocampal')));
  return hit?[hit[1],hit[2]]:['Unmapped source structure','Anatomical identity has not been mapped from the source label. Inspect the original mesh name.'];
 }
 function refreshDirectory(){
