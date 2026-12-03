@@ -60,8 +60,9 @@ for o in objects:
         t = scalar(o.matrix_world @ v.co) if key != "cavity" else .5
         rgba.extend([low[i] + (high[i]-low[i])*t for i in range(3)] + [1.0])
     attr.data.foreach_set("color", rgba)
-    mesh.color_attributes.active_color = attr
-    mesh.color_attributes.render_color_index = list(mesh.color_attributes).index(attr)
+    index = mesh.color_attributes.find("TissueColour")
+    mesh.color_attributes.active_color_index = index
+    mesh.color_attributes.render_color_index = index
     m = bpy.data.materials.new("Tissue | "+o.name)
     m.use_nodes = True
     m.diffuse_color = tuple((low[i]+high[i])/2 for i in range(3)) + (1,)
