@@ -20,29 +20,36 @@ if not exist "%BLENDER%" (
   pause
   exit /b 1
 )
+echo ATLAS FIX V2 - Direct Blender launcher
 echo Using "%BLENDER%"
-echo Atlas output: "%~dp0generated\atlas"
-echo First run downloads the original MRI meshes. Internet is required.
-echo Build output will be displayed here and saved in build-atlas.log.
+echo Output folder: "%~dp0generated\atlas"
 set "BRAIN_ATLAS=1"
-set "BRAIN_BLENDER=%BLENDER%"
-set "BRAIN_SCRIPT=%~dp0build_atlas.py"
 set "BRAIN_LOG=%~dp0build-atlas.log"
-powershell -NoProfile -Command "& $env:BRAIN_BLENDER --background --factory-startup --python-exit-code 1 --python $env:BRAIN_SCRIPT 2>&1 | Tee-Object -FilePath $env:BRAIN_LOG; exit $LASTEXITCODE"
-if errorlevel 1 (
-  echo.
-  echo Build failed. Opening the log for troubleshooting.
-  if exist "%~dp0build-atlas.log" start "" notepad.exe "%~dp0build-atlas.log"
+if not exist "%~dp0build_atlas.py" (
+  echo Missing build_atlas.py. Pull the latest GitHub updates.
   pause
   exit /b 1
 )
-if not exist "%~dp0generated\atlas\brain.glb" (
-  echo Brain model was not exported. Opening the log.
-  if exist "%~dp0build-atlas.log" start "" notepad.exe "%~dp0build-atlas.log"
-  pause
-  exit /b 1
-)
-echo.
-echo Build complete. Opening generated files folder.
+if exist "%~dp0generated\atlas\BUILD-SUCCESS.txt" del "%~dp0generated\atlas\BUILD-SUCCESS.txt"
+echo Blender is running. Full output is recorded in build-atlas.log.
+"%BLENDER%" --background --factory-startup --python-exit-code 1 --python "%~dp0build_atlas.py" > "%BRAIN_LOG%" 2>&1
+set "BUILD_RESULT=%ERRORLEVEL%"
+echo Blender exit code: %BUILD_RESULT%
+if not "%BUILD_RESULT%"=="0" goto fail
+if not exist "%~dp0generated\atlas\BUILD-SUCCESS.txt" goto fail
+if not exist "%~dp0generated\atlas\brain.glb" goto fail
+if not exist "%~dp0generated\atlas\brain.blend" goto fail
+if not exist "%~dp0generated\atlas\brain-manifest.json" goto fail
+echo SUCCESS - all atlas files are present.
+type "%~dp0generated\atlas\BUILD-SUCCESS.txt"
+dir "%~dp0generated\atlas"
 start "" explorer.exe "%~dp0generated\atlas"
 pause
+exit /b 0
+:fail
+echo BUILD FAILED OR DID NOT PRODUCE ALL REQUIRED FILES.
+echo Log: "%BRAIN_LOG%"
+type "%BRAIN_LOG%"
+start "" notepad.exe "%BRAIN_LOG%"
+pause
+exit /b 1
