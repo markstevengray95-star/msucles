@@ -42,3 +42,5 @@ PY
 build neurons generated/neurons build_neurons.py
 build circulation generated/circulation build_circulation.py
 build atlas generated/atlas build_atlas.py build_brain.py upgrade_brain_materials.py
+
+build synapse generated/synapse build_synapse.py
