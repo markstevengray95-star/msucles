@@ -2,13 +2,14 @@
 import bpy
 import json
 import math
+import os
 import struct
 from pathlib import Path
 from mathutils import Vector
 from mathutils import noise
 
 ROOT = Path(__file__).resolve().parent
-OUT = ROOT / "generated"
+OUT = ROOT / "generated" / ("atlas" if os.environ.get("BRAIN_ATLAS") == "1" else "")
 SOURCE = OUT / "brain.blend"
 if not SOURCE.is_file():
     raise RuntimeError("Missing generated/brain.blend. Run BUILD-BRAIN.bat first.")
@@ -94,9 +95,10 @@ scene["source_credit"] = str(scene.get("source_credit","")) + " Further adaptati
 bpy.ops.wm.save_as_mainfile(filepath=str(OUT / "brain-realistic.blend"))
 for o in objects:
     n = len(o.data.polygons)
-    if n > 120000:
+    budget = 18000 if o.get('source_group') == 'atlas' else 120000
+    if n > budget:
         mod = o.modifiers.new("Web polygon budget", "DECIMATE")
-        mod.ratio = 120000/n
+        mod.ratio = budget/n
 bpy.ops.object.select_all(action="DESELECT")
 for o in objects:
     o.select_set(True)
