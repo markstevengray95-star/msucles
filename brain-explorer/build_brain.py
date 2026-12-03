@@ -9,6 +9,7 @@ import tarfile
 import urllib.request
 from pathlib import Path
 from mathutils import Vector, Matrix
+from mathutils.kdtree import KDTree
 
 ROOT = Path(__file__).resolve().parent
 CACHE = ROOT / ".cache"
@@ -60,7 +61,8 @@ def source_files(group, filename):
 
 def tissue_material(name, rgb, roughness):
     m = bpy.data.materials.new(name)
-    m.use_nodes = True
+    if m.node_tree is None:
+        m.use_nodes = True
     m.diffuse_color = (*rgb, 1)
     p = m.node_tree.nodes.get("Principled BSDF")
     p.inputs["Base Color"].default_value = (*rgb, 1)
@@ -119,17 +121,86 @@ for group, filename in SOURCES.items():
             collection.objects.link(o)
             objects.append(o)
 
+# Read actual source-coordinate vertices, not cached object bounding boxes.
+# Blender can defer updating object bounds after a mesh transform.
+bpy.context.view_layer.update()
 cortex = [o for o in objects if o["source_group"] == "cortex"]
 if len(cortex) < 2:
     raise RuntimeError("Expected separate cortical hemisphere geometry; inspect source archive.")
-corners = [o.matrix_world @ Vector(v) for o in cortex for v in o.bound_box]
-lo = Vector(tuple(min(p[i] for p in corners) for i in range(3)))
-hi = Vector(tuple(max(p[i] for p in corners) for i in range(3)))
+
+def world_vertices(mesh_objects):
+    for obj in mesh_objects:
+        matrix = obj.matrix_world.copy()
+        for vertex in obj.data.vertices:
+            yield matrix @ vertex.co
+
+def vertex_bounds(mesh_objects):
+    lo = Vector((float("inf"),)*3)
+    hi = Vector((float("-inf"),)*3)
+    for p in world_vertices(mesh_objects):
+        for i in range(3):
+            lo[i] = min(lo[i], p[i])
+            hi[i] = max(hi[i], p[i])
+    return lo, hi
+
+lo, hi = vertex_bounds(cortex)
 extent = max(hi - lo)
-if extent <= 0:
+if not (extent > 0):
     raise RuntimeError("Invalid cortical dimensions")
 center = (lo + hi) / 2
-# One transform for every mesh: never centre or scale structures independently.
+registration = None
+
+if ATLAS:
+    atlas_meshes = [o for o in objects if o["source_group"] == "atlas"]
+    if len(atlas_meshes) < 50:
+        raise RuntimeError("Expected at least 50 separately parcellated cortical regions.")
+    print("ATLAS FIX V3: comparing original source coordinates before normalization.", flush=True)
+    amin, amax = vertex_bounds(atlas_meshes)
+    bounds_delta = max((amin-lo).length, (amax-hi).length)/extent
+    print("Full cortex bounds:", tuple(lo), tuple(hi), flush=True)
+    print("Atlas bounds:", tuple(amin), tuple(amax), flush=True)
+    print("Normalized bounds difference:", bounds_delta, flush=True)
+    # Verify each atlas parcel against its own hemisphere's original surface.
+    # Nearest-vertex checks avoid depending on stale Blender bounding boxes.
+    # No mesh is independently rescaled or moved to force a match.
+    registration = {"method": "source-space nearest cortical vertex, per hemisphere",
+                    "bounds_difference_relative": bounds_delta, "regions": []}
+    failures = []
+    for side in ("lh", "rh"):
+        originals = [o for o in cortex if str(o["source_label"]).lower().startswith(side+".")]
+        parcels = [o for o in atlas_meshes if str(o["source_label"]).lower().startswith(side+".")]
+        if not originals or not parcels:
+            raise RuntimeError("Missing named hemisphere: "+side)
+        tree = KDTree(sum(len(o.data.vertices) for o in originals))
+        for index, p in enumerate(world_vertices(originals)):
+            tree.insert(p, index)
+        tree.balance()
+        for o in parcels:
+            stride = max(1, len(o.data.vertices)//1500)
+            mat = o.matrix_world.copy()
+            errors = sorted(tree.find(mat @ o.data.vertices[i].co)[2]/extent
+                            for i in range(0, len(o.data.vertices), stride))
+            if not errors:
+                raise RuntimeError("Empty cortical region: "+o.name)
+            p95 = errors[int(.95*(len(errors)-1))]
+            worst = errors[-1]
+            registration["regions"].append({"id": o.name, "samples":len(errors),
+                                            "p95_relative":p95, "max_relative":worst})
+            if p95 > .01 or worst > .04:
+                failures.append((o.name, p95, worst))
+    if len(registration["regions"]) != len(atlas_meshes):
+        raise RuntimeError("Unrecognised hemisphere labels in atlas.")
+    (OUT / "registration-report.json").write_text(json.dumps(registration, indent=2), encoding="utf-8")
+    if failures:
+        print("Regions failing alignment:", failures, flush=True)
+        raise RuntimeError("Atlas surface registration failed; inspect registration-report.json.")
+    print("Surface alignment passed for", len(atlas_meshes), "atlas regions.", flush=True)
+    # Remove the duplicate full surface after validation; keep all deep structures.
+    for o in cortex:
+        objects.remove(o)
+        bpy.data.objects.remove(o, do_unlink=True)
+
+# Apply exactly the same normalization to all retained meshes.
 transform = Matrix.Scale(1.0 / extent, 4) @ Matrix.Translation(-center)
 for o in objects:
     o.data.transform(transform @ o.matrix_world)
@@ -137,21 +208,8 @@ for o in objects:
     o.data.update()
     if len(o.data.polygons) == 0:
         raise RuntimeError("Missing polygons: " + o.name)
+bpy.context.view_layer.update()
 
-if ATLAS:
-    atlas_meshes = [o for o in objects if o["source_group"] == "atlas"]
-    if len(atlas_meshes) < 50:
-        raise RuntimeError("Expected at least 50 separately parcellated cortical regions.")
-    # Compare atlas extents against full cortex before removing duplicate geometry.
-    points = [o.matrix_world @ Vector(v) for o in atlas_meshes for v in o.bound_box]
-    amin = Vector(tuple(min(p[i] for p in points) for i in range(3)))
-    amax = Vector(tuple(max(p[i] for p in points) for i in range(3)))
-    expected_min, expected_max = (lo-center)/extent, (hi-center)/extent
-    if max((amin-expected_min).length, (amax-expected_max).length) > .08:
-        raise RuntimeError("Atlas bounds differ substantially from full cortex; review coordinate registration.")
-    for o in cortex:
-        objects.remove(o)
-        bpy.data.objects.remove(o, do_unlink=True)
 scene = bpy.context.scene
 scene["source_credit"] = CREDIT
 scene["asset_license"] = LICENSE
@@ -161,6 +219,7 @@ bpy.ops.wm.save_as_mainfile(filepath=str(OUT / "brain.blend"))
 manifest = {
     "schema": 1, "source": CREDIT, "license": LICENSE,
     "atlas": "Desikan-Killiany" if ATLAS else None,
+    "registration": registration,
     "source_sha256": hashes, "scale": "largest cortical dimension = 1 display unit",
     "status": "MRI-derived meshes; labels, alignment and orientation require review before production",
     "structures": [{"id": o.name, "source_label": o["source_label"], "group": o["anatomy_group"],
