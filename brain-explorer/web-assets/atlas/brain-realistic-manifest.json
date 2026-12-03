@@ -1,0 +1,419 @@
+{
+  "source": "brain.blend; Brain for Blender by Anderson Winkler, https://brainder.org/brain-for-blender/",
+  "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "changes": "Baked illustrative vertex colours, PBR tissue materials, web decimation.",
+  "original_geometry_counts": {
+    "internal_3rd-Ventricle": [
+      1282,
+      2560
+    ],
+    "internal_4th-Ventricle": [
+      2476,
+      4952
+    ],
+    "internal_Brain-Stem": [
+      8724,
+      17452
+    ],
+    "internal_CC_Anterior": [
+      542,
+      1080
+    ],
+    "internal_CC_Central": [
+      480,
+      956
+    ],
+    "internal_CC_Mid_Anterior": [
+      596,
+      1188
+    ],
+    "internal_CC_Mid_Posterior": [
+      554,
+      1104
+    ],
+    "internal_CC_Posterior": [
+      718,
+      1432
+    ],
+    "internal_Left-Accumbens-area": [
+      670,
+      1336
+    ],
+    "internal_Left-Amygdala": [
+      1194,
+      2384
+    ],
+    "internal_Left-Caudate": [
+      2870,
+      5736
+    ],
+    "internal_Left-Cerebellum-Cortex": [
+      30422,
+      60940
+    ],
+    "internal_Left-Cerebellum-White-Matter": [
+      11602,
+      23200
+    ],
+    "internal_Left-Hippocampus": [
+      3452,
+      6900
+    ],
+    "internal_Left-Inf-Lat-Vent": [
+      298,
+      588
+    ],
+    "internal_Left-Lateral-Ventricle": [
+      5262,
+      10536
+    ],
+    "internal_Left-Pallidum": [
+      1458,
+      2912
+    ],
+    "internal_Left-Putamen": [
+      3466,
+      6928
+    ],
+    "internal_Left-Thalamus-Proper": [
+      3732,
+      7460
+    ],
+    "internal_Left-VentralDC": [
+      3146,
+      6292
+    ],
+    "internal_Right-Accumbens-area": [
+      824,
+      1644
+    ],
+    "internal_Right-Amygdala": [
+      1128,
+      2252
+    ],
+    "internal_Right-Caudate": [
+      2978,
+      5956
+    ],
+    "internal_Right-Cerebellum-Cortex": [
+      27672,
+      55400
+    ],
+    "internal_Right-Cerebellum-White-Matter": [
+      10624,
+      21260
+    ],
+    "internal_Right-Hippocampus": [
+      3502,
+      7000
+    ],
+    "internal_Right-Inf-Lat-Vent": [
+      404,
+      800
+    ],
+    "internal_Right-Lateral-Ventricle": [
+      4218,
+      8440
+    ],
+    "internal_Right-Pallidum": [
+      1194,
+      2384
+    ],
+    "internal_Right-Putamen": [
+      3172,
+      6340
+    ],
+    "internal_Right-Thalamus-Proper": [
+      3412,
+      6820
+    ],
+    "internal_Right-VentralDC": [
+      3100,
+      6204
+    ],
+    "atlas_lh_pial_DK_bankssts": [
+      3020,
+      4628
+    ],
+    "atlas_lh_pial_DK_caudalanteriorcingulate": [
+      1446,
+      1968
+    ],
+    "atlas_lh_pial_DK_caudalmiddlefrontal": [
+      5308,
+      8876
+    ],
+    "atlas_lh_pial_DK_cuneus": [
+      3258,
+      5115
+    ],
+    "atlas_lh_pial_DK_entorhinal": [
+      1376,
+      1717
+    ],
+    "atlas_lh_pial_DK_frontalpole": [
+      629,
+      813
+    ],
+    "atlas_lh_pial_DK_fusiform": [
+      6581,
+      10880
+    ],
+    "atlas_lh_pial_DK_inferiorparietal": [
+      9481,
+      16555
+    ],
+    "atlas_lh_pial_DK_inferiortemporal": [
+      7137,
+      11793
+    ],
+    "atlas_lh_pial_DK_insula": [
+      4696,
+      7579
+    ],
+    "atlas_lh_pial_DK_isthmuscingulate": [
+      2682,
+      3850
+    ],
+    "atlas_lh_pial_DK_lateraloccipital": [
+      8661,
+      15099
+    ],
+    "atlas_lh_pial_DK_lateralorbitofrontal": [
+      6440,
+      10975
+    ],
+    "atlas_lh_pial_DK_lingual": [
+      6071,
+      10343
+    ],
+    "atlas_lh_pial_DK_medialorbitofrontal": [
+      4419,
+      6749
+    ],
+    "atlas_lh_pial_DK_middletemporal": [
+      7311,
+      11813
+    ],
+    "atlas_lh_pial_DK_paracentral": [
+      3457,
+      5648
+    ],
+    "atlas_lh_pial_DK_parahippocampal": [
+      2396,
+      3545
+    ],
+    "atlas_lh_pial_DK_parsopercularis": [
+      3511,
+      5518
+    ],
+    "atlas_lh_pial_DK_parsorbitalis": [
+      1442,
+      2084
+    ],
+    "atlas_lh_pial_DK_parstriangularis": [
+      2754,
+      4358
+    ],
+    "atlas_lh_pial_DK_pericalcarine": [
+      2949,
+      4455
+    ],
+    "atlas_lh_pial_DK_postcentral": [
+      8633,
+      14572
+    ],
+    "atlas_lh_pial_DK_posteriorcingulate": [
+      2570,
+      3955
+    ],
+    "atlas_lh_pial_DK_precentral": [
+      11107,
+      19006
+    ],
+    "atlas_lh_pial_DK_precuneus": [
+      7431,
+      12582
+    ],
+    "atlas_lh_pial_DK_rostralanteriorcingulate": [
+      2100,
+      3073
+    ],
+    "atlas_lh_pial_DK_rostralmiddlefrontal": [
+      10521,
+      18461
+    ],
+    "atlas_lh_pial_DK_superiorfrontal": [
+      14388,
+      25822
+    ],
+    "atlas_lh_pial_DK_superiorparietal": [
+      9919,
+      16942
+    ],
+    "atlas_lh_pial_DK_superiortemporal": [
+      7700,
+      12810
+    ],
+    "atlas_lh_pial_DK_supramarginal": [
+      8359,
+      14522
+    ],
+    "atlas_lh_pial_DK_temporalpole": [
+      1173,
+      1646
+    ],
+    "atlas_lh_pial_DK_transversetemporal": [
+      1159,
+      1604
+    ],
+    "atlas_lh_pial_DK_unknown": [
+      9539,
+      16614
+    ],
+    "atlas_rh_pial_DK_bankssts": [
+      2211,
+      3334
+    ],
+    "atlas_rh_pial_DK_caudalanteriorcingulate": [
+      2218,
+      3272
+    ],
+    "atlas_rh_pial_DK_caudalmiddlefrontal": [
+      4800,
+      8008
+    ],
+    "atlas_rh_pial_DK_cuneus": [
+      3244,
+      5098
+    ],
+    "atlas_rh_pial_DK_entorhinal": [
+      935,
+      1197
+    ],
+    "atlas_rh_pial_DK_frontalpole": [
+      637,
+      796
+    ],
+    "atlas_rh_pial_DK_fusiform": [
+      6544,
+      10748
+    ],
+    "atlas_rh_pial_DK_inferiorparietal": [
+      11477,
+      20438
+    ],
+    "atlas_rh_pial_DK_inferiortemporal": [
+      7136,
+      11889
+    ],
+    "atlas_rh_pial_DK_insula": [
+      4445,
+      7115
+    ],
+    "atlas_rh_pial_DK_isthmuscingulate": [
+      2410,
+      3452
+    ],
+    "atlas_rh_pial_DK_lateraloccipital": [
+      8024,
+      13758
+    ],
+    "atlas_rh_pial_DK_lateralorbitofrontal": [
+      6348,
+      10619
+    ],
+    "atlas_rh_pial_DK_lingual": [
+      5650,
+      9564
+    ],
+    "atlas_rh_pial_DK_medialorbitofrontal": [
+      4719,
+      7364
+    ],
+    "atlas_rh_pial_DK_middletemporal": [
+      7864,
+      13074
+    ],
+    "atlas_rh_pial_DK_paracentral": [
+      3866,
+      6348
+    ],
+    "atlas_rh_pial_DK_parahippocampal": [
+      1864,
+      2681
+    ],
+    "atlas_rh_pial_DK_parsopercularis": [
+      3175,
+      5032
+    ],
+    "atlas_rh_pial_DK_parsorbitalis": [
+      2183,
+      3269
+    ],
+    "atlas_rh_pial_DK_parstriangularis": [
+      4604,
+      7560
+    ],
+    "atlas_rh_pial_DK_pericalcarine": [
+      2950,
+      4361
+    ],
+    "atlas_rh_pial_DK_postcentral": [
+      8804,
+      14910
+    ],
+    "atlas_rh_pial_DK_posteriorcingulate": [
+      3226,
+      4984
+    ],
+    "atlas_rh_pial_DK_precentral": [
+      9211,
+      15476
+    ],
+    "atlas_rh_pial_DK_precuneus": [
+      8044,
+      13685
+    ],
+    "atlas_rh_pial_DK_rostralanteriorcingulate": [
+      1583,
+      2197
+    ],
+    "atlas_rh_pial_DK_rostralmiddlefrontal": [
+      12275,
+      21466
+    ],
+    "atlas_rh_pial_DK_superiorfrontal": [
+      13511,
+      23990
+    ],
+    "atlas_rh_pial_DK_superiorparietal": [
+      10270,
+      17520
+    ],
+    "atlas_rh_pial_DK_superiortemporal": [
+      7028,
+      11660
+    ],
+    "atlas_rh_pial_DK_supramarginal": [
+      7355,
+      12710
+    ],
+    "atlas_rh_pial_DK_temporalpole": [
+      1078,
+      1428
+    ],
+    "atlas_rh_pial_DK_transversetemporal": [
+      1197,
+      1637
+    ],
+    "atlas_rh_pial_DK_unknown": [
+      9530,
+      16621
+    ]
+  },
+  "web_primitives": 102,
+  "all_primitives_have_vertex_colour": true,
+  "glb_bytes": 24089488,
+  "limitations": "No new anatomy or measured pigmentation; no cerebral vasculature added; source labels and alignment await review."
+}

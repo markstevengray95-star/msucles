@@ -1,0 +1,17 @@
+{
+  "scope": "Illustrative, not to scale or microscopy derived",
+  "types": [
+    "motor",
+    "pyramidal"
+  ],
+  "objects": 239,
+  "parts": [
+    "axon",
+    "dendrite",
+    "glia",
+    "myelin",
+    "nucleus",
+    "soma",
+    "terminal"
+  ]
+}

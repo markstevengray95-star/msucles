@@ -1,0 +1,1073 @@
+{
+  "schema": 1,
+  "source": "Brain for Blender by Anderson Winkler, https://brainder.org/brain-for-blender/ \u2014 CC BY-SA 3.0 Unported. Adapted: imported, uniformly scaled and centred, recoloured, simplified for web.",
+  "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "atlas": "Desikan-Killiany",
+  "registration": {
+    "method": "source-space nearest cortical vertex, per hemisphere",
+    "bounds_difference_relative": 0.0,
+    "regions": [
+      {
+        "id": "atlas_lh_pial_DK_bankssts",
+        "samples": 1510,
+        "p95_relative": 0.0037307345881752796,
+        "max_relative": 0.005802425149391643
+      },
+      {
+        "id": "atlas_lh_pial_DK_caudalanteriorcingulate",
+        "samples": 1446,
+        "p95_relative": 0.014233712508518879,
+        "max_relative": 0.016942291294748512
+      },
+      {
+        "id": "atlas_lh_pial_DK_caudalmiddlefrontal",
+        "samples": 1770,
+        "p95_relative": 0.00239183273620794,
+        "max_relative": 0.006133630230389977
+      },
+      {
+        "id": "atlas_lh_pial_DK_cuneus",
+        "samples": 1629,
+        "p95_relative": 0.0033713247401265124,
+        "max_relative": 0.005427693656726964
+      },
+      {
+        "id": "atlas_lh_pial_DK_entorhinal",
+        "samples": 1376,
+        "p95_relative": 0.0061026700769850955,
+        "max_relative": 0.008802058400142134
+      },
+      {
+        "id": "atlas_lh_pial_DK_frontalpole",
+        "samples": 629,
+        "p95_relative": 0.0053625503785994086,
+        "max_relative": 0.00728426919680933
+      },
+      {
+        "id": "atlas_lh_pial_DK_fusiform",
+        "samples": 1646,
+        "p95_relative": 0.0026934800681779536,
+        "max_relative": 0.009277900759711298
+      },
+      {
+        "id": "atlas_lh_pial_DK_inferiorparietal",
+        "samples": 1581,
+        "p95_relative": 0.0022856816609223584,
+        "max_relative": 0.005524605372311478
+      },
+      {
+        "id": "atlas_lh_pial_DK_inferiortemporal",
+        "samples": 1785,
+        "p95_relative": 0.00305269923690134,
+        "max_relative": 0.00740703723922359
+      },
+      {
+        "id": "atlas_lh_pial_DK_insula",
+        "samples": 1566,
+        "p95_relative": 0.0024625702092492484,
+        "max_relative": 0.004996100467590571
+      },
+      {
+        "id": "atlas_lh_pial_DK_isthmuscingulate",
+        "samples": 2682,
+        "p95_relative": 0.0044270912783052245,
+        "max_relative": 0.009573083571832043
+      },
+      {
+        "id": "atlas_lh_pial_DK_lateraloccipital",
+        "samples": 1733,
+        "p95_relative": 0.0028631797605785524,
+        "max_relative": 0.005136096246847622
+      },
+      {
+        "id": "atlas_lh_pial_DK_lateralorbitofrontal",
+        "samples": 1610,
+        "p95_relative": 0.0026347334855440397,
+        "max_relative": 0.006649919740828661
+      },
+      {
+        "id": "atlas_lh_pial_DK_lingual",
+        "samples": 1518,
+        "p95_relative": 0.002653141576482823,
+        "max_relative": 0.005584042641729699
+      },
+      {
+        "id": "atlas_lh_pial_DK_medialorbitofrontal",
+        "samples": 2210,
+        "p95_relative": 0.004771114636746912,
+        "max_relative": 0.0168845785515819
+      },
+      {
+        "id": "atlas_lh_pial_DK_middletemporal",
+        "samples": 1828,
+        "p95_relative": 0.003362647779281278,
+        "max_relative": 0.0059432460373471255
+      },
+      {
+        "id": "atlas_lh_pial_DK_paracentral",
+        "samples": 1729,
+        "p95_relative": 0.003704448531836493,
+        "max_relative": 0.0064801436364925235
+      },
+      {
+        "id": "atlas_lh_pial_DK_parahippocampal",
+        "samples": 2396,
+        "p95_relative": 0.0044646673733765895,
+        "max_relative": 0.00837992311585272
+      },
+      {
+        "id": "atlas_lh_pial_DK_parsopercularis",
+        "samples": 1756,
+        "p95_relative": 0.0034095619035943276,
+        "max_relative": 0.006042592068951439
+      },
+      {
+        "id": "atlas_lh_pial_DK_parsorbitalis",
+        "samples": 1442,
+        "p95_relative": 0.004432630092091384,
+        "max_relative": 0.007109742933985023
+      },
+      {
+        "id": "atlas_lh_pial_DK_parstriangularis",
+        "samples": 2754,
+        "p95_relative": 0.0029392026261702664,
+        "max_relative": 0.0056240712795210855
+      },
+      {
+        "id": "atlas_lh_pial_DK_pericalcarine",
+        "samples": 2949,
+        "p95_relative": 0.003242522958912419,
+        "max_relative": 0.0058357887736313376
+      },
+      {
+        "id": "atlas_lh_pial_DK_postcentral",
+        "samples": 1727,
+        "p95_relative": 0.002788345486149278,
+        "max_relative": 0.005590172421219154
+      },
+      {
+        "id": "atlas_lh_pial_DK_posteriorcingulate",
+        "samples": 2570,
+        "p95_relative": 0.003715591705426913,
+        "max_relative": 0.00829439572712308
+      },
+      {
+        "id": "atlas_lh_pial_DK_precentral",
+        "samples": 1587,
+        "p95_relative": 0.002623551404958919,
+        "max_relative": 0.0064801436364925235
+      },
+      {
+        "id": "atlas_lh_pial_DK_precuneus",
+        "samples": 1858,
+        "p95_relative": 0.0033112919483299407,
+        "max_relative": 0.006059597580256928
+      },
+      {
+        "id": "atlas_lh_pial_DK_rostralanteriorcingulate",
+        "samples": 2100,
+        "p95_relative": 0.010472417702803166,
+        "max_relative": 0.016846969858758217
+      },
+      {
+        "id": "atlas_lh_pial_DK_rostralmiddlefrontal",
+        "samples": 1503,
+        "p95_relative": 0.0029900481095154366,
+        "max_relative": 0.0066105416560297515
+      },
+      {
+        "id": "atlas_lh_pial_DK_superiorfrontal",
+        "samples": 1599,
+        "p95_relative": 0.002446006520167367,
+        "max_relative": 0.006570032814790255
+      },
+      {
+        "id": "atlas_lh_pial_DK_superiorparietal",
+        "samples": 1654,
+        "p95_relative": 0.003046918568823796,
+        "max_relative": 0.006105483298061397
+      },
+      {
+        "id": "atlas_lh_pial_DK_superiortemporal",
+        "samples": 1540,
+        "p95_relative": 0.003140915764940398,
+        "max_relative": 0.006565450902765658
+      },
+      {
+        "id": "atlas_lh_pial_DK_supramarginal",
+        "samples": 1672,
+        "p95_relative": 0.00265275163025215,
+        "max_relative": 0.005854528976078942
+      },
+      {
+        "id": "atlas_lh_pial_DK_temporalpole",
+        "samples": 1173,
+        "p95_relative": 0.004968807736578082,
+        "max_relative": 0.007618373024169614
+      },
+      {
+        "id": "atlas_lh_pial_DK_transversetemporal",
+        "samples": 1159,
+        "p95_relative": 0.0032697511954472057,
+        "max_relative": 0.004922795833925935
+      },
+      {
+        "id": "atlas_lh_pial_DK_unknown",
+        "samples": 1590,
+        "p95_relative": 0.008516856108445837,
+        "max_relative": 0.016886974661633927
+      },
+      {
+        "id": "atlas_rh_pial_DK_bankssts",
+        "samples": 2211,
+        "p95_relative": 0.003347066754700694,
+        "max_relative": 0.005811666086403308
+      },
+      {
+        "id": "atlas_rh_pial_DK_caudalanteriorcingulate",
+        "samples": 2218,
+        "p95_relative": 0.006621704107860789,
+        "max_relative": 0.010324390959018302
+      },
+      {
+        "id": "atlas_rh_pial_DK_caudalmiddlefrontal",
+        "samples": 1600,
+        "p95_relative": 0.002677409726799149,
+        "max_relative": 0.00682015852293962
+      },
+      {
+        "id": "atlas_rh_pial_DK_cuneus",
+        "samples": 1622,
+        "p95_relative": 0.0036307656941422864,
+        "max_relative": 0.005730472796677963
+      },
+      {
+        "id": "atlas_rh_pial_DK_entorhinal",
+        "samples": 935,
+        "p95_relative": 0.006674609909357779,
+        "max_relative": 0.009435675282979335
+      },
+      {
+        "id": "atlas_rh_pial_DK_frontalpole",
+        "samples": 637,
+        "p95_relative": 0.0054573719823875115,
+        "max_relative": 0.0073864649028903846
+      },
+      {
+        "id": "atlas_rh_pial_DK_fusiform",
+        "samples": 1636,
+        "p95_relative": 0.002686442634068877,
+        "max_relative": 0.008379734539608134
+      },
+      {
+        "id": "atlas_rh_pial_DK_inferiorparietal",
+        "samples": 1640,
+        "p95_relative": 0.0024483631974544983,
+        "max_relative": 0.00631770588207583
+      },
+      {
+        "id": "atlas_rh_pial_DK_inferiortemporal",
+        "samples": 1784,
+        "p95_relative": 0.0025578685113508037,
+        "max_relative": 0.007162535870146034
+      },
+      {
+        "id": "atlas_rh_pial_DK_insula",
+        "samples": 2223,
+        "p95_relative": 0.002305157065364424,
+        "max_relative": 0.005645694805738147
+      },
+      {
+        "id": "atlas_rh_pial_DK_isthmuscingulate",
+        "samples": 2410,
+        "p95_relative": 0.005371267999006673,
+        "max_relative": 0.015157159862854456
+      },
+      {
+        "id": "atlas_rh_pial_DK_lateraloccipital",
+        "samples": 1605,
+        "p95_relative": 0.0023950989959387547,
+        "max_relative": 0.006068835713160866
+      },
+      {
+        "id": "atlas_rh_pial_DK_lateralorbitofrontal",
+        "samples": 1587,
+        "p95_relative": 0.003426009046948839,
+        "max_relative": 0.01011237658000254
+      },
+      {
+        "id": "atlas_rh_pial_DK_lingual",
+        "samples": 1884,
+        "p95_relative": 0.0027583320696154515,
+        "max_relative": 0.0055318445269201075
+      },
+      {
+        "id": "atlas_rh_pial_DK_medialorbitofrontal",
+        "samples": 1573,
+        "p95_relative": 0.005635018866597603,
+        "max_relative": 0.014144153513905907
+      },
+      {
+        "id": "atlas_rh_pial_DK_middletemporal",
+        "samples": 1573,
+        "p95_relative": 0.0028382340677328855,
+        "max_relative": 0.006621121554480672
+      },
+      {
+        "id": "atlas_rh_pial_DK_paracentral",
+        "samples": 1933,
+        "p95_relative": 0.0033465290670441966,
+        "max_relative": 0.005793968311002915
+      },
+      {
+        "id": "atlas_rh_pial_DK_parahippocampal",
+        "samples": 1864,
+        "p95_relative": 0.004582136703728745,
+        "max_relative": 0.006983706002988955
+      },
+      {
+        "id": "atlas_rh_pial_DK_parsopercularis",
+        "samples": 1588,
+        "p95_relative": 0.0029772217702623703,
+        "max_relative": 0.006439388734800054
+      },
+      {
+        "id": "atlas_rh_pial_DK_parsorbitalis",
+        "samples": 2183,
+        "p95_relative": 0.004125568028102095,
+        "max_relative": 0.006939581965863466
+      },
+      {
+        "id": "atlas_rh_pial_DK_parstriangularis",
+        "samples": 1535,
+        "p95_relative": 0.0032979121483144172,
+        "max_relative": 0.006439388734800054
+      },
+      {
+        "id": "atlas_rh_pial_DK_pericalcarine",
+        "samples": 2950,
+        "p95_relative": 0.0036940137459604023,
+        "max_relative": 0.006202506827441492
+      },
+      {
+        "id": "atlas_rh_pial_DK_postcentral",
+        "samples": 1761,
+        "p95_relative": 0.0026326771982970766,
+        "max_relative": 0.005143649812035051
+      },
+      {
+        "id": "atlas_rh_pial_DK_posteriorcingulate",
+        "samples": 1613,
+        "p95_relative": 0.003805001381303466,
+        "max_relative": 0.007554360852996111
+      },
+      {
+        "id": "atlas_rh_pial_DK_precentral",
+        "samples": 1536,
+        "p95_relative": 0.002751381562845887,
+        "max_relative": 0.005793968311002915
+      },
+      {
+        "id": "atlas_rh_pial_DK_precuneus",
+        "samples": 1609,
+        "p95_relative": 0.0034033430936845663,
+        "max_relative": 0.006201432153155429
+      },
+      {
+        "id": "atlas_rh_pial_DK_rostralanteriorcingulate",
+        "samples": 1583,
+        "p95_relative": 0.0033606028837219527,
+        "max_relative": 0.007899981851814796
+      },
+      {
+        "id": "atlas_rh_pial_DK_rostralmiddlefrontal",
+        "samples": 1535,
+        "p95_relative": 0.003417251117493011,
+        "max_relative": 0.007036019436728786
+      },
+      {
+        "id": "atlas_rh_pial_DK_superiorfrontal",
+        "samples": 1502,
+        "p95_relative": 0.0025151607238837743,
+        "max_relative": 0.005353963149201412
+      },
+      {
+        "id": "atlas_rh_pial_DK_superiorparietal",
+        "samples": 1712,
+        "p95_relative": 0.003171766207630493,
+        "max_relative": 0.006201432153155429
+      },
+      {
+        "id": "atlas_rh_pial_DK_superiortemporal",
+        "samples": 1757,
+        "p95_relative": 0.002604465771490794,
+        "max_relative": 0.007267394076513107
+      },
+      {
+        "id": "atlas_rh_pial_DK_supramarginal",
+        "samples": 1839,
+        "p95_relative": 0.002581868694122545,
+        "max_relative": 0.005583979198792394
+      },
+      {
+        "id": "atlas_rh_pial_DK_temporalpole",
+        "samples": 1078,
+        "p95_relative": 0.00594890893290017,
+        "max_relative": 0.008498683387299321
+      },
+      {
+        "id": "atlas_rh_pial_DK_transversetemporal",
+        "samples": 1197,
+        "p95_relative": 0.003163639202413058,
+        "max_relative": 0.004730735836003218
+      },
+      {
+        "id": "atlas_rh_pial_DK_unknown",
+        "samples": 1589,
+        "p95_relative": 0.006854808181085239,
+        "max_relative": 0.014613638260232861
+      }
+    ],
+    "thresholds": {
+      "review_p95_relative": 0.01,
+      "reject_p95_relative": 0.025,
+      "reject_max_relative": 0.04
+    },
+    "review_warnings": [
+      {
+        "id": "atlas_lh_pial_DK_caudalanteriorcingulate",
+        "p95_relative": 0.014233712508518879,
+        "max_relative": 0.016942291294748512
+      },
+      {
+        "id": "atlas_lh_pial_DK_rostralanteriorcingulate",
+        "p95_relative": 0.010472417702803166,
+        "max_relative": 0.016846969858758217
+      }
+    ],
+    "rejected_regions": [],
+    "status": "provisional_review"
+  },
+  "source_sha256": {
+    "cortex": "b405015b9039bc0b0effb8947423b6c4ea9513406459fefd85e8f8b7c330ada2",
+    "internal": "a489f40e11b1acfa4be8668d6cf4274c43934f5b4080ad8c2b2d80baf2aab2b2",
+    "atlas": "fb2d99d1d18fd8f1c03c9b67fa9311363a784f7ba61055630dc7927e4704b00b"
+  },
+  "scale": "largest cortical dimension = 1 display unit",
+  "status": "MRI-derived meshes; labels, alignment and orientation require review before production",
+  "structures": [
+    {
+      "id": "internal_3rd-Ventricle",
+      "source_label": "3rd-Ventricle",
+      "group": "internal",
+      "source_faces": 2560
+    },
+    {
+      "id": "internal_4th-Ventricle",
+      "source_label": "4th-Ventricle",
+      "group": "internal",
+      "source_faces": 4952
+    },
+    {
+      "id": "internal_Brain-Stem",
+      "source_label": "Brain-Stem",
+      "group": "internal",
+      "source_faces": 17452
+    },
+    {
+      "id": "internal_CC_Anterior",
+      "source_label": "CC_Anterior",
+      "group": "internal",
+      "source_faces": 1080
+    },
+    {
+      "id": "internal_CC_Central",
+      "source_label": "CC_Central",
+      "group": "internal",
+      "source_faces": 956
+    },
+    {
+      "id": "internal_CC_Mid_Anterior",
+      "source_label": "CC_Mid_Anterior",
+      "group": "internal",
+      "source_faces": 1188
+    },
+    {
+      "id": "internal_CC_Mid_Posterior",
+      "source_label": "CC_Mid_Posterior",
+      "group": "internal",
+      "source_faces": 1104
+    },
+    {
+      "id": "internal_CC_Posterior",
+      "source_label": "CC_Posterior",
+      "group": "internal",
+      "source_faces": 1432
+    },
+    {
+      "id": "internal_Left-Accumbens-area",
+      "source_label": "Left-Accumbens-area",
+      "group": "internal",
+      "source_faces": 1336
+    },
+    {
+      "id": "internal_Left-Amygdala",
+      "source_label": "Left-Amygdala",
+      "group": "internal",
+      "source_faces": 2384
+    },
+    {
+      "id": "internal_Left-Caudate",
+      "source_label": "Left-Caudate",
+      "group": "internal",
+      "source_faces": 5736
+    },
+    {
+      "id": "internal_Left-Cerebellum-Cortex",
+      "source_label": "Left-Cerebellum-Cortex",
+      "group": "internal",
+      "source_faces": 60940
+    },
+    {
+      "id": "internal_Left-Cerebellum-White-Matter",
+      "source_label": "Left-Cerebellum-White-Matter",
+      "group": "internal",
+      "source_faces": 23200
+    },
+    {
+      "id": "internal_Left-Hippocampus",
+      "source_label": "Left-Hippocampus",
+      "group": "internal",
+      "source_faces": 6900
+    },
+    {
+      "id": "internal_Left-Inf-Lat-Vent",
+      "source_label": "Left-Inf-Lat-Vent",
+      "group": "internal",
+      "source_faces": 588
+    },
+    {
+      "id": "internal_Left-Lateral-Ventricle",
+      "source_label": "Left-Lateral-Ventricle",
+      "group": "internal",
+      "source_faces": 10536
+    },
+    {
+      "id": "internal_Left-Pallidum",
+      "source_label": "Left-Pallidum",
+      "group": "internal",
+      "source_faces": 2912
+    },
+    {
+      "id": "internal_Left-Putamen",
+      "source_label": "Left-Putamen",
+      "group": "internal",
+      "source_faces": 6928
+    },
+    {
+      "id": "internal_Left-Thalamus-Proper",
+      "source_label": "Left-Thalamus-Proper",
+      "group": "internal",
+      "source_faces": 7460
+    },
+    {
+      "id": "internal_Left-VentralDC",
+      "source_label": "Left-VentralDC",
+      "group": "internal",
+      "source_faces": 6292
+    },
+    {
+      "id": "internal_Right-Accumbens-area",
+      "source_label": "Right-Accumbens-area",
+      "group": "internal",
+      "source_faces": 1644
+    },
+    {
+      "id": "internal_Right-Amygdala",
+      "source_label": "Right-Amygdala",
+      "group": "internal",
+      "source_faces": 2252
+    },
+    {
+      "id": "internal_Right-Caudate",
+      "source_label": "Right-Caudate",
+      "group": "internal",
+      "source_faces": 5956
+    },
+    {
+      "id": "internal_Right-Cerebellum-Cortex",
+      "source_label": "Right-Cerebellum-Cortex",
+      "group": "internal",
+      "source_faces": 55400
+    },
+    {
+      "id": "internal_Right-Cerebellum-White-Matter",
+      "source_label": "Right-Cerebellum-White-Matter",
+      "group": "internal",
+      "source_faces": 21260
+    },
+    {
+      "id": "internal_Right-Hippocampus",
+      "source_label": "Right-Hippocampus",
+      "group": "internal",
+      "source_faces": 7000
+    },
+    {
+      "id": "internal_Right-Inf-Lat-Vent",
+      "source_label": "Right-Inf-Lat-Vent",
+      "group": "internal",
+      "source_faces": 800
+    },
+    {
+      "id": "internal_Right-Lateral-Ventricle",
+      "source_label": "Right-Lateral-Ventricle",
+      "group": "internal",
+      "source_faces": 8440
+    },
+    {
+      "id": "internal_Right-Pallidum",
+      "source_label": "Right-Pallidum",
+      "group": "internal",
+      "source_faces": 2384
+    },
+    {
+      "id": "internal_Right-Putamen",
+      "source_label": "Right-Putamen",
+      "group": "internal",
+      "source_faces": 6340
+    },
+    {
+      "id": "internal_Right-Thalamus-Proper",
+      "source_label": "Right-Thalamus-Proper",
+      "group": "internal",
+      "source_faces": 6820
+    },
+    {
+      "id": "internal_Right-VentralDC",
+      "source_label": "Right-VentralDC",
+      "group": "internal",
+      "source_faces": 6204
+    },
+    {
+      "id": "atlas_lh_pial_DK_bankssts",
+      "source_label": "lh.pial.DK.bankssts",
+      "group": "cortex",
+      "source_faces": 4628
+    },
+    {
+      "id": "atlas_lh_pial_DK_caudalanteriorcingulate",
+      "source_label": "lh.pial.DK.caudalanteriorcingulate",
+      "group": "cortex",
+      "source_faces": 1968
+    },
+    {
+      "id": "atlas_lh_pial_DK_caudalmiddlefrontal",
+      "source_label": "lh.pial.DK.caudalmiddlefrontal",
+      "group": "cortex",
+      "source_faces": 8876
+    },
+    {
+      "id": "atlas_lh_pial_DK_cuneus",
+      "source_label": "lh.pial.DK.cuneus",
+      "group": "cortex",
+      "source_faces": 5115
+    },
+    {
+      "id": "atlas_lh_pial_DK_entorhinal",
+      "source_label": "lh.pial.DK.entorhinal",
+      "group": "cortex",
+      "source_faces": 1717
+    },
+    {
+      "id": "atlas_lh_pial_DK_frontalpole",
+      "source_label": "lh.pial.DK.frontalpole",
+      "group": "cortex",
+      "source_faces": 813
+    },
+    {
+      "id": "atlas_lh_pial_DK_fusiform",
+      "source_label": "lh.pial.DK.fusiform",
+      "group": "cortex",
+      "source_faces": 10880
+    },
+    {
+      "id": "atlas_lh_pial_DK_inferiorparietal",
+      "source_label": "lh.pial.DK.inferiorparietal",
+      "group": "cortex",
+      "source_faces": 16555
+    },
+    {
+      "id": "atlas_lh_pial_DK_inferiortemporal",
+      "source_label": "lh.pial.DK.inferiortemporal",
+      "group": "cortex",
+      "source_faces": 11793
+    },
+    {
+      "id": "atlas_lh_pial_DK_insula",
+      "source_label": "lh.pial.DK.insula",
+      "group": "cortex",
+      "source_faces": 7579
+    },
+    {
+      "id": "atlas_lh_pial_DK_isthmuscingulate",
+      "source_label": "lh.pial.DK.isthmuscingulate",
+      "group": "cortex",
+      "source_faces": 3850
+    },
+    {
+      "id": "atlas_lh_pial_DK_lateraloccipital",
+      "source_label": "lh.pial.DK.lateraloccipital",
+      "group": "cortex",
+      "source_faces": 15099
+    },
+    {
+      "id": "atlas_lh_pial_DK_lateralorbitofrontal",
+      "source_label": "lh.pial.DK.lateralorbitofrontal",
+      "group": "cortex",
+      "source_faces": 10975
+    },
+    {
+      "id": "atlas_lh_pial_DK_lingual",
+      "source_label": "lh.pial.DK.lingual",
+      "group": "cortex",
+      "source_faces": 10343
+    },
+    {
+      "id": "atlas_lh_pial_DK_medialorbitofrontal",
+      "source_label": "lh.pial.DK.medialorbitofrontal",
+      "group": "cortex",
+      "source_faces": 6749
+    },
+    {
+      "id": "atlas_lh_pial_DK_middletemporal",
+      "source_label": "lh.pial.DK.middletemporal",
+      "group": "cortex",
+      "source_faces": 11813
+    },
+    {
+      "id": "atlas_lh_pial_DK_paracentral",
+      "source_label": "lh.pial.DK.paracentral",
+      "group": "cortex",
+      "source_faces": 5648
+    },
+    {
+      "id": "atlas_lh_pial_DK_parahippocampal",
+      "source_label": "lh.pial.DK.parahippocampal",
+      "group": "cortex",
+      "source_faces": 3545
+    },
+    {
+      "id": "atlas_lh_pial_DK_parsopercularis",
+      "source_label": "lh.pial.DK.parsopercularis",
+      "group": "cortex",
+      "source_faces": 5518
+    },
+    {
+      "id": "atlas_lh_pial_DK_parsorbitalis",
+      "source_label": "lh.pial.DK.parsorbitalis",
+      "group": "cortex",
+      "source_faces": 2084
+    },
+    {
+      "id": "atlas_lh_pial_DK_parstriangularis",
+      "source_label": "lh.pial.DK.parstriangularis",
+      "group": "cortex",
+      "source_faces": 4358
+    },
+    {
+      "id": "atlas_lh_pial_DK_pericalcarine",
+      "source_label": "lh.pial.DK.pericalcarine",
+      "group": "cortex",
+      "source_faces": 4455
+    },
+    {
+      "id": "atlas_lh_pial_DK_postcentral",
+      "source_label": "lh.pial.DK.postcentral",
+      "group": "cortex",
+      "source_faces": 14572
+    },
+    {
+      "id": "atlas_lh_pial_DK_posteriorcingulate",
+      "source_label": "lh.pial.DK.posteriorcingulate",
+      "group": "cortex",
+      "source_faces": 3955
+    },
+    {
+      "id": "atlas_lh_pial_DK_precentral",
+      "source_label": "lh.pial.DK.precentral",
+      "group": "cortex",
+      "source_faces": 19006
+    },
+    {
+      "id": "atlas_lh_pial_DK_precuneus",
+      "source_label": "lh.pial.DK.precuneus",
+      "group": "cortex",
+      "source_faces": 12582
+    },
+    {
+      "id": "atlas_lh_pial_DK_rostralanteriorcingulate",
+      "source_label": "lh.pial.DK.rostralanteriorcingulate",
+      "group": "cortex",
+      "source_faces": 3073
+    },
+    {
+      "id": "atlas_lh_pial_DK_rostralmiddlefrontal",
+      "source_label": "lh.pial.DK.rostralmiddlefrontal",
+      "group": "cortex",
+      "source_faces": 18461
+    },
+    {
+      "id": "atlas_lh_pial_DK_superiorfrontal",
+      "source_label": "lh.pial.DK.superiorfrontal",
+      "group": "cortex",
+      "source_faces": 25822
+    },
+    {
+      "id": "atlas_lh_pial_DK_superiorparietal",
+      "source_label": "lh.pial.DK.superiorparietal",
+      "group": "cortex",
+      "source_faces": 16942
+    },
+    {
+      "id": "atlas_lh_pial_DK_superiortemporal",
+      "source_label": "lh.pial.DK.superiortemporal",
+      "group": "cortex",
+      "source_faces": 12810
+    },
+    {
+      "id": "atlas_lh_pial_DK_supramarginal",
+      "source_label": "lh.pial.DK.supramarginal",
+      "group": "cortex",
+      "source_faces": 14522
+    },
+    {
+      "id": "atlas_lh_pial_DK_temporalpole",
+      "source_label": "lh.pial.DK.temporalpole",
+      "group": "cortex",
+      "source_faces": 1646
+    },
+    {
+      "id": "atlas_lh_pial_DK_transversetemporal",
+      "source_label": "lh.pial.DK.transversetemporal",
+      "group": "cortex",
+      "source_faces": 1604
+    },
+    {
+      "id": "atlas_lh_pial_DK_unknown",
+      "source_label": "lh.pial.DK.unknown",
+      "group": "cortex",
+      "source_faces": 16614
+    },
+    {
+      "id": "atlas_rh_pial_DK_bankssts",
+      "source_label": "rh.pial.DK.bankssts",
+      "group": "cortex",
+      "source_faces": 3334
+    },
+    {
+      "id": "atlas_rh_pial_DK_caudalanteriorcingulate",
+      "source_label": "rh.pial.DK.caudalanteriorcingulate",
+      "group": "cortex",
+      "source_faces": 3272
+    },
+    {
+      "id": "atlas_rh_pial_DK_caudalmiddlefrontal",
+      "source_label": "rh.pial.DK.caudalmiddlefrontal",
+      "group": "cortex",
+      "source_faces": 8008
+    },
+    {
+      "id": "atlas_rh_pial_DK_cuneus",
+      "source_label": "rh.pial.DK.cuneus",
+      "group": "cortex",
+      "source_faces": 5098
+    },
+    {
+      "id": "atlas_rh_pial_DK_entorhinal",
+      "source_label": "rh.pial.DK.entorhinal",
+      "group": "cortex",
+      "source_faces": 1197
+    },
+    {
+      "id": "atlas_rh_pial_DK_frontalpole",
+      "source_label": "rh.pial.DK.frontalpole",
+      "group": "cortex",
+      "source_faces": 796
+    },
+    {
+      "id": "atlas_rh_pial_DK_fusiform",
+      "source_label": "rh.pial.DK.fusiform",
+      "group": "cortex",
+      "source_faces": 10748
+    },
+    {
+      "id": "atlas_rh_pial_DK_inferiorparietal",
+      "source_label": "rh.pial.DK.inferiorparietal",
+      "group": "cortex",
+      "source_faces": 20438
+    },
+    {
+      "id": "atlas_rh_pial_DK_inferiortemporal",
+      "source_label": "rh.pial.DK.inferiortemporal",
+      "group": "cortex",
+      "source_faces": 11889
+    },
+    {
+      "id": "atlas_rh_pial_DK_insula",
+      "source_label": "rh.pial.DK.insula",
+      "group": "cortex",
+      "source_faces": 7115
+    },
+    {
+      "id": "atlas_rh_pial_DK_isthmuscingulate",
+      "source_label": "rh.pial.DK.isthmuscingulate",
+      "group": "cortex",
+      "source_faces": 3452
+    },
+    {
+      "id": "atlas_rh_pial_DK_lateraloccipital",
+      "source_label": "rh.pial.DK.lateraloccipital",
+      "group": "cortex",
+      "source_faces": 13758
+    },
+    {
+      "id": "atlas_rh_pial_DK_lateralorbitofrontal",
+      "source_label": "rh.pial.DK.lateralorbitofrontal",
+      "group": "cortex",
+      "source_faces": 10619
+    },
+    {
+      "id": "atlas_rh_pial_DK_lingual",
+      "source_label": "rh.pial.DK.lingual",
+      "group": "cortex",
+      "source_faces": 9564
+    },
+    {
+      "id": "atlas_rh_pial_DK_medialorbitofrontal",
+      "source_label": "rh.pial.DK.medialorbitofrontal",
+      "group": "cortex",
+      "source_faces": 7364
+    },
+    {
+      "id": "atlas_rh_pial_DK_middletemporal",
+      "source_label": "rh.pial.DK.middletemporal",
+      "group": "cortex",
+      "source_faces": 13074
+    },
+    {
+      "id": "atlas_rh_pial_DK_paracentral",
+      "source_label": "rh.pial.DK.paracentral",
+      "group": "cortex",
+      "source_faces": 6348
+    },
+    {
+      "id": "atlas_rh_pial_DK_parahippocampal",
+      "source_label": "rh.pial.DK.parahippocampal",
+      "group": "cortex",
+      "source_faces": 2681
+    },
+    {
+      "id": "atlas_rh_pial_DK_parsopercularis",
+      "source_label": "rh.pial.DK.parsopercularis",
+      "group": "cortex",
+      "source_faces": 5032
+    },
+    {
+      "id": "atlas_rh_pial_DK_parsorbitalis",
+      "source_label": "rh.pial.DK.parsorbitalis",
+      "group": "cortex",
+      "source_faces": 3269
+    },
+    {
+      "id": "atlas_rh_pial_DK_parstriangularis",
+      "source_label": "rh.pial.DK.parstriangularis",
+      "group": "cortex",
+      "source_faces": 7560
+    },
+    {
+      "id": "atlas_rh_pial_DK_pericalcarine",
+      "source_label": "rh.pial.DK.pericalcarine",
+      "group": "cortex",
+      "source_faces": 4361
+    },
+    {
+      "id": "atlas_rh_pial_DK_postcentral",
+      "source_label": "rh.pial.DK.postcentral",
+      "group": "cortex",
+      "source_faces": 14910
+    },
+    {
+      "id": "atlas_rh_pial_DK_posteriorcingulate",
+      "source_label": "rh.pial.DK.posteriorcingulate",
+      "group": "cortex",
+      "source_faces": 4984
+    },
+    {
+      "id": "atlas_rh_pial_DK_precentral",
+      "source_label": "rh.pial.DK.precentral",
+      "group": "cortex",
+      "source_faces": 15476
+    },
+    {
+      "id": "atlas_rh_pial_DK_precuneus",
+      "source_label": "rh.pial.DK.precuneus",
+      "group": "cortex",
+      "source_faces": 13685
+    },
+    {
+      "id": "atlas_rh_pial_DK_rostralanteriorcingulate",
+      "source_label": "rh.pial.DK.rostralanteriorcingulate",
+      "group": "cortex",
+      "source_faces": 2197
+    },
+    {
+      "id": "atlas_rh_pial_DK_rostralmiddlefrontal",
+      "source_label": "rh.pial.DK.rostralmiddlefrontal",
+      "group": "cortex",
+      "source_faces": 21466
+    },
+    {
+      "id": "atlas_rh_pial_DK_superiorfrontal",
+      "source_label": "rh.pial.DK.superiorfrontal",
+      "group": "cortex",
+      "source_faces": 23990
+    },
+    {
+      "id": "atlas_rh_pial_DK_superiorparietal",
+      "source_label": "rh.pial.DK.superiorparietal",
+      "group": "cortex",
+      "source_faces": 17520
+    },
+    {
+      "id": "atlas_rh_pial_DK_superiortemporal",
+      "source_label": "rh.pial.DK.superiortemporal",
+      "group": "cortex",
+      "source_faces": 11660
+    },
+    {
+      "id": "atlas_rh_pial_DK_supramarginal",
+      "source_label": "rh.pial.DK.supramarginal",
+      "group": "cortex",
+      "source_faces": 12710
+    },
+    {
+      "id": "atlas_rh_pial_DK_temporalpole",
+      "source_label": "rh.pial.DK.temporalpole",
+      "group": "cortex",
+      "source_faces": 1428
+    },
+    {
+      "id": "atlas_rh_pial_DK_transversetemporal",
+      "source_label": "rh.pial.DK.transversetemporal",
+      "group": "cortex",
+      "source_faces": 1637
+    },
+    {
+      "id": "atlas_rh_pial_DK_unknown",
+      "source_label": "rh.pial.DK.unknown",
+      "group": "cortex",
+      "source_faces": 16621
+    }
+  ],
+  "glb_bytes": 17876580
+}
