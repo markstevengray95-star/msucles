@@ -2,6 +2,7 @@
 import bpy
 import hashlib
 import json
+import os
 import re
 import shutil
 import tarfile
@@ -11,11 +12,14 @@ from mathutils import Vector, Matrix
 
 ROOT = Path(__file__).resolve().parent
 CACHE = ROOT / ".cache"
-OUT = ROOT / "generated"
+ATLAS = os.environ.get("BRAIN_ATLAS") == "1"
+OUT = ROOT / "generated" / ("atlas" if ATLAS else "")
 CACHE.mkdir(exist_ok=True)
-OUT.mkdir(exist_ok=True)
+OUT.mkdir(exist_ok=True, parents=True)
 BASE = "https://s3.us-east-2.amazonaws.com/brainder/software/brain4blender/smallfiles/"
 SOURCES = {"cortex": "pial_Full_obj.tar.bz2", "internal": "subcortical_obj.tar.bz2"}
+if ATLAS:
+    SOURCES["atlas"] = "pial_DK_obj.tar.bz2"
 CREDIT = "Brain for Blender by Anderson Winkler, https://brainder.org/brain-for-blender/ — CC BY-SA 3.0 Unported. Adapted: imported, uniformly scaled and centred, recoloured, simplified for web."
 LICENSE = "https://creativecommons.org/licenses/by-sa/3.0/"
 LIMIT = 120000
@@ -73,7 +77,7 @@ def material_for(label, group):
         return mats["white"]
     if "cerebell" in s:
         return mats["cerebellum"]
-    return mats["cortex" if group == "cortex" else "deep"]
+    return mats["cortex" if group in ("cortex", "atlas") else "deep"]
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 mats = {
@@ -103,7 +107,8 @@ for group, filename in SOURCES.items():
             o.name = group + "_" + re.sub(r"[^A-Za-z0-9_-]", "_", label)
             o["structure_id"] = o.name
             o["source_label"] = label
-            o["anatomy_group"] = group
+            o["anatomy_group"] = "cortex" if group == "atlas" else group
+            o["source_group"] = group
             o["source_credit"] = CREDIT
             o.data.materials.clear()
             o.data.materials.append(material_for(label, group))
@@ -114,7 +119,7 @@ for group, filename in SOURCES.items():
             collection.objects.link(o)
             objects.append(o)
 
-cortex = [o for o in objects if o["anatomy_group"] == "cortex"]
+cortex = [o for o in objects if o["source_group"] == "cortex"]
 if len(cortex) < 2:
     raise RuntimeError("Expected separate cortical hemisphere geometry; inspect source archive.")
 corners = [o.matrix_world @ Vector(v) for o in cortex for v in o.bound_box]
@@ -133,6 +138,20 @@ for o in objects:
     if len(o.data.polygons) == 0:
         raise RuntimeError("Missing polygons: " + o.name)
 
+if ATLAS:
+    atlas_meshes = [o for o in objects if o["source_group"] == "atlas"]
+    if len(atlas_meshes) < 50:
+        raise RuntimeError("Expected at least 50 separately parcellated cortical regions.")
+    # Compare atlas extents against full cortex before removing duplicate geometry.
+    points = [o.matrix_world @ Vector(v) for o in atlas_meshes for v in o.bound_box]
+    amin = Vector(tuple(min(p[i] for p in points) for i in range(3)))
+    amax = Vector(tuple(max(p[i] for p in points) for i in range(3)))
+    expected_min, expected_max = (lo-center)/extent, (hi-center)/extent
+    if max((amin-expected_min).length, (amax-expected_max).length) > .08:
+        raise RuntimeError("Atlas bounds differ substantially from full cortex; review coordinate registration.")
+    for o in cortex:
+        objects.remove(o)
+        bpy.data.objects.remove(o, do_unlink=True)
 scene = bpy.context.scene
 scene["source_credit"] = CREDIT
 scene["asset_license"] = LICENSE
@@ -141,6 +160,7 @@ scene["scale_note"] = "Normalized display units; source axes preserved pending a
 bpy.ops.wm.save_as_mainfile(filepath=str(OUT / "brain.blend"))
 manifest = {
     "schema": 1, "source": CREDIT, "license": LICENSE,
+    "atlas": "Desikan-Killiany" if ATLAS else None,
     "source_sha256": hashes, "scale": "largest cortical dimension = 1 display unit",
     "status": "MRI-derived meshes; labels, alignment and orientation require review before production",
     "structures": [{"id": o.name, "source_label": o["source_label"], "group": o["anatomy_group"],
@@ -149,9 +169,10 @@ manifest = {
 # Limit web geometry without replacing it with synthetic shapes.
 for o in objects:
     n = len(o.data.polygons)
-    if n > LIMIT:
+    budget = 18000 if ATLAS and o["source_group"] == "atlas" else LIMIT
+    if n > budget:
         mod = o.modifiers.new("Web polygon budget", "DECIMATE")
-        mod.ratio = LIMIT / n
+        mod.ratio = budget / n
 bpy.ops.object.select_all(action="DESELECT")
 for o in objects:
     o.select_set(True)
