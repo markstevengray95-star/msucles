@@ -31,3 +31,7 @@ The build applies a single spatial normalization to all source objects; it does 
 - Add separately validated neuron, action-potential and synapse simulations.
 
 Current phase: asset builder authored; execution and anatomical review pending.
+
+## Phase 3 — realistic tissue upgrade
+
+After successfully building brain.blend, double-click UPGRADE-BRAIN.bat. It uses the existing MRI geometry offline and writes separate brain-realistic.blend, brain-realistic.glb and brain-realistic-manifest.json files in generated. Original files are preserved. Open OPEN-BRAIN.html and choose the upgraded GLB. Baked vertex colours must appear in every exported mesh primitive or the script reports an error. The colours are illustrative, not acquired from MRI. No anatomy or vessels are added in this upgrade. Blender execution and visual quality require desktop verification. If the upgrade fails, send upgrade-brain.log.
