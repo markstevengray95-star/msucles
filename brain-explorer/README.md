@@ -1,0 +1,33 @@
+# Brain Explorer — Phase 1 / Blender asset pipeline
+
+## Run on Windows
+
+1. Install Blender 4.2 LTS or a later compatible Blender 4.x version.
+2. In GitHub Desktop, fetch and switch to `brain-explorer-blender`.
+3. Open this `brain-explorer` folder and double-click `BUILD-BRAIN.bat`.
+4. Wait for the success message and the generated folder to open. If the build fails, retain `build-brain.log`.
+
+No separate Python installation is needed. First run downloads the source meshes. Do not publish an incomplete build. Open `generated/brain.blend` in Blender to review the full-resolution geometry, toggle the cortex and internal collections, and inspect alignment, names, and anatomy. Use `generated/brain.glb` for the web viewer only after review.
+
+## Scientific scope and licensing
+
+Source: Brain for Blender by Anderson Winkler, https://brainder.org/brain-for-blender/ (CC BY-SA 3.0 Unported). The source is MRI-derived, not a fabricated brain. The derived geometry must retain attribution and the same or compatible licence; the SPARK application code is separate. The generated manifest records source archive hashes and original source labels. Do not represent ventricular space meshes as solid brain tissue. Anatomical orientation, structure naming, alignment and missing structures require review. These are static, educational models, not clinical imaging. The source archive downloads and Blender execution have not yet been verified.
+
+## Outputs
+
+- `brain.blend` — editable full-resolution model.
+- `brain.glb` — browser-oriented geometry with separate mesh objects and basic tissue materials.
+- `brain-manifest.json` — geometry metadata, SHA-256 provenance and scope.
+- `ATTRIBUTION.txt` — source and licence terms.
+
+The build applies a single spatial normalization to all source objects; it does not independently centre them. A face budget limits large meshes for web use. The GLB is not automatically published or registered in the existing gallery.
+
+## Next development gates
+
+- Review the generated models and accurate anatomical orientation in Blender.
+- Add separately selectable MRI atlas cortical regions, verified deep-structure names, cerebellum, brainstem, and missing structures.
+- Improve materials with subtle baked texture detail and studio lighting; verify on school hardware.
+- Add a browser viewer using existing Anatomy Lab Three.js controls, clipping, isolation and labels, then integrate into SPARK.
+- Add separately validated neuron, action-potential and synapse simulations.
+
+Current phase: asset builder authored; execution and anatomical review pending.
