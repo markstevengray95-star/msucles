@@ -1,0 +1,171 @@
+"""Build MRI-derived brain assets in Blender 4.x; run with Blender's bundled Python."""
+import bpy
+import hashlib
+import json
+import re
+import shutil
+import tarfile
+import urllib.request
+from pathlib import Path
+from mathutils import Vector, Matrix
+
+ROOT = Path(__file__).resolve().parent
+CACHE = ROOT / ".cache"
+OUT = ROOT / "generated"
+CACHE.mkdir(exist_ok=True)
+OUT.mkdir(exist_ok=True)
+BASE = "https://s3.us-east-2.amazonaws.com/brainder/software/brain4blender/smallfiles/"
+SOURCES = {"cortex": "pial_Full_obj.tar.bz2", "internal": "subcortical_obj.tar.bz2"}
+CREDIT = "Brain for Blender by Anderson Winkler, https://brainder.org/brain-for-blender/ — CC BY-SA 3.0 Unported. Adapted: imported, uniformly scaled and centred, recoloured, simplified for web."
+LICENSE = "https://creativecommons.org/licenses/by-sa/3.0/"
+LIMIT = 120000
+
+def source_files(group, filename):
+    archive = CACHE / filename
+    if not archive.exists():
+        temp = archive.with_suffix(".partial")
+        print("Downloading", BASE + filename, flush=True)
+        try:
+            with urllib.request.urlopen(BASE + filename, timeout=120) as response, temp.open("wb") as out:
+                shutil.copyfileobj(response, out)
+            temp.replace(archive)
+        finally:
+            if temp.exists():
+                temp.unlink()
+    digest = hashlib.file_digest(archive.open("rb"), "sha256").hexdigest()
+    dest = CACHE / group
+    dest.mkdir(exist_ok=True)
+    files = []
+    with tarfile.open(archive, "r:bz2") as tar:
+        for member in tar:
+            if not member.isfile() or not member.name.lower().endswith(".obj"):
+                continue
+            name = Path(member.name).name
+            if name.startswith("._"):
+                continue
+            path = dest / name
+            if path in files:
+                raise RuntimeError("Duplicate OBJ basename: " + name)
+            with tar.extractfile(member) as src, path.open("wb") as dst:
+                shutil.copyfileobj(src, dst)
+            files.append(path)
+    if not files:
+        raise RuntimeError("No OBJ files in " + filename)
+    return sorted(files), digest
+
+def tissue_material(name, rgb, roughness):
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    m.diffuse_color = (*rgb, 1)
+    p = m.node_tree.nodes.get("Principled BSDF")
+    p.inputs["Base Color"].default_value = (*rgb, 1)
+    p.inputs["Roughness"].default_value = roughness
+    p.inputs["Metallic"].default_value = 0
+    # Use standard glTF-compatible properties; no unsupported procedural textures.
+    return m
+
+def material_for(label, group):
+    s = label.lower()
+    if "ventric" in s or "aqueduct" in s or "csf" in s:
+        return mats["cavity"]
+    if "white" in s or "corpus" in s:
+        return mats["white"]
+    if "cerebell" in s:
+        return mats["cerebellum"]
+    return mats["cortex" if group == "cortex" else "deep"]
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+mats = {
+    "cortex": tissue_material("Cortical grey matter", (.55,.32,.29), .53),
+    "deep": tissue_material("Deep grey matter", (.43,.29,.25), .59),
+    "white": tissue_material("White matter", (.69,.59,.49), .57),
+    "cerebellum": tissue_material("Cerebellar tissue", (.51,.28,.24), .55),
+    "cavity": tissue_material("Ventricular space — illustrative", (.24,.53,.59), .45),
+}
+collections = {}
+objects = []
+hashes = {}
+for group, filename in SOURCES.items():
+    collection = bpy.data.collections.new(group.title())
+    bpy.context.scene.collection.children.link(collection)
+    collections[group] = collection
+    paths, hashes[group] = source_files(group, filename)
+    for path in paths:
+        before = set(bpy.data.objects)
+        bpy.ops.wm.obj_import(filepath=str(path), forward_axis="Y", up_axis="Z")
+        imported = [o for o in bpy.data.objects if o not in before and o.type == "MESH"]
+        if not imported:
+            raise RuntimeError("Empty mesh: " + path.name)
+        for i, o in enumerate(imported):
+            label = path.stem + ("_" + str(i + 1) if len(imported)>1 else "")
+            # Keep source names rather than guessing anatomical identities.
+            o.name = group + "_" + re.sub(r"[^A-Za-z0-9_-]", "_", label)
+            o["structure_id"] = o.name
+            o["source_label"] = label
+            o["anatomy_group"] = group
+            o["source_credit"] = CREDIT
+            o.data.materials.clear()
+            o.data.materials.append(material_for(label, group))
+            for p in o.data.polygons:
+                p.use_smooth = True
+            for c in list(o.users_collection):
+                c.objects.unlink(o)
+            collection.objects.link(o)
+            objects.append(o)
+
+cortex = [o for o in objects if o["anatomy_group"] == "cortex"]
+if len(cortex) < 2:
+    raise RuntimeError("Expected separate cortical hemisphere geometry; inspect source archive.")
+corners = [o.matrix_world @ Vector(v) for o in cortex for v in o.bound_box]
+lo = Vector(tuple(min(p[i] for p in corners) for i in range(3)))
+hi = Vector(tuple(max(p[i] for p in corners) for i in range(3)))
+extent = max(hi - lo)
+if extent <= 0:
+    raise RuntimeError("Invalid cortical dimensions")
+center = (lo + hi) / 2
+# One transform for every mesh: never centre or scale structures independently.
+transform = Matrix.Scale(1.0 / extent, 4) @ Matrix.Translation(-center)
+for o in objects:
+    o.data.transform(transform @ o.matrix_world)
+    o.matrix_world = Matrix.Identity(4)
+    o.data.update()
+    if len(o.data.polygons) == 0:
+        raise RuntimeError("Missing polygons: " + o.name)
+
+scene = bpy.context.scene
+scene["source_credit"] = CREDIT
+scene["asset_license"] = LICENSE
+scene["scale_note"] = "Normalized display units; source axes preserved pending anatomical orientation review."
+# Keep full-resolution original geometry in editable Blender source.
+bpy.ops.wm.save_as_mainfile(filepath=str(OUT / "brain.blend"))
+manifest = {
+    "schema": 1, "source": CREDIT, "license": LICENSE,
+    "source_sha256": hashes, "scale": "largest cortical dimension = 1 display unit",
+    "status": "MRI-derived meshes; labels, alignment and orientation require review before production",
+    "structures": [{"id": o.name, "source_label": o["source_label"], "group": o["anatomy_group"],
+                    "source_faces": len(o.data.polygons)} for o in objects]
+}
+# Limit web geometry without replacing it with synthetic shapes.
+for o in objects:
+    n = len(o.data.polygons)
+    if n > LIMIT:
+        mod = o.modifiers.new("Web polygon budget", "DECIMATE")
+        mod.ratio = LIMIT / n
+bpy.ops.object.select_all(action="DESELECT")
+for o in objects:
+    o.select_set(True)
+bpy.context.view_layer.objects.active = objects[0]
+glb = OUT / "brain.glb"
+bpy.ops.export_scene.gltf(filepath=str(glb), export_format="GLB", use_selection=True,
+                          export_apply=True, export_extras=True)
+if not glb.exists() or glb.stat().st_size < 1024:
+    raise RuntimeError("Invalid GLB export")
+with glb.open("rb") as f:
+    if f.read(4) != b"glTF":
+        raise RuntimeError("Bad GLB header")
+manifest["glb_bytes"] = glb.stat().st_size
+(OUT / "brain-manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+(OUT / "ATTRIBUTION.txt").write_text(CREDIT + "\n" + LICENSE + "\n", encoding="utf-8")
+if glb.stat().st_size > 90 * 1024 * 1024:
+    raise RuntimeError("GLB exceeds 90 MiB; reduce LIMIT before publishing.")
+print("SUCCESS: saved brain.blend, brain.glb and manifest in", OUT, flush=True)
