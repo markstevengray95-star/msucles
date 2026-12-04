@@ -1,0 +1,62 @@
+name: Generate and verify MRI template
+on:
+  push:
+    branches: [brain-explorer-blender]
+    paths:
+      - 'brain-explorer/prepare_mri.py'
+      - 'brain-explorer/OPEN-MRI.html'
+      - '.github/workflows/brain-mri-assets.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: brain-mri-assets-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  mri:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Download licensed MRI and prepare orientation-checked volume
+        run: |
+          python -m pip install numpy==2.2.6 nibabel==5.3.2
+          python brain-explorer/prepare_mri.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify MRI and all explorer interactions in Chromium
+        env:
+          LOCAL_THREE: '1'
+          REQUIRE_MRI: '1'
+          BRAIN_TEST_OUT: brain-smoke-results
+        run: |
+          set -euo pipefail
+          npm install --no-save --no-package-lock playwright@1.56.1 three@0.128.0
+          npx playwright install --with-deps chromium
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/brain-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8765/brain-explorer/OPEN-MRI.html >/dev/null && break; sleep 1; done
+          node brain-explorer/test-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mri-browser-screenshots
+          path: brain-smoke-results/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Publish verified MRI data
+        run: |
+          set -euo pipefail
+          git add brain-explorer/web-assets/mri
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Publish verified MRI template assets [skip ci]"
+          git fetch origin brain-explorer-blender
+          git rebase origin/brain-explorer-blender
+          git push origin HEAD:brain-explorer-blender
