@@ -78,6 +78,37 @@ if(neurovascularPublished||process.env.BRAIN_TEST_URL)cases.push(['OPEN-NEUROVAS
   await p.locator('#reset').click();
   assert.ok(await p.evaluate(()=>!particles.visible));
 }]);else console.log('Neurovascular asset not published yet; tested during its Blender build.');
+cases.push(['OPEN-BODY.html',async p=>{
+  await p.locator('#system').selectOption('muscle');
+  await p.waitForFunction(()=>document.body.dataset.modelReady==='true'&&kind==='muscle');
+  await p.locator('#system').selectOption('skeleton');
+  await p.waitForFunction(()=>document.body.dataset.modelReady==='true'&&kind==='skeleton');
+  await p.locator('#ascending').check();
+  await p.locator('#start').click();
+  await p.waitForFunction(()=>kind==='pathway'&&started);
+  await p.locator('#scrub').fill(await p.locator('#scrub').getAttribute('max'));
+  assert.equal(await p.locator('body').getAttribute('data-body-response'),'activated');
+  assert.equal(await p.locator('body').getAttribute('data-body-conscious'),'none');
+  await p.locator('#motor').check();
+  await p.locator('#start').click();
+  await p.locator('#scrub').fill(await p.locator('#scrub').getAttribute('max'));
+  assert.equal(await p.locator('body').getAttribute('data-body-response'),'none');
+}]);
+cases.push(['OPEN-CONDITIONS.html',async p=>{
+  await p.locator('#comparison').selectOption('changed');
+  assert.ok(Number(await p.locator('body').getAttribute('data-hidden-myelin'))>0);
+  await p.locator('#scrub').fill('1');
+  assert.ok(await p.evaluate(()=>curve&&signal.visible));
+  for(const id of ['pd','ad','stroke','epilepsy']){
+    await p.locator('#condition').selectOption(id);
+    await p.waitForFunction(x=>document.body.dataset.modelReady==='true'&&document.body.dataset.condition===x,id,{timeout:90000});
+    await p.locator('#comparison').selectOption('changed');
+    await p.locator('#scrub').fill('1');
+    assert.ok(Number(await p.locator('body').getAttribute('data-highlighted'))>0);
+  }
+  await p.locator('#reset').click();
+  assert.equal(await p.locator('#scrub').inputValue(),'0');
+}]);
 const mriPublished=fs.existsSync(path.join(__dirname,'web-assets/mri/volume.u8'));
 if(process.env.REQUIRE_MRI==='1'&&!mriPublished)throw Error('MRI build artifact missing');
 if(mriPublished||process.env.REQUIRE_MRI==='1'||process.env.BRAIN_TEST_URL)cases.push(['OPEN-MRI.html',async p=>{
@@ -117,7 +148,7 @@ if(mriPublished||process.env.REQUIRE_MRI==='1'||process.env.BRAIN_TEST_URL)cases
    assert.equal(res.status(),200);
    await p.waitForFunction(()=>document.body.dataset.modelReady==='true',{},{timeout:90000});
    await p.waitForFunction(()=>typeof renderer!=='undefined'&&renderer.info.render.triangles>0,{},{timeout:30000});
-   assert.equal(await p.locator('#anatomy-module option').count(),11);
+   assert.equal(await p.locator('#anatomy-module option').count(),13);
    assert.equal(await p.locator('#anatomy-module').inputValue(),file);
    await p.locator('#anatomy-display summary').click();
    await p.locator('#anatomy-quality').selectOption('low');
