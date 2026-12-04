@@ -22,3 +22,27 @@ const syn=json('web-assets/synapse/synapse-manifest.json');assert.equal(syn.obje
 const nv=json('web-assets/neurovascular/neurovascular-manifest.json');assert.equal(nv.parts.length,11);
 const tissue=json('web-assets/tissue/tissue-manifest.json');assert.equal(tissue.neurones,120);assert.equal(tissue.connections,240);
 console.log('Release audit passed: 14 pages, 11 GLBs, MRI integrity, attribution, question and atlas mappings.');
+
+const catalogue=json('unified-catalogue.json');
+assert.equal(catalogue.schema,1);assert.equal(catalogue.investigations.length,14);
+const ids=new Set(catalogue.assets.map(a=>a.id));
+assert.equal(ids.size,catalogue.assets.length);
+for(const a of catalogue.assets){
+ assert.ok(a.frame&&a.scale&&a.notes);
+ assert.ok(['provisional-atlas','unregistered','illustrative','unavailable'].includes(a.registration));
+ if(a.registration==='unavailable')assert.equal(a.paths.length,0);
+ else assert.ok(a.paths.length>0);
+ for(const p of a.paths)assert.ok(read(p).length>0,p);
+ assert.equal(new Set(a.layers).size,a.layers.length);
+}
+assert.equal(new Set(catalogue.investigations.map(m=>m.route)).size,14);
+for(const m of catalogue.investigations){
+ assert.ok(names.includes(m.page.slice(5,-5)),m.page);
+ assert.ok(m.assets.every(a=>ids.has(a)),m.id);
+ assert.ok(ui.includes("'"+m.route+"'"),m.route);
+ assert.ok(m.features.length>0,m.id);
+}
+assert.equal(catalogue.assets.find(a=>a.id==='circulation').registration,'unregistered');
+assert.equal(catalogue.assets.find(a=>a.id==='mri').registration,'unregistered');
+assert.equal(catalogue.assets.find(a=>a.id==='tractography').registration,'unavailable');
+console.log('Phase 29 catalogue passed: all 14 investigation routes and asset references; coordinate-frame status explicit.');
