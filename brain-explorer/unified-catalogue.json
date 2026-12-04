@@ -244,6 +244,32 @@
       "notes": "87 HCP1065 average tract-volume surfaces derived from diffusion MRI tractography masks. Independent ICBM 2009a frame; no overlay with cortical atlas or MNI 2009c MRI. Surfaces represent tract envelopes, not individual streamlines. CC BY-SA 4.0 with HCP acknowledgment and data use terms.",
       "publication": "verified",
       "source": "https://brain.labsolver.org/hcp_trk_atlas.html"
+    },
+    {
+      "id": "detailed-atlas",
+      "scale": "organ",
+      "frame": "atlas-normalized",
+      "registration": "unregistered",
+      "paths": [
+        "web-assets/detailed-atlas/detailed-atlas.glb"
+      ],
+      "metadata": [
+        "structure_id",
+        "source_label",
+        "anatomy_group"
+      ],
+      "layers": [
+        "cortex",
+        "deep",
+        "cerebellum",
+        "brainstem",
+        "ventricles",
+        "commissures",
+        "cerebral white boundary"
+      ],
+      "notes": "Alternative Destrieux cortical parcellation from the original Brain for Blender source, with original deep structures and cerebral white boundary surfaces. The white surfaces mark the grey/white interface; they are not fibre tracts or filled volumes. Display independently from the original atlas. Pending generated-asset verification.",
+      "publication": "pending-verified-build",
+      "source": "https://brainder.org/brain-for-blender/"
     }
   ],
   "investigations": [
