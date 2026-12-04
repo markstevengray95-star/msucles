@@ -21,7 +21,7 @@ if(!['low','balanced','high'].includes(settings.quality))settings.quality='balan
 if(!['studio','clinical','contrast'].includes(settings.lighting))settings.lighting='studio';
 if(!['dark','light','black'].includes(settings.background))settings.background='dark';
 settings.exposure=Math.max(.7,Math.min(1.4,Number(settings.exposure)||1));
-let ctx=null,controlsUI={},shadowRoot=[],envTarget=null,lightRig=null;
+let ctx=null,controlsUI={},shadowRoot=[],envTarget=null,lightRig=null,envAttempted=false,renderState=null;
 const presets={
  studio:{sky:0xffeee5,ground:0x899cab,ambient:.85,key:1.55,fill:.65,rim:1.05,env:.62},
  clinical:{sky:0xffffff,ground:0xb3c7d6,ambient:1.15,key:1.25,fill:.85,rim:.45,env:.53},
@@ -50,7 +50,7 @@ function ui(){const header=document.querySelector('header');if(!header)return;st
  select('lighting','Lighting',[['studio','Studio'],['clinical','Clinical'],['contrast','High contrast']],panel);
  select('background','Backdrop',[['dark','Dark studio'],['light','Light studio'],['black','Black']],panel);
  let l=el('label','Exposure '),value=el('output',Number(settings.exposure).toFixed(2)),range=el('input');range.type='range';range.id='anatomy-exposure';range.min='.7';range.max='1.4';range.step='.05';range.value=settings.exposure;range.oninput=()=>{settings.exposure=Number(range.value);value.textContent=settings.exposure.toFixed(2);persist();apply();};l.append(value,range);panel.append(l);
- let reset=el('button','Reset display');reset.type='button';reset.onclick=()=>{settings={...defaults};for(const k of Object.keys(controlsUI))controlsUI[k].value=settings[k];range.value=1;value.textContent='1.00';persist();apply();};panel.append(reset,el('small','High quality uses shadow maps. Settings apply across all brain explorers on this site.'));details.append(panel);nav.append(details);header.append(nav);
+ let reset=el('button','Reset display');reset.type='button';reset.onclick=()=>{settings={...defaults};for(const k of Object.keys(controlsUI))controlsUI[k].value=settings[k];range.value=1;value.textContent='1.00';persist();apply();};panel.append(reset,el('small','Low reduces resolution and frame rate. Balanced adjusts resolution when rendering is slow. High enables shadows. Settings apply across all brain explorers.'));details.append(panel);nav.append(details);header.append(nav);
  new ResizeObserver(()=>document.documentElement.style.setProperty('--anatomy-header',header.getBoundingClientRect().height+'px')).observe(header);
  const view=document.getElementById('view')||document.getElementById('viewport');if(view){let hint=el('div','Drag to rotate · scroll to zoom · right-drag to pan');hint.className='anatomy-view-hint';view.append(hint);}
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&details.open){details.open=false;details.querySelector('summary').focus();}});
@@ -72,9 +72,36 @@ function init({scene,renderer,camera,resize,view}){if(ctx)return;ctx={scene,rend
  for(const [l,p] of [[key,[3,4,5]],[fill,[-4,1,3]],[rim,[-3,4,-5]]]){l.position.set(...p);scene.add(l,l.target);}
  key.shadow.mapSize.set(1024,1024);key.shadow.bias=-.00015;key.shadow.normalBias=.001;key.shadow.radius=3;
  lightRig={hemi,key,fill,rim};renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.shadowMap.type=T.PCFSoftShadowMap;
- envTarget=environment(T,renderer);apply();renderer.domElement.addEventListener('webglcontextlost',()=>{document.body.dataset.graphicsLost='true';});
+ // Keep simulations on their original clock; only skip redundant display frames.
+ const originalRender=renderer.render.bind(renderer);
+ renderState={last:0,elapsed:0,samples:0,scale:1,visible:true,lost:false,baseRatio:1};
+ if(window.IntersectionObserver)new IntersectionObserver(rows=>{renderState.visible=rows.some(r=>r.isIntersecting);},{threshold:.01}).observe(view);
+ renderer.render=function(s,c){
+  if(s!==scene||c!==camera)return originalRender(s,c);
+  if(renderState.lost||document.hidden||!renderState.visible)return;
+  const now=performance.now(),dt=now-renderState.last,limit=settings.quality==='low'?1000/30:1000/60;
+  if(renderState.last&&dt<limit-2)return;
+  renderState.last=now;const begin=performance.now();originalRender(s,c);
+  renderState.elapsed+=performance.now()-begin;renderState.samples++;
+  if(renderState.samples>=45){
+   const avg=renderState.elapsed/renderState.samples;
+   renderState.elapsed=0;renderState.samples=0;
+   if(settings.quality==='balanced'){
+    const scale=avg>25?Math.max(.65,renderState.scale-.10):avg<11?Math.min(1,renderState.scale+.05):renderState.scale;
+    if(Math.abs(scale-renderState.scale)>.001){renderState.scale=scale;renderer.setPixelRatio(renderState.baseRatio*scale);resize();}
+   }
+   document.body.dataset.renderScale=renderState.scale.toFixed(2);
+  }
+ };
+ apply();
+ renderer.domElement.addEventListener('webglcontextlost',e=>{
+  e.preventDefault();renderState.lost=true;document.body.dataset.graphicsLost='true';
+  let warning=document.createElement('div');warning.id='anatomy-context-warning';warning.style.cssText='position:absolute;inset:0;display:grid;place-content:center;z-index:50;background:#10212cee;padding:20px;text-align:center;color:white';
+  let p=el('p','The graphics device lost its WebGL context. Reload this lab to recover.');let b=el('button','Reload lab');b.onclick=()=>location.reload();warning.append(p,b);view.append(warning);
+ });
+ renderer.domElement.addEventListener('webglcontextrestored',()=>{document.querySelector('#anatomy-context-warning p').textContent='Graphics device restored. Reload to safely rebuild the model.';});
 }
-function materials(){for(const root of shadowRoot)root.traverse(o=>{if(!o.isMesh||!o.material)return;for(const m of [].concat(o.material)){if(m.isMeshStandardMaterial||m.isMeshPhysicalMaterial){m.envMapIntensity=presets[settings.lighting].env;m.needsUpdate=true;}}});}
+function materials(){for(const root of shadowRoot)root.traverse(o=>{if(!o.isMesh||!o.material)return;for(const m of [].concat(o.material)){if(m.isMeshStandardMaterial||m.isMeshPhysicalMaterial){m.envMapIntensity=presets[settings.lighting].env;}}});}
 function setModel(roots){if(!ctx||!lightRig)return;shadowRoot=[].concat(roots||[]).filter(Boolean);const T=window.THREE,b=new T.Box3();
  for(const r of shadowRoot){r.updateMatrixWorld(true);b.union(new T.Box3().setFromObject(r));r.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});}
  if(!b.isEmpty()){let center=b.getCenter(new T.Vector3()),radius=Math.max(.05,b.getSize(new T.Vector3()).length()/2);
@@ -83,9 +110,9 @@ function setModel(roots){if(!ctx||!lightRig)return;shadowRoot=[].concat(roots||[
  materials();apply();}
 function apply(){if(!ctx||!lightRig)return;const {scene,renderer,view,resize}=ctx,p=presets[settings.lighting],q=settings.quality,high=q==='high',T=window.THREE;
  lightRig.hemi.color.setHex(p.sky);lightRig.hemi.groundColor.setHex(p.ground);lightRig.hemi.intensity=p.ambient;lightRig.key.intensity=p.key;lightRig.fill.intensity=p.fill;lightRig.rim.intensity=p.rim;
- renderer.toneMappingExposure=settings.exposure;renderer.setPixelRatio(Math.min(devicePixelRatio||1,q==='low'?1:q==='high'?2:1.5));renderer.shadowMap.enabled=high;lightRig.key.castShadow=high;
+ renderer.toneMappingExposure=settings.exposure;const ratio=Math.min(devicePixelRatio||1,q==='low'?1:q==='high'?2:1.5);if(renderState){if(renderState.quality!==q){renderState.scale=1;renderState.quality=q;renderState.elapsed=0;renderState.samples=0;}renderState.baseRatio=ratio;document.body.dataset.renderScale=renderState.scale.toFixed(2);}const targetRatio=ratio*(renderState?.scale||1);if(Math.abs(renderer.getPixelRatio()-targetRatio)>.001)renderer.setPixelRatio(targetRatio);renderer.shadowMap.enabled=high;lightRig.key.castShadow=high;
  const next=high?2048:1024;if(lightRig.key.shadow.mapSize.x!==next){lightRig.key.shadow.map?.dispose();lightRig.key.shadow.map=null;lightRig.key.shadow.mapSize.set(next,next);}
- scene.environment=q==='low'?null:envTarget?.texture||null;
+ if(q!=='low'&&!envAttempted){envAttempted=true;envTarget=environment(T,renderer);}const nextEnv=q==='low'?null:envTarget?.texture||null;if(scene.environment!==nextEnv){scene.environment=nextEnv;for(const root of shadowRoot)root.traverse(o=>{if(o.isMesh)for(const m of [].concat(o.material||[]))m.needsUpdate=true;});}
  view.style.background=settings.background==='light'?'radial-gradient(ellipse,#e0e7eb,#8ca0ac)':settings.background==='black'?'#070b10':'radial-gradient(ellipse at 48% 42%,#405965,#142631 67%,#09131c)';
  document.body.dataset.graphicsQuality=q;document.body.dataset.lightingPreset=settings.lighting;materials();resize();}
 window.AnatomyStudioUI={init,setModel};
