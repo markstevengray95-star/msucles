@@ -377,6 +377,23 @@ cases.push(['OPEN-UNIFIED.html',async p=>{
  await p.keyboard.press('Escape');
  assert.equal(await p.locator('body').getAttribute('data-free-flight'),'false');
  assert.ok(await p.evaluate(pos=>views.get('atlas').camera.position.distanceTo(new THREE.Vector3(...pos))<1e-6,flightBefore));
+ // Test every optional unified view, including a real missing-file retry.
+ await p.locator('#extra').selectOption('neurovascular');
+ await p.route('**/web-assets/neurovascular/neurovascular.glb',route=>route.fulfill({status:503,body:'Temporary unavailable'}));
+ await p.locator('#openExtra').click();
+ await p.waitForFunction(()=>views.get('neurovascular')?.failed===true);
+ assert.ok(await p.locator('.pane[data-id=neurovascular] .retry').isVisible());
+ await p.unroute('**/web-assets/neurovascular/neurovascular.glb');
+ await p.locator('.pane[data-id=neurovascular] .retry').click();
+ await p.waitForFunction(()=>views.get('neurovascular')?.triangles>0,{},{timeout:90000});
+ assert.equal(await p.locator('.pane[data-id=neurovascular]').getAttribute('data-ready'),'true');
+ await p.locator('#extra').selectOption('pathways');
+ await p.locator('#openExtra').click();
+ await p.waitForFunction(()=>views.get('pathways')?.triangles>0,{},{timeout:90000});
+ assert.equal(await p.locator('.pane[data-id=pathways]').getAttribute('data-ready'),'true');
+ assert.equal(await p.evaluate(()=>[...views.values()].filter(v=>v.root).length),8);
+ assert.equal(await p.locator('#workspace>canvas').count(),1);
+ await p.locator('#compare').click();
  await p.setViewportSize({width:450,height:850});
  await p.waitForFunction(()=>document.body.dataset.visibleViews==='1');
  await p.locator('#journeyStart').click();
