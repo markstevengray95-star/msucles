@@ -187,6 +187,32 @@ cases.push(['OPEN-UNIFIED.html',async p=>{
  await p.waitForFunction(()=>[...document.querySelectorAll('.pane:not([hidden])')].every(e=>Number(e.dataset.triangles)>0),{},{timeout:60000});
  assert.equal(await p.locator('#workspace>canvas').count(),1);
  assert.equal(await p.locator('.pane:not([hidden])').count(),4);
+ // Find two different actually ray-pickable regions, then use real pointer events.
+ const hoverTargets=await p.evaluate(()=>{
+   const v=views.get('atlas'),b=v.el.getBoundingClientRect(),found=new Map();
+   for(let y=.16;y<.88&&found.size<3;y+=.07)for(let x=.12;x<.89&&found.size<3;x+=.07){
+     const px=b.left+x*b.width,py=b.top+y*b.height,r=brainHover.locate(px,py);
+     if(r)found.set(r.meta.source_label,{x:px,y:py,label:r.meta.source_label,id:r.id});
+   }
+   return [...found.values()];
+ });
+ assert.ok(hoverTargets.length>=2,'At least two individually hoverable atlas regions');
+ const previousSelection=await p.evaluate(()=>views.get('atlas').selection);
+ for(const target of hoverTargets.slice(0,2)){
+   await p.mouse.move(target.x,target.y);
+   await p.waitForFunction(label=>document.querySelector('.pane[data-id=atlas]').dataset.hoverRegion===label,target.label);
+   assert.ok(await p.locator('.pane[data-id=atlas] .brain-hover-tooltip').isVisible());
+   assert.equal(await p.locator('.pane[data-id=atlas] .brain-hover-tooltip').innerText(),await p.evaluate(label=>BrainHover.name(label),target.label));
+   assert.equal(await p.evaluate(()=>views.get('atlas').selection),previousSelection);
+   assert.ok(await p.evaluate(label=>views.get('atlas').records.filter(r=>r.meta.source_label===label&&r.o.visible).every(r=>r.materials.every(m=>!m.emissive||m.emissive.getHex()===0x24bfa5)),target.label));
+ }
+ await p.mouse.click(hoverTargets[1].x,hoverTargets[1].y);
+ assert.equal(await p.evaluate(()=>views.get('atlas').selection),hoverTargets[1].id);
+ await p.locator('#hoverBrain').uncheck();
+ await p.mouse.move(hoverTargets[0].x,hoverTargets[0].y);
+ assert.equal(await p.locator('.pane[data-id=atlas] .brain-hover-tooltip').isVisible(),false);
+ await p.locator('#hoverBrain').check();
+ await p.locator('#restore').click();
  await p.locator('#graphicsPanel summary').click();
  await p.locator('#graphicsQuality').selectOption('low');
  assert.equal(await p.evaluate(()=>renderer.shadowMap.enabled),false);
