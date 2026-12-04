@@ -5,9 +5,9 @@
 const modules=[
  ['OPEN-BRAIN.html','Brain atlas'],['OPEN-CIRCULATION.html','Cerebral circulation'],
  ['OPEN-NEURONS.html','Neurones & impulses'],['OPEN-SYNAPSE.html','Synapses'],
- ['OPEN-NETWORK.html','Neural circuits'],['OPEN-PATHWAYS.html','Brain-to-body pathways'],['OPEN-SCALE.html','Journey through scales'],['OPEN-TISSUE.html','Microscopic tissue'],['OPEN-MRI.html','MRI scan explorer'],['OPEN-FUNCTION.html','Functional brain activity'],['OPEN-NEUROVASCULAR.html','Glial cells & blood-brain barrier']
+ ['OPEN-NETWORK.html','Neural circuits'],['OPEN-PATHWAYS.html','Brain-to-body pathways'],['OPEN-SCALE.html','Journey through scales'],['OPEN-TISSUE.html','Microscopic tissue'],['OPEN-MRI.html','MRI scan explorer'],['OPEN-FUNCTION.html','Functional brain activity'],['OPEN-NEUROVASCULAR.html','Glial cells & blood-brain barrier'],['OPEN-BODY.html','Whole-body nervous system'],['OPEN-CONDITIONS.html','Neurological conditions']
 ];
-const hubKeys=['brain','brain-circulation','neurons','synapses','neural-network','brain-pathways','brain-scale','brain-tissue','brain-mri','brain-function','brain-neurovascular'];
+const hubKeys=['brain','brain-circulation','neurons','synapses','neural-network','brain-pathways','brain-scale','brain-tissue','brain-mri','brain-function','brain-neurovascular','brain-body','brain-conditions'];
 function sparkHub(){
  try{
   if(location.pathname.includes('/tools/anatomy/studio/brain-explorer/')&&window.parent!==window&&window.parent.location.origin===location.origin&&/^\/tools\/anatomy\/(?:index\.html)?$/.test(window.parent.location.pathname))return window.parent;
