@@ -47,7 +47,7 @@ with zipfile.ZipFile(io.BytesIO(raw)) as z:
         coords=np.where(mask);lo=np.array([int(x.min()) for x in coords]);hi=np.array([int(x.max())+1 for x in coords])
         crop=np.pad(mask[tuple(slice(a,b) for a,b in zip(lo,hi))],1)
         v=f=None
-        for step in (1,2,3,4,5,6):
+        for step in (1,2,3,4,5,6,8,10,12,16,20,24,32):
             try:v,f,_,_=marching_cubes(crop.astype(np.float32),level=.5,step_size=step,allow_degenerate=False)
             except ValueError:continue
             if len(f)<=18000:break
@@ -63,10 +63,11 @@ with zipfile.ZipFile(io.BytesIO(raw)) as z:
         for j in range(3):np.add.at(norm,faces[:,j],fn)
         norm/=np.maximum(np.linalg.norm(norm,axis=1,keepdims=True),1e-8)
         label=Path(item.filename).name.removesuffix(".gz").removesuffix(".nii")
-        group=name_group(label);material=len(doc["materials"]);doc["materials"].append({"name":group,"pbrMetallicRoughness":{"baseColorFactor":colors[group]+[1],"metallicFactor":0,"roughnessFactor":.48},"doubleSided":True})
+        group=next((g for g in ('commissural','projection','association','cerebellar') if g in Path(item.filename).parts),name_group(label));material=len(doc["materials"]);doc["materials"].append({"name":group,"pbrMetallicRoughness":{"baseColorFactor":colors[group]+[1],"metallicFactor":0,"roughnessFactor":.48},"doubleSided":True})
         pos=accessor(p,34962,5126,"VEC3");normal=accessor(norm.astype("<f4"),34962,5126,"VEC3");idx=accessor(faces.reshape(-1),34963,5125,"SCALAR")
         mi=len(doc["meshes"]);doc["meshes"].append({"name":label,"primitives":[{"attributes":{"POSITION":pos,"NORMAL":normal},"indices":idx,"material":material}]})
         ni=len(doc["nodes"]);doc["nodes"].append({"name":label,"mesh":mi,"extras":{"structure_id":"hcp1065-"+str(ni),"source_label":label,"tract_group":group,"source_frame":"ICBM152-2009a-RAS-mm"}});doc["scenes"][0]["nodes"].append(ni)
+        print(label, len(f), 'triangles; sample stride',step,flush=True)
         report.append({"source":item.filename,"label":label,"group":group,"shape":list(im.shape),"affine_ras_mm":im.affine.tolist(),"triangles":len(f),"step":step})
 if len(report)<4 or len(blob)>70*1024*1024:raise RuntimeError("Invalid derived tract catalogue")
 doc["buffers"]=[{"byteLength":len(blob)}]
