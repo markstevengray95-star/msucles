@@ -52,9 +52,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Validate complete generated release
+        run: node brain-explorer/release-audit.cjs
       - name: Test fresh assets in Chromium before publishing
         env:
           LOCAL_THREE: '1'
+          REQUIRE_ALL: '1'
           BRAIN_TEST_OUT: brain-smoke-results
         run: |
           set -euo pipefail
