@@ -27,9 +27,11 @@ jobs:
           set -euo pipefail
           v=4.5.16
           name="blender-$v-linux-x64.tar.xz"
-          base=https://download.blender.org/release/Blender4.5
+          base=https://mirror.blender.org/release/Blender4.5
           cd "$RUNNER_TEMP"
-          curl --fail --location --retry 3 --retry-all-errors --retry-max-time 120 --connect-timeout 20 "$base/$name" -o "$name"
+          if ! curl --fail --location --retry 2 --retry-all-errors --retry-max-time 120 --connect-timeout 20 "$base/$name" -o "$name"; then
+            curl --fail --location --retry 2 --retry-all-errors --retry-max-time 120 --connect-timeout 20 "https://mirror.clarkson.edu/blender/release/Blender4.5/$name" -o "$name"
+          fi
           curl --fail --location --retry 3 --retry-all-errors --retry-max-time 120 --connect-timeout 20 "$base/blender-$v.sha256" -o blender.sha256
           grep " $name$" blender.sha256 | sha256sum --check -
           mkdir -p blender
