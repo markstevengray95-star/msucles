@@ -1,0 +1,46 @@
+name: Brain explorer browser smoke tests
+on:
+  push:
+    branches: [brain-explorer-blender]
+    paths:
+      - 'brain-explorer/OPEN-*.html'
+      - 'brain-explorer/*.js'
+      - 'brain-explorer/test-browser.cjs'
+      - 'brain-explorer/web-assets/**'
+      - '.github/workflows/brain-browser-smoke.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: brain-browser-smoke-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser test dependencies
+        run: |
+          npm install --no-save --no-package-lock playwright@1.56.1 three@0.128.0
+          npx playwright install --with-deps chromium
+      - name: Render all six models and exercise their controls
+        env:
+          LOCAL_THREE: '1'
+          BRAIN_TEST_OUT: brain-smoke-results
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/brain-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8765/brain-explorer/OPEN-BRAIN.html >/dev/null && break; sleep 1; done
+          node brain-explorer/test-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-smoke-screenshots
+          path: brain-smoke-results/
+          if-no-files-found: warn
+          retention-days: 7
