@@ -19,7 +19,7 @@ M={k:mat(k,c) for k,c in {
     "presynaptic":(.53,.29,.24),"postsynaptic":(.47,.28,.22),
     "vesicle":(.72,.49,.26),"calcium_channel":(.19,.52,.52),
     "receptor":(.36,.33,.65),"transporter":(.29,.53,.28),
-    "mitochondrion":(.48,.22,.20),"active_zone":(.66,.37,.23)}.items()}
+    "mitochondrion":(.48,.22,.20),"active_zone":(.66,.37,.23),"lipid_head":(.73,.50,.32),"lipid_tail":(.48,.32,.19),"snare":(.22,.49,.39),"calcium_sensor":(.58,.35,.55),"fusion_pore":(.83,.55,.25),"ampa":(.31,.44,.68),"gabaa":(.47,.30,.60),"cristae":(.72,.36,.26)}.items()}
 def register(o,part,name):
     o.name=name;o.data.materials.append(M[part])
     for p in o.data.polygons:p.use_smooth=True
@@ -66,6 +66,83 @@ for i,x in enumerate((-.72,-.48,-.24,0,.24,.48,.72)):
     ring("receptor","Postsynaptic receptor %d"%i,x,0,-.22,.073)
 for i,x in enumerate((-.72,.72)):
     ring("transporter","Reuptake transporter %d"%i,x,-.25,.22,.066)
+
+# Phase 21: a magnified molecular strip on the near edge of each membrane.
+# Geometry is a symbolic molecular cutaway; distances and counts are not measured.
+class DetailMesh:
+    def __init__(self):self.verts=[];self.faces=[]
+    def ball(self,p,r,n=8,m=5):
+        a=len(self.verts)
+        for i in range(m+1):
+            t=math.pi*i/m
+            for j in range(n):
+                q=math.tau*j/n
+                self.verts.append((p[0]+r[0]*math.sin(t)*math.cos(q),p[1]+r[1]*math.sin(t)*math.sin(q),p[2]+r[2]*math.cos(t)))
+        for i in range(m):
+            for j in range(n):
+                k=a+i*n+j;l=a+i*n+(j+1)%n
+                self.faces.append((k,l,l+n,k+n))
+    def rod(self,p,q,r):
+        from mathutils import Vector
+        p,q=Vector(p),Vector(q);d=(q-p).normalized()
+        u=d.cross(Vector((1,0,0)) if abs(d.x)<.8 else Vector((0,1,0))).normalized();v=d.cross(u);a=len(self.verts);n=8
+        for c in (p,q):
+            for j in range(n):
+                t=math.tau*j/n;self.verts.append(tuple(c+r*(u*math.cos(t)+v*math.sin(t))))
+        for j in range(n):
+            k=a+j;l=a+(j+1)%n;self.faces.append((k,l,l+n,k+n))
+        self.faces.extend([tuple(reversed(range(a,a+n))),tuple(range(a+n,a+2*n))])
+    def finish(self,part,name,**extra):
+        mesh=bpy.data.meshes.new(name);mesh.from_pydata(self.verts,[],self.faces);mesh.update()
+        o=bpy.data.objects.new(name,mesh);bpy.context.collection.objects.link(o);register(o,part,name)
+        o["molecular_detail"]=True
+        for k,v in extra.items():o[k]=v
+        return o
+
+for side,z in (("Presynaptic",.22),("Postsynaptic",-.22)):
+    heads=DetailMesh();tails=DetailMesh()
+    for i in range(25):
+        x=-.81+i*.0675
+        for y in (-.44,-.37,-.30):
+            for direction in (-1,1):
+                hz=z+direction*.037
+                heads.ball((x,y,hz),(.027,.027,.022))
+                for dx in (-.008,.008):
+                    tails.rod((x+dx,y,hz-direction*.012),(x+dx*.65,y+.008,z-direction*.004),.006)
+    heads.finish("lipid_head",side+" phospholipid heads")
+    tails.finish("lipid_tail",side+" phospholipid tails")
+
+# Three docked sites: four symbolic helices and a paired calcium-sensing domain.
+for i,x in enumerate((-.42,0,.42)):
+    g=DetailMesh()
+    for j in range(4):
+        a=j*math.tau/4
+        p=(x+.025*math.cos(a),-.048+.025*math.sin(a),.24)
+        q=(x+.018*math.cos(a+.4),-.048+.018*math.sin(a+.4),.29)
+        g.rod(p,q,.009)
+    g.finish("snare","SNARE bundle %d"%i,site=i)
+    g=DetailMesh();g.ball((x+.071,-.015,.269),(.023,.018,.022));g.ball((x+.093,-.015,.289),(.022,.018,.022))
+    g.finish("calcium_sensor","Synaptotagmin domains %d"%i,site=i)
+    o=ring("fusion_pore","Fusion pore %d"%i,x,0,.218,.046)
+    o["molecular_detail"]=True;o["site"]=i
+
+# Distinct symbolic oligomeric channel geometry: 4 AMPA subunits, 5 GABA-A.
+# Each model replaces the generic receptor display only in molecular mode.
+for i,x in enumerate((-.72,-.48,-.24,0,.24,.48,.72)):
+    for kind,n in (("ampa",4),("gabaa",5)):
+        g=DetailMesh()
+        for j in range(n):
+            a=j*math.tau/n
+            g.ball((x+.052*math.cos(a),.052*math.sin(a),-.195),(.038,.038,.066))
+            g.rod((x+.044*math.cos(a),.044*math.sin(a),-.23),(x+.044*math.cos(a),.044*math.sin(a),-.30),.022)
+        g.finish(kind,kind.upper()+" channel %d"%i,site=i)
+g=DetailMesh()
+for i in range(7):
+    x=-.15+i*.064
+    pts=[(x+.014*math.sin(j*math.pi/5),.08+.075*math.cos(j*math.pi/5),1+.061*math.sin(j*math.pi/5)) for j in range(6)]
+    for a,b in zip(pts,pts[1:]):g.rod(a,b,.009)
+g.finish("cristae","Mitochondrial cristae")
+
 bpy.context.scene["scope"]="Educational chemical synapse cutaway. Cleft and molecular scale exaggerated; no quantitative kinetics."
 # Phase 13: add packed procedural surface detail, preserving anatomical geometry.
 import sys
@@ -85,6 +162,6 @@ with temp.open("rb") as f:
 nodes=[n["extras"] for n in doc["nodes"] if "synapse_part" in n.get("extras",{})]
 if len(nodes)!=len(objects):raise RuntimeError("Missing anatomy metadata")
 temp.replace(OUT/"synapse.glb")
-(OUT/"synapse-manifest.json").write_text(json.dumps({"scope":"Illustrative, not microscopy or molecular scale","objects":len(objects),"parts":sorted(set(n["synapse_part"] for n in nodes))},indent=2))
+(OUT/"synapse-manifest.json").write_text(json.dumps({"scope":"Illustrative, not microscopy or molecular scale","objects":len(objects),"molecular_detail":True,"parts":sorted(set(n["synapse_part"] for n in nodes))},indent=2))
 marker.write_text("Validated "+str(len(objects))+" synapse meshes.")
 print(marker.read_text(),flush=True)
