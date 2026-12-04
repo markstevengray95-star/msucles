@@ -13,7 +13,8 @@ function classify(id,u){if(id==='atlas'){let l=String(u.source_label||'');if(u.a
 if(id==='neurons')return ({dendrite:'dendrites',terminal:'terminals'})[u.part]||u.part||'other';
 if(id==='tissue')return ({neuron:'neurones',axon:'connections',astrocyte:'astrocytes',capillary:'capillaries'})[u.tissue_kind]||'other';
 if(id==='synapse')return ({presynaptic:'membranes',postsynaptic:'membranes',vesicle:'vesicles',calcium_channel:'channels',ampa:'receptors',gabaa:'receptors',receptor:'receptors',snare:'fusion',calcium_sensor:'fusion',fusion_pore:'fusion',mitochondrion:'mitochondria',cristae:'mitochondria',lipid_head:'molecular membrane',lipid_tail:'molecular membrane',transporter:'transporters',active_zone:'fusion'})[u.synapse_part]||'other';
-if(id==='circulation')return ({artery:'arteries',vein:'veins',capillary:'capillaries'})[u.vessel_kind]||u.vessel_kind||'other';
+if(id==='tractography')return u.tract_group||'other source bundles';
+if(id==='circulation')return ({artery:'arteries',vein:'veins',capillary:'capillaries',connection:'communicating arteries',micro_artery:'exchange arteriole',micro_vein:'exchange venule'})[u.vessel_kind]||u.vessel_kind||'other';
 if(id==='neurovascular')return u.vascular_part||'other';if(id==='pathways')return u.route_id||u.pathway_part||'other';return id;}
 root.UnifiedAnatomy={identity,apply,validAffine,review,mriAffine,overlayAllowed,classify};
 })(globalThis);
