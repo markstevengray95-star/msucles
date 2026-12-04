@@ -1,0 +1,71 @@
+name: Build SPL PNL deep anatomy surfaces
+on:
+  push:
+    branches: [brain-explorer-blender]
+    paths:
+      - 'brain-explorer/prepare_deep_atlas.py'
+      - '.github/workflows/brain-deep-assets.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: brain-deep-assets-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    if: github.ref == 'refs/heads/brain-explorer-blender'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Prepare pinned source VTK anatomy
+        run: |
+          python -m pip install numpy==1.26.4 vtk==9.3.1
+          python brain-explorer/prepare_deep_atlas.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify complete release and deep atlas
+        env:
+          REQUIRE_TRACTS: '1'
+          REQUIRE_DEEP: '1'
+          REQUIRE_ALL: '1'
+          LOCAL_THREE: '1'
+          BRAIN_TEST_OUT: brain-smoke-results
+        run: |
+          set -euo pipefail
+          node brain-explorer/release-audit.cjs
+          npm install --no-save --no-package-lock playwright@1.56.1 three@0.128.0
+          npx playwright install --with-deps chromium
+          python -m http.server 8765 --bind 127.0.0.1 >/tmp/brain-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8765/brain-explorer/OPEN-UNIFIED.html >/dev/null && break; sleep 1; done
+          node brain-explorer/test-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: deep-atlas-test-evidence
+          path: |
+            brain-explorer/web-assets/deep-atlas/
+            brain-smoke-results/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Publish validated deep atlas assets only
+        run: |
+          set -euo pipefail
+          git add brain-explorer/web-assets/deep-atlas
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Publish verified SPL PNL deep anatomy surfaces [skip ci]"
+          for attempt in 1 2 3 4 5; do
+            git fetch origin brain-explorer-blender
+            git rebase origin/brain-explorer-blender
+            if git push origin HEAD:brain-explorer-blender; then exit 0; fi
+            sleep 2
+          done
+          exit 1
