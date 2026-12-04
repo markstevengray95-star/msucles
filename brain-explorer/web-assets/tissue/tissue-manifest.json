@@ -1,0 +1,9 @@
+{
+  "scope": "Synthetic teaching environment; no measured connectivity or tissue density",
+  "neurones": 120,
+  "connections": 240,
+  "astrocytes": 20,
+  "capillaries": 5,
+  "objects": 385,
+  "glb_bytes": 11514168
+}
