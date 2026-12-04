@@ -223,6 +223,24 @@ cases.push(['OPEN-UNIFIED.html',async p=>{
  await p.waitForFunction(()=>document.querySelector('.pane[data-id=circulation]').dataset.ready==='true');
  assert.equal(await p.locator('.pane:not([hidden])').count(),2);
  assert.match(await p.locator('#scope').innerText(),/not MRI atlas|Not registered|Do not overlay/i);
+ await p.waitForFunction(()=>views.get('circulation').flow?.mesh.count>0);
+ await p.locator('#vesselExchange').click();
+ assert.ok(await p.evaluate(()=>views.get('circulation').records.filter(r=>r.o.visible).every(r=>r.layer==='capillaries'||r.layer.startsWith('exchange'))));
+ await p.locator('#flowToggle').click();
+ assert.ok(await p.evaluate(()=>flowPaused));
+ await p.locator('#flowVisible').uncheck();
+ await p.waitForFunction(()=>!views.get('circulation').flow.mesh.visible);
+ if(process.env.REQUIRE_TRACTS==='1'||fs.existsSync(path.join(__dirname,'web-assets/tractography/tractography.glb'))){
+   await p.locator('#extra').selectOption('tractography');await p.locator('#openExtra').click();
+   await p.waitForFunction(()=>document.querySelector('.pane[data-id=tractography]')?.dataset.ready==='true',{},{timeout:90000});
+   await p.waitForFunction(()=>views.get('tractography').triangles>0);
+   assert.equal(await p.locator('.pane:not([hidden])').count(),2);
+   assert.match(await p.locator('#scope').innerText(),/not individual streamlines/i);
+   await p.locator('#structure').selectOption({index:1});
+   await p.locator('#isolate').click();
+   assert.equal(await p.evaluate(()=>views.get('tractography').records.filter(r=>r.o.visible).length),1);
+   await p.locator('#restore').click();
+ }
  await p.setViewportSize({width:450,height:850});
  await p.waitForFunction(()=>document.body.dataset.visibleViews==='1');
 }]);
