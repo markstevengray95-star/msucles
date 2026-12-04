@@ -5,9 +5,9 @@
 const modules=[
  ['OPEN-BRAIN.html','Brain atlas'],['OPEN-CIRCULATION.html','Cerebral circulation'],
  ['OPEN-NEURONS.html','Neurones & impulses'],['OPEN-SYNAPSE.html','Synapses'],
- ['OPEN-NETWORK.html','Neural circuits'],['OPEN-PATHWAYS.html','Brain-to-body pathways']
+ ['OPEN-NETWORK.html','Neural circuits'],['OPEN-PATHWAYS.html','Brain-to-body pathways'],['OPEN-SCALE.html','Journey through scales']
 ];
-const hubKeys=['brain','brain-circulation','neurons','synapses','neural-network','brain-pathways'];
+const hubKeys=['brain','brain-circulation','neurons','synapses','neural-network','brain-pathways','brain-scale'];
 function sparkHub(){
  try{
   if(location.pathname.includes('/tools/anatomy/studio/brain-explorer/')&&window.parent!==window&&window.parent.location.origin===location.origin&&/^\/tools\/anatomy\/(?:index\.html)?$/.test(window.parent.location.pathname))return window.parent;
@@ -50,7 +50,7 @@ function ui(){const header=document.querySelector('header');if(!header)return;st
  select('lighting','Lighting',[['studio','Studio'],['clinical','Clinical'],['contrast','High contrast']],panel);
  select('background','Backdrop',[['dark','Dark studio'],['light','Light studio'],['black','Black']],panel);
  let l=el('label','Exposure '),value=el('output',Number(settings.exposure).toFixed(2)),range=el('input');range.type='range';range.id='anatomy-exposure';range.min='.7';range.max='1.4';range.step='.05';range.value=settings.exposure;range.oninput=()=>{settings.exposure=Number(range.value);value.textContent=settings.exposure.toFixed(2);persist();apply();};l.append(value,range);panel.append(l);
- let reset=el('button','Reset display');reset.type='button';reset.onclick=()=>{settings={...defaults};for(const k of Object.keys(controlsUI))controlsUI[k].value=settings[k];range.value=1;value.textContent='1.00';persist();apply();};panel.append(reset,el('small','High quality uses shadow maps. Settings apply across all six explorers on this site.'));details.append(panel);nav.append(details);header.append(nav);
+ let reset=el('button','Reset display');reset.type='button';reset.onclick=()=>{settings={...defaults};for(const k of Object.keys(controlsUI))controlsUI[k].value=settings[k];range.value=1;value.textContent='1.00';persist();apply();};panel.append(reset,el('small','High quality uses shadow maps. Settings apply across all brain explorers on this site.'));details.append(panel);nav.append(details);header.append(nav);
  new ResizeObserver(()=>document.documentElement.style.setProperty('--anatomy-header',header.getBoundingClientRect().height+'px')).observe(header);
  const view=document.getElementById('view')||document.getElementById('viewport');if(view){let hint=el('div','Drag to rotate · scroll to zoom · right-drag to pan');hint.className='anatomy-view-hint';view.append(hint);}
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&details.open){details.open=false;details.querySelector('summary').focus();}});
