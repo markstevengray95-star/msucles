@@ -22,10 +22,10 @@ if not objects:
 # Linear RGB. These are illustrative tissue colours, not measured specimen colours.
 # Each object uses one independently named material and retains its original source ID.
 PALETTES = {
-    "cortex": ((.49,.275,.235), (.65,.405,.345), .53),
-    "deep": ((.38,.235,.205), (.54,.365,.31), .59),
-    "white": ((.64,.53,.42), (.77,.66,.55), .55),
-    "cerebellum": ((.45,.25,.21), (.60,.37,.31), .55),
+    "cortex": ((.40,.215,.175), (.68,.43,.37), .38),
+    "deep": ((.32,.185,.155), (.55,.365,.32), .42),
+    "white": ((.63,.53,.43), (.80,.71,.61), .46),
+    "cerebellum": ((.39,.205,.17), (.64,.395,.33), .38),
     "cavity": ((.22,.41,.44), (.22,.41,.44), .48),
 }
 def category(o):
@@ -43,7 +43,7 @@ def scalar(p):
     a = noise.noise_vector(p * 10.0, noise_basis="PERLIN_ORIGINAL").x
     b = noise.noise_vector(p * 48.0 + Vector((5,9,2)), noise_basis="PERLIN_ORIGINAL").y
     c = noise.noise_vector(p * 135.0 + Vector((1,3,7)), noise_basis="PERLIN_ORIGINAL").z
-    return max(0.0, min(1.0, .5 + .40*a + .18*b + .08*c))
+    return max(0.0, min(1.0, .5 + .54*a + .22*b + .10*c))
 
 original_counts = {}
 for o in objects:
@@ -92,6 +92,11 @@ for o in objects:
 scene["visual_scope"] = "Illustrative baked vertex tissue colours, not measured tissue pigmentation; source anatomy unchanged."
 scene["source_credit"] = str(scene.get("source_credit","")) + " Further adaptation: baked tissue colours and PBR materials."
 # Preserve original files and save a separate editable upgraded source.
+# Phase 13: add packed procedural surface detail, preserving anatomical geometry.
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from tissue_finish import apply_finish
+apply_finish(objects,lambda o:None if category(o)=="cavity" else "white" if category(o)=="white" else "soft",22.0)
 bpy.ops.wm.save_as_mainfile(filepath=str(OUT / "brain-realistic.blend"))
 for o in objects:
     n = len(o.data.polygons)
@@ -123,10 +128,12 @@ temp.replace(dest)
 manifest = {
     "source": "brain.blend; Brain for Blender by Anderson Winkler, https://brainder.org/brain-for-blender/",
     "license": "https://creativecommons.org/licenses/by-sa/3.0/",
-    "changes": "Baked illustrative vertex colours, PBR tissue materials, web decimation.",
+    "changes": "Baked illustrative vertex colours, packed tangent-space normal textures, tissue-specific PBR finish and web decimation.",
     "original_geometry_counts": original_counts,
     "web_primitives": len(primitives),
     "all_primitives_have_vertex_colour": True,
+    "surface_finish": "Phase 13",
+    "normal_mapped_materials": sum("normalTexture" in m for m in gltf.get("materials",[])),
     "glb_bytes": dest.stat().st_size,
     "limitations": "No new anatomy or measured pigmentation; no cerebral vasculature added; source labels and alignment await review."
 }
