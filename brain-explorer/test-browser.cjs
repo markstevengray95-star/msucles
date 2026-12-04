@@ -518,6 +518,21 @@ cases.push(['OPEN-UNIFIED.html',async p=>{
    await p.locator('#wholeBrain').click();
  }
  await p.locator('#compare').click();
+ if(fs.existsSync(path.join(__dirname,'web-assets/deep-atlas/deep-atlas.glb'))){
+   await p.locator('#extra').selectOption('deep-atlas');
+   await p.locator('#openExtra').click();
+   await p.waitForFunction(()=>views.get('deep-atlas')?.triangles>0,{},{timeout:120000});
+   await p.locator('#deepGroup').selectOption('hypothalamus');
+   await p.locator('#deepReveal').click();
+   assert.ok(await p.evaluate(()=>{let v=views.get('deep-atlas');return v.records.filter(r=>r.o.visible).length>=10&&v.records.filter(r=>r.o.visible).every(r=>r.layer==='hypothalamus');}));
+   await p.locator('#deepGroup').selectOption('endocrine glands');
+   await p.locator('#deepReveal').click();
+   const pit=await p.evaluate(()=>views.get('deep-atlas').records.find(r=>r.meta.source_id===3011).id);
+   await p.locator('#structure').selectOption(pit);
+   assert.match(await p.locator('#regionInfoName').innerText(),/anterior pituitary/);
+   assert.equal(await p.locator('#nerveEntries details').count(),12);
+   await p.locator('#compare').click();
+ }
  await p.setViewportSize({width:450,height:850});
  await p.waitForFunction(()=>document.body.dataset.visibleViews==='1');
  await p.locator('#journeyStart').click();
