@@ -140,3 +140,9 @@ assert.equal(BrainRegionInfo.study.length,11);
 assert.ok(BrainRegionInfo.study.every(s=>labels.includes(s.label)), 'Study finder references real atlas structures');
 assert.equal(new Set(BrainRegionInfo.study.map(s=>s.id)).size,11);
 assert.match(BrainRegionInfo.describe('lh.pial.Destrieux.S_parieto_occipital').function,/separating parietal and occipital/);
+
+require('./brain-visuals.js');
+assert.ok(BrainVisuals.tests());
+assert.ok(unified.includes('src="brain-visuals.js"'));
+assert.equal(Object.keys(BrainVisuals.profiles).length,10);
+console.log('Phase 45 tissue categories and interaction palette validated.');
