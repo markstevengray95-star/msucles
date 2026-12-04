@@ -108,3 +108,10 @@ if(process.env.FINAL_RELEASE==='1'){
  assert.ok(catalogue.assets.find(a=>a.id==='tractography').publication==='verified');
  console.log('Final release: all required visual revisions, data and unified dependencies present.');
 }
+
+require('./brain-hover.js');
+assert.ok(labels.every(label=>BrainHover.known(label)),'Every atlas region must have a readable label');
+assert.equal(new Set(labels.map(label=>BrainHover.name(label))).size,labels.length);
+assert.equal(BrainHover.name('lh.pial.DK.unknown'),'Left unclassified cortical parcel');
+assert.ok(unified.includes('src="brain-hover.js"'));
+console.log('Hover label mapping covers all '+labels.length+' distinct atlas regions.');
