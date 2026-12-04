@@ -7,6 +7,13 @@ const modules=[
  ['OPEN-NEURONS.html','Neurones & impulses'],['OPEN-SYNAPSE.html','Synapses'],
  ['OPEN-NETWORK.html','Neural circuits'],['OPEN-PATHWAYS.html','Brain-to-body pathways']
 ];
+const hubKeys=['brain','brain-circulation','neurons','synapses','neural-network','brain-pathways'];
+function sparkHub(){
+ try{
+  if(location.pathname.includes('/tools/anatomy/studio/brain-explorer/')&&window.parent!==window&&window.parent.location.origin===location.origin&&/^\/tools\/anatomy\/(?:index\.html)?$/.test(window.parent.location.pathname))return window.parent;
+ }catch(e){}
+ return null;
+}
 const defaults={quality:'balanced',lighting:'studio',exposure:1,background:'dark'};
 let settings={...defaults};
 try{let saved=JSON.parse(localStorage.getItem('anatomy-display-v1')||'{}');for(const k of Object.keys(defaults))if(saved[k]!==undefined)settings[k]=saved[k];}catch(e){}
@@ -36,8 +43,8 @@ function select(key,label,options,parent){let l=el('label',label),s=el('select')
 function ui(){const header=document.querySelector('header');if(!header)return;style();header.classList.add('anatomy-unified');document.body.classList.add('anatomy-compact');const title=header.firstElementChild;for(const child of [...header.children])if(child!==title)child.remove();
  const nav=el('nav');nav.className='anatomy-nav';nav.setAttribute('aria-label','Anatomy explorer navigation');
  const label=el('label','Explore'),menu=el('select');menu.id='anatomy-module';menu.setAttribute('aria-label','Choose anatomy module');const current=location.pathname.split('/').at(-1);
- for(const [file,name] of modules)menu.append(new Option(name,file));menu.value=modules.some(m=>m[0]===current)?current:modules[0][0];menu.onchange=()=>{if(menu.value!==current)location.href=menu.value;};label.append(menu);nav.append(label);
- const home=el('a','All anatomy labs');home.href='../index.html';nav.append(home);
+ for(const [file,name] of modules)menu.append(new Option(name,file));menu.value=modules.some(m=>m[0]===current)?current:modules[0][0];menu.onchange=()=>{if(menu.value===current)return;let hub=sparkHub(),i=modules.findIndex(m=>m[0]===menu.value);if(hub&&i>=0){hub.location.href='/tools/anatomy/index.html?view='+encodeURIComponent(hubKeys[i]);}else location.href=menu.value;};label.append(menu);nav.append(label);
+ const home=el('a','All anatomy labs');home.href=sparkHub()?'/tools/anatomy/index.html':'../index.html';if(sparkHub())home.target='_top';nav.append(home);
  const details=el('details');details.className='anatomy-display';details.id='anatomy-display';details.append(el('summary','Display settings'));const panel=el('div');panel.className='anatomy-display-panel';
  select('quality','Graphics quality',[['low','Low · school laptops'],['balanced','Balanced'],['high','High · soft shadows']],panel);
  select('lighting','Lighting',[['studio','Studio'],['clinical','Clinical'],['contrast','High contrast']],panel);
