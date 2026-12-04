@@ -13,7 +13,8 @@ const cases=[
  ['OPEN-SYNAPSE.html',async p=>{await p.locator('#start').click();await p.locator('#step').click();await p.locator('#kind').selectOption('inh');await p.locator('#start').click();}],
  ['OPEN-NETWORK.html',async p=>{await p.locator('#preset').selectOption('manual');await p.locator('#both').click();for(let i=0;i<3;i++)await p.locator('#step').click();assert.equal(await p.locator('#out').innerText(),'1');}],
  ['OPEN-PATHWAYS.html',async p=>{await p.locator('#mode').selectOption('reflex');await p.locator('#ascending').check();await p.locator('#start').click();await p.locator('#scrub').fill(await p.locator('#scrub').getAttribute('max'));assert.equal(await p.locator('#response').innerText(),'Activated');assert.equal(await p.locator('#awareness').innerText(),'No signal');}],
- ['OPEN-SCALE.html',async p=>{await p.locator('#motion').uncheck();for(let i=1;i<7;i++){await p.locator('#next').click();await p.waitForFunction(n=>document.body.dataset.scaleStage===String(n)&&document.body.dataset.modelReady==='true',i,{timeout:90000});assert.ok(await p.evaluate(()=>renderer.info.render.triangles>0));if(i===2){await p.locator('#region').selectOption('postcentral');await p.waitForFunction(()=>document.body.dataset.modelReady==='true');}}await p.locator('#stages button').first().click();await p.waitForFunction(()=>document.body.dataset.scaleStage==='0'&&document.body.dataset.modelReady==='true',{},{timeout:90000});assert.match(await p.locator('#scope').innerText(),/Schematic/);}]
+ ['OPEN-SCALE.html',async p=>{await p.locator('#motion').uncheck();for(let i=1;i<8;i++){await p.locator('#next').click();await p.waitForFunction(n=>document.body.dataset.scaleStage===String(n)&&document.body.dataset.modelReady==='true',i,{timeout:90000});assert.ok(await p.evaluate(()=>renderer.info.render.triangles>0));if(i===2){await p.locator('#region').selectOption('postcentral');await p.waitForFunction(()=>document.body.dataset.modelReady==='true');}}await p.locator('#stages button').first().click();await p.waitForFunction(()=>document.body.dataset.scaleStage==='0'&&document.body.dataset.modelReady==='true',{},{timeout:90000});assert.match(await p.locator('#scope').innerText(),/Schematic/);}],
+ ['OPEN-TISSUE.html',async p=>{assert.equal(await p.locator('#cellCount').innerText(),'120');assert.equal(await p.locator('#edgeCount').innerText(),'240');await p.locator('#density').selectOption('local');await p.locator('#glia').uncheck();await p.locator('#cell').selectOption('12');await p.locator('#focus').click();await p.locator('#start').click();await p.locator('#step').click();assert.match(await p.locator('#activity').innerText(),/Connection|Reached neurone/);await p.locator('#reset').click();assert.match(await p.locator('#activity').innerText(),/Ready/);await p.locator('#fit').click();}]
 ];
 (async()=>{
  const browser=await chromium.launch({headless:true,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
@@ -33,7 +34,7 @@ const cases=[
    assert.equal(res.status(),200);
    await p.waitForFunction(()=>document.body.dataset.modelReady==='true',{},{timeout:90000});
    await p.waitForFunction(()=>typeof renderer!=='undefined'&&renderer.info.render.triangles>0,{},{timeout:30000});
-   assert.equal(await p.locator('#anatomy-module option').count(),7);
+   assert.equal(await p.locator('#anatomy-module option').count(),8);
    assert.equal(await p.locator('#anatomy-module').inputValue(),file);
    await p.locator('#anatomy-display summary').click();
    await p.locator('#anatomy-quality').selectOption('low');
