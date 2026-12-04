@@ -32,6 +32,25 @@ const cases=[
    assert.equal(res.status(),200);
    await p.waitForFunction(()=>document.body.dataset.modelReady==='true',{},{timeout:90000});
    await p.waitForFunction(()=>typeof renderer!=='undefined'&&renderer.info.render.triangles>0,{},{timeout:30000});
+   assert.equal(await p.locator('#anatomy-module option').count(),6);
+   assert.equal(await p.locator('#anatomy-module').inputValue(),file);
+   await p.locator('#anatomy-display summary').click();
+   await p.locator('#anatomy-quality').selectOption('low');
+   assert.equal(await p.evaluate(()=>renderer.shadowMap.enabled),false);
+   await p.locator('#anatomy-lighting').selectOption('clinical');
+   assert.equal(await p.locator('body').getAttribute('data-lighting-preset'),'clinical');
+   await p.locator('#anatomy-background').selectOption('light');
+   await p.locator('#anatomy-exposure').fill('1.15');
+   assert.equal(await p.evaluate(()=>renderer.toneMappingExposure),1.15);
+   if(file==='OPEN-NEURONS.html'){
+     await p.locator('#anatomy-quality').selectOption('high');
+     assert.equal(await p.evaluate(()=>renderer.shadowMap.enabled),true);
+     await p.waitForTimeout(300);
+     await p.screenshot({path:path.join(out,'neurones-high-quality.png')});
+   }
+   await p.locator('#anatomy-display-panel button, .anatomy-display-panel button').click();
+   assert.equal(await p.locator('body').getAttribute('data-graphics-quality'),'balanced');
+   await p.locator('#anatomy-display summary').click();
    await exercise(p);
    await p.waitForTimeout(350);
    assert.equal(errors.length,0,errors.join(' | '));
