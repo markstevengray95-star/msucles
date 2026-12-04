@@ -92,3 +92,19 @@ require('./unified-simulation.js');
 assert.ok(globalThis.UnifiedSimulation.tests());
 assert.ok(unified.includes('src="unified-simulation.js"'));
 console.log('Unified deterministic simulation rules and source dependency validated.');
+
+if(process.env.FINAL_RELEASE==='1'){
+ const finishedAtlas=json('web-assets/atlas/brain-realistic-manifest.json');
+ assert.equal(finishedAtlas.surface_finish,'Phase 32–33');
+ assert.equal(finishedAtlas.source_geometry_preserved,true);
+ assert.equal(upgradedNeuron.visual_revision,37);
+ assert.equal(tissue.visual_revision,36);
+ assert.equal(syn.visual_revision,38);
+ const tr=json('web-assets/tractography/tractography-manifest.json');
+ assert.equal(tr.bundles.length,87);
+ assert.ok(read('START-UNIFIED.bat').length);
+ assert.ok(read('serve_brain.py').toString().includes('OPEN-UNIFIED.html'));
+ for(const x of unified.matchAll(/<script src="([^"]+)"/g))if(!/^https?:/.test(x[1]))assert.ok(read(x[1]).length,x[1]);
+ assert.ok(catalogue.assets.find(a=>a.id==='tractography').publication==='verified');
+ console.log('Final release: all required visual revisions, data and unified dependencies present.');
+}
