@@ -31,6 +31,13 @@ for name in names:
         assert magic==b"glTF" and version==2 and size==p.stat().st_size and size<90*1024*1024 and kind==0x4e4f534a, name
         doc=json.loads(f.read(n))
         assert doc.get("meshes"),name
+        if module!="atlas" or name=="brain-realistic.glb":
+            materials=doc.get("materials",[])
+            normals=[m["normalTexture"] for m in materials if "normalTexture" in m]
+            assert normals and (module=="atlas" or len(normals)==len(materials)), "Phase 13 normal textures missing: "+name
+            assert all("bufferView" in im and "uri" not in im for im in doc.get("images",[])), "Unpacked image: "+name
+            assert all("TEXCOORD_0" in p["attributes"] for mesh in doc["meshes"] for p in mesh["primitives"] if "normalTexture" in materials[p.get("material",0)]), "Missing texture coordinates: "+name
+            print("Phase 13:",len(normals),"normal-mapped materials")
     print(name,size,"validated")
 dest.mkdir(parents=True,exist_ok=True)
 for name in names:shutil.copy2(src/name,dest/name)
@@ -39,10 +46,10 @@ if (src/"ATTRIBUTION.txt").exists():shutil.copy2(src/"ATTRIBUTION.txt",dest/"ATT
 PY
   printf '%s\n' "$digest" > "$dest/.source-sha"
 }
-build neurons generated/neurons build_neurons.py
-build circulation generated/circulation build_circulation.py
-build atlas generated/atlas build_atlas.py build_brain.py upgrade_brain_materials.py
+build neurons generated/neurons build_neurons.py tissue_finish.py
+build circulation generated/circulation build_circulation.py tissue_finish.py
+build atlas generated/atlas build_atlas.py build_brain.py upgrade_brain_materials.py tissue_finish.py
 
-build synapse generated/synapse build_synapse.py
+build synapse generated/synapse build_synapse.py tissue_finish.py
 
-build pathways generated/pathways build_pathways.py
+build pathways generated/pathways build_pathways.py tissue_finish.py
