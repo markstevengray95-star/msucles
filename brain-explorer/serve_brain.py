@@ -4,8 +4,10 @@ from pathlib import Path
 import functools
 import webbrowser
 import threading
+import sys
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
+PAGE = "OPEN-UNIFIED.html" if "--unified" in sys.argv else "OPEN-BRAIN.html"
 class Handler(SimpleHTTPRequestHandler):
     def end_headers(self):
         self.send_header("Cache-Control", "no-store")
@@ -13,8 +15,8 @@ class Handler(SimpleHTTPRequestHandler):
 
 handler = functools.partial(Handler, directory=str(ROOT))
 with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
-    url = f"http://127.0.0.1:{server.server_port}/OPEN-BRAIN.html"
-    print("Interactive Brain Explorer V6.1:", url, flush=True)
+    url = f"http://127.0.0.1:{server.server_port}/brain-explorer/{PAGE}"
+    print("Brain Explorer:", url, flush=True)
     print("Keep this window open while using the explorer. Press Ctrl+C to close.", flush=True)
     threading.Thread(target=webbrowser.open, args=(url,), daemon=True).start()
     try:
