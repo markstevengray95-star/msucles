@@ -135,3 +135,8 @@ assert.ok(BrainRegionInfo.tests(labels),'Educational description coverage for or
 assert.ok(unified.includes('src="brain-region-info.js"'));
 assert.ok(labels.every(label=>{const d=BrainRegionInfo.describe(label);return d.name&&d.location&&d.function&&d.category;}));
 console.log('Brain region information validated for all '+labels.length+' original atlas labels.');
+
+assert.equal(BrainRegionInfo.study.length,11);
+assert.ok(BrainRegionInfo.study.every(s=>labels.includes(s.label)), 'Study finder references real atlas structures');
+assert.equal(new Set(BrainRegionInfo.study.map(s=>s.id)).size,11);
+assert.match(BrainRegionInfo.describe('lh.pial.Destrieux.S_parieto_occipital').function,/separating parietal and occipital/);
