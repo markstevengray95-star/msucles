@@ -32,7 +32,7 @@ for(const a of catalogue.assets){
  assert.ok(['provisional-atlas','unregistered','illustrative','unavailable'].includes(a.registration));
  if(a.registration==='unavailable')assert.equal(a.paths.length,0);
  else assert.ok(a.paths.length>0);
- for(const p of a.paths){if(a.publication==='pending-verified-build'&&!fs.existsSync(path.join(base,p))&&process.env.REQUIRE_TRACTS!=='1')continue;assert.ok(read(p).length>0,p);}
+ for(const p of a.paths){if(a.publication==='pending-verified-build'&&!fs.existsSync(path.join(base,p))&&!(a.id==='tractography'&&process.env.REQUIRE_TRACTS==='1')&&!(a.id==='detailed-atlas'&&process.env.REQUIRE_DETAILED==='1'))continue;assert.ok(read(p).length>0,p);}
  assert.equal(new Set(a.layers).size,a.layers.length);
 }
 assert.equal(new Set(catalogue.investigations.map(m=>m.route)).size,14);
@@ -117,7 +117,7 @@ assert.ok(unified.includes('src="brain-hover.js"'));
 console.log('Hover label mapping covers all '+labels.length+' distinct atlas regions.');
 
 const detailFile='web-assets/detailed-atlas/detailed-atlas.glb';
-if(fs.existsSync(path.join(base,detailFile))){
+if(fs.existsSync(path.join(base,detailFile))||process.env.REQUIRE_DETAILED==='1'){
  const d=glb(detailFile),m=json('web-assets/detailed-atlas/detailed-atlas-manifest.json');
  assert.equal(m.atlas,'Destrieux');
  assert.ok(m.structures.filter(s=>s.group==='cortex').length>=140);
