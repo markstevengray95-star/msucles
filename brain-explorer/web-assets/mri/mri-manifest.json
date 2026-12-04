@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "dataset": "ICBM 152 Nonlinear Asymmetric 2009c, T1w 2 mm",
+  "templateflow_id": "MNI152NLin2009cAsym",
+  "source": "https://templateflow.s3.amazonaws.com/tpl-MNI152NLin2009cAsym/tpl-MNI152NLin2009cAsym_res-02_T1w.nii.gz",
+  "source_sha256": "7c4e551ae8150ac1f468595bd62074aa15aed747cd334fce6d177182972b6220",
+  "volume_sha256": "7d409a474aa615e9a3bfb92c583a72222aa4ef1f0d53110529271df09be0733c",
+  "shape": [
+    97,
+    115,
+    97
+  ],
+  "spacing_mm": [
+    2.0,
+    2.0,
+    2.0
+  ],
+  "origin_ras_mm": [
+    -96.5,
+    -132.5,
+    -78.5
+  ],
+  "orientation": "RAS",
+  "layout": "x-fastest",
+  "encoding": "uint8",
+  "display_scaling": "positive voxel 99.5th percentile mapped to 255; clipped and rounded",
+  "scope": "Population-average T1-weighted MRI, not an individual patient; independent of the Blender atlas registration.",
+  "license": "LICENSE.txt",
+  "references": [
+    "Fonov et al. 2011, doi:10.1016/j.neuroimage.2010.07.033",
+    "Fonov et al. 2009, doi:10.1016/S1053-8119(09)70884-5",
+    "TemplateFlow, doi:10.1038/s41592-022-01681-2"
+  ]
+}
