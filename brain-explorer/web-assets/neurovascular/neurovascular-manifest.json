@@ -1,0 +1,18 @@
+{
+  "scope": "Synthetic teaching cutaway, not measured histology or permeability",
+  "objects": 88,
+  "parts": [
+    "astrocyte",
+    "axon",
+    "basement",
+    "endfoot",
+    "endothelium",
+    "junction",
+    "microglia",
+    "myelin",
+    "oligodendrocyte",
+    "pericyte",
+    "transporter"
+  ],
+  "glb_bytes": 1341260
+}

@@ -1,13 +1,22 @@
 {
   "scope": "Illustrative, not microscopy or molecular scale",
-  "objects": 37,
+  "objects": 65,
+  "molecular_detail": true,
   "parts": [
     "active_zone",
+    "ampa",
     "calcium_channel",
+    "calcium_sensor",
+    "cristae",
+    "fusion_pore",
+    "gabaa",
+    "lipid_head",
+    "lipid_tail",
     "mitochondrion",
     "postsynaptic",
     "presynaptic",
     "receptor",
+    "snare",
     "transporter",
     "vesicle"
   ]
