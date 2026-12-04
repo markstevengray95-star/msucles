@@ -7,7 +7,26 @@ const base=process.env.BRAIN_TEST_URL||'http://127.0.0.1:8765/brain-explorer/';
 const out=process.env.BRAIN_TEST_OUT||'/tmp/brain-smoke';
 fs.mkdirSync(out,{recursive:true});
 const cases=[
- ['OPEN-BRAIN.html',async p=>{await p.locator('#quickTour').click();await p.locator('#quickNext').click();await p.locator('#quickExit').click();}],
+ ['OPEN-BRAIN.html',async p=>{await p.locator('#quickTour').click();await p.locator('#quickNext').click();await p.locator('#quickExit').click();
+   await p.locator('#dissectCortex').click();
+   assert.equal(await p.evaluate(()=>records.filter(r=>r.g.kind==='cortex'&&r.o.visible).length),0);
+   await p.locator('#dissectUndo').click();
+   assert.ok(await p.evaluate(()=>records.some(r=>r.g.kind==='cortex'&&r.o.visible)));
+   await p.locator('#dissectRedo').click();
+   assert.equal(await p.evaluate(()=>records.filter(r=>r.g.kind==='cortex'&&r.o.visible).length),0);
+   await p.locator('#dissectReset').click();
+   const before=await p.evaluate(()=>records.map(r=>r.o.position.toArray()));
+   await p.locator('#dissectExplode').fill('65');
+   assert.ok(await p.evaluate(b=>records.some((r,i)=>r.o.position.distanceTo(new THREE.Vector3(...b[i]))>1e-5),before));
+   await p.locator('#dissectReset').click();
+   assert.ok(await p.evaluate(b=>records.every((r,i)=>r.o.position.distanceTo(new THREE.Vector3(...b[i]))<1e-6),before));
+   await p.locator('#cut').check();
+   await p.locator('#dissectTilt').fill('45');
+   await p.locator('#dissectTurn').fill('30');
+   const normal=await p.evaluate(()=>plane.normal.toArray());
+   await p.locator('#dissectSectionFlip').check();
+   assert.ok(await p.evaluate(n=>plane.normal.clone().add(new THREE.Vector3(...n)).length()<1e-6,normal));
+   await p.locator('#restore').click();}],
  ['OPEN-NEURONS.html',async p=>{await p.locator('#type').selectOption('pyramidal');await p.locator('#type').selectOption('motor');await p.locator('#fire').click();await p.locator('#stepSignal').click();assert.match(await p.locator('#signalState').innerText(),/Threshold reached/);}],
  ['OPEN-CIRCULATION.html',async p=>{await p.locator('#pause').click();await p.locator('#region').selectOption('micro');assert.ok(await p.locator('#vessels option').count()>1);}],
  ['OPEN-SYNAPSE.html',async p=>{await p.locator('#start').click();await p.locator('#step').click();await p.locator('#kind').selectOption('inh');await p.locator('#start').click();}],
