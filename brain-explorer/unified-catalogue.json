@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "phase": 41,
+  "phase": 43,
   "baseline": "8286bfeb6ae1bd39432c481526ebadb95e20005c",
   "assets": [
     {
@@ -459,6 +459,13 @@
     "eight-stop-scale-journey",
     "restoreable-camera-and-layer-state",
     "bounded-free-flight",
-    "reduced-motion"
+    "reduced-motion",
+    "integrated-action-potential",
+    "integrated-synaptic-transmission",
+    "functional-network-highlights",
+    "integrated-cerebral-flow",
+    "studio-reflections",
+    "adaptive-graphics",
+    "active-pane-soft-shadows"
   ]
 }
