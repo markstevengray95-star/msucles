@@ -191,7 +191,7 @@ cases.push(['OPEN-UNIFIED.html',async p=>{
  const hoverTargets=await p.evaluate(()=>{
    const v=views.get('atlas'),b=v.el.getBoundingClientRect(),found=new Map();
    for(let y=.16;y<.88&&found.size<3;y+=.07)for(let x=.12;x<.89&&found.size<3;x+=.07){
-     const px=b.left+x*b.width,py=b.top+y*b.height,r=brainHover.locate(px,py);
+     const px=b.left+x*b.width,py=b.top+y*b.height;if(!v.el.contains(document.elementFromPoint(px,py)))continue;const r=brainHover.locate(px,py);
      if(r)found.set(r.meta.source_label,{x:px,y:py,label:r.meta.source_label,id:r.id});
    }
    return [...found.values()];
@@ -225,7 +225,24 @@ cases.push(['OPEN-UNIFIED.html',async p=>{
  await p.locator('#wholeBrain').click();
  assert.equal(await p.locator('#section').isChecked(),false);
  assert.ok(await p.evaluate(()=>views.get('atlas').records.every(r=>r.materials.every(m=>!m.clippingPlanes.length))));
- await p.locator('#compare').click();
+ await p.locator('#quickSide').click();
+ assert.ok(await p.locator('#quickDepthWrap').isVisible());
+ await p.locator('#quickDepth').fill('-30');
+ assert.equal(await p.locator('#sectionDepth').inputValue(),'-30');
+ await p.locator('#quickWhole').click();
+ assert.equal(await p.locator('#quickDepthWrap').isVisible(),false);
+ await p.locator('#quickStudy').click();
+ await p.locator('#studySearch').fill('memory');
+ // Search matches explicit region title and study cue, not arbitrary mesh names.
+ await p.locator('#studySearch').fill('hippocampus');
+ assert.equal(await p.locator('.study-target').count(),1);
+ await p.locator('.study-target').click();
+ await p.waitForFunction(()=>!tween&&views.get('atlas').records.find(r=>r.id===views.get('atlas').selection)?.meta.source_label==='Left-Hippocampus');
+ assert.match(await p.locator('#regionInfoName').innerText(),/hippocampus/i);
+ assert.equal(await p.evaluate(()=>views.get('atlas').layers.get('cortex').opacity),18);
+ assert.equal(await p.locator('#studyPanel').isVisible(),false);
+ await p.locator('#quickWhole').click();
+ await p.locator('#quickCompare').click();
  await p.locator('#hoverBrain').uncheck();
  await p.mouse.move(hoverTargets[0].x,hoverTargets[0].y);
  assert.equal(await p.locator('.pane[data-id=atlas] .brain-hover-tooltip').isVisible(),false);
