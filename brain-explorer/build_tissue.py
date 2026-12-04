@@ -1,4 +1,4 @@
-"""Phase 17: synthetic cortical tissue teaching scene, not measured connectomics."""
+"""Phase 36: organic synthetic cortical tissue, not measured histology or connectomics."""
 import bpy, math, random, json, struct, sys
 from pathlib import Path
 from mathutils import Vector
@@ -34,12 +34,12 @@ class Geo:
                     a=start+(i-1)*sides+j;b=start+(i-1)*sides+(j+1)%sides;self.f.append((a,b,b+sides,a+sides))
         self.f.append(tuple(start+j for j in reversed(range(sides))))
         self.f.append(tuple(start+(len(pts)-1)*sides+j for j in range(sides)))
-    def blob(self,c,r,sides=12,rings=8):
+    def blob(self,c,r,sides=16,rings=10):
         c=Vector(c);a=len(self.v)
         for i in range(rings+1):
             t=math.pi*i/rings
             for j in range(sides):
-                q=math.tau*j/sides;d=1+.06*math.sin(3*q+2*t)
+                q=math.tau*j/sides;d=1+.075*math.sin(3*q+2*t)+.035*math.sin(5*q-3*t)
                 self.v.append(tuple(c+Vector((r[0]*math.sin(t)*math.cos(q)*d,r[1]*math.sin(t)*math.sin(q)*d,r[2]*math.cos(t)))))
         for i in range(rings):
             for j in range(sides):
@@ -53,48 +53,62 @@ class Geo:
         for k,v in extras.items():o[k]=v
         objects.append(o);return o
 def random_dir():return Vector((rng.uniform(-1,1),rng.uniform(-1,1),rng.uniform(-1,1))).normalized()
-def branch(g,p,d,length,r,depth):
-    p=Vector(p);d=Vector(d).normalized();bend=random_dir()*length*.22
-    pts=[p+d*length*i/5+bend*math.sin(math.pi*i/5) for i in range(6)]
-    g.tube(pts,[r*(1-.70*i/5) for i in range(6)])
+def branch(g,p,d,length,r,depth,spiny=False):
+    p=Vector(p);d=Vector(d).normalized();bend=random_dir()*length*rng.uniform(.13,.30)
+    pts=[p+d*length*i/8+bend*math.sin(math.pi*i/8) for i in range(9)]
+    g.tube(pts,[r*(1-.72*i/8)*(1+.08*math.sin(i*1.7)) for i in range(9)],8)
+    # Enlarged illustrative dendritic spines, not confirmed synaptic contacts.
+    if spiny and depth<=1:
+        for i in (3,6):
+            side=d.cross(random_dir())
+            if side.length<1e-6:continue
+            side.normalize();base=pts[i];neck=base+side*(r*.9+.023);tip=neck+side*.022
+            g.tube([base,neck,tip],[.009,.007,.010],5)
+            g.blob(tip,(.018,.015,.018),7,5)
     if depth:
-        for j in range(2):branch(g,pts[-1],d+random_dir()*.95,length*.61,r*.46,depth-1)
-# Jittered lattice prevents exact soma overlap. Arbitrary model coordinates.
+        for j in range(2):branch(g,pts[-1],d+random_dir()*.95,length*rng.uniform(.49,.68),r*.46,depth-1,spiny)
+# Deterministic rejection sampling creates irregular spaces instead of visible
+# rows. Minimum separation is a teaching-scene constraint, not tissue density.
 centers=[]
-for z in range(4):
-    for y in range(5):
-        for x in range(6):
-            p=Vector(((x-2.5)*1.25+rng.uniform(-.25,.25),(y-2)*1.25+rng.uniform(-.25,.25),(z-1.5)*1.25+rng.uniform(-.25,.25)))
-            centers.append(p)
+for attempt in range(100000):
+    if len(centers)==120:break
+    p=Vector((rng.uniform(-3.25,3.25),rng.uniform(-2.7,2.7),rng.uniform(-2.15,2.15)))
+    if all((p-q).length>=.72 for q in centers):centers.append(p)
+if len(centers)!=120:raise RuntimeError("Could not place 120 separate somata")
 for i,p in enumerate(centers):
-    g=Geo();g.blob(p,(.18,.15,.25))
-    apical=Vector((rng.uniform(-.30,.30),rng.uniform(-.30,.30),1))
-    branch(g,p,apical,.70,.055,2)
-    for j in range(4):
-        a=j*math.tau/4+rng.uniform(-.4,.4)
-        branch(g,p,Vector((math.cos(a),math.sin(a),rng.uniform(-.5,.1))),.48,.038,1)
-    g.make("Neurone %03d"%(i+1),"neuron",cell_id=i,cell_center_json=json.dumps(xyz(p)))
+    g=Geo();size=rng.uniform(.78,1.22)
+    g.blob(p,(.18*size,.15*size,.25*size))
+    apical=Vector((rng.uniform(-.40,.40),rng.uniform(-.40,.40),1))
+    branch(g,p,apical,rng.uniform(.58,.93),.055*size,2,True)
+    count=rng.choice((3,4,5))
+    for j in range(count):
+        a=j*math.tau/count+rng.uniform(-.5,.5)
+        branch(g,p,Vector((math.cos(a),math.sin(a),rng.uniform(-.65,.12))),rng.uniform(.35,.64),.038*size,1,True)
+    g.make("Neurone %03d"%(i+1),"neuron",cell_id=i,cell_center_json=json.dumps(xyz(p)),visual_detail="irregular soma and dendritic spines")
 # Synthetic directed teaching connections. Endpoints approximate adjacent cells;
 # geometry is not an observed synapse and does not encode actual connectivity.
 edges=[]
 for i,p in enumerate(centers):
     near=sorted((j for j in range(len(centers)) if j!=i),key=lambda j:(centers[j]-p).length)
+    # Neighbour links are deliberately illustrative, not anatomical synapses.
     for j in near[:2]:
         target=centers[j];d=target-p
         bend=random_dir()*.25
         pts=[p+d*k/12+bend*math.sin(math.pi*k/12) for k in range(13)]
-        g=Geo();g.tube(pts,[.018]*len(pts),6)
+        g=Geo();g.tube(pts,[.014+.005*math.sin(k*.7+i)**2 for k in range(len(pts))],8)
         eid=len(edges);path=[xyz(q) for q in pts]
         g.make("Connection %03d"%eid,"axon",edge_id=eid,from_cell=i,to_cell=j,path_json=json.dumps(path))
         edges.append({"id":eid,"from":i,"to":j})
 for i in range(20):
     p=Vector((rng.uniform(-3.3,3.3),rng.uniform(-2.5,2.5),rng.uniform(-1.9,1.9)))
     g=Geo();g.blob(p,(.14,.13,.15))
-    for j in range(7):branch(g,p,random_dir(),.42,.033,1)
+    for j in range(rng.randint(6,9)):branch(g,p,random_dir(),rng.uniform(.30,.54),.033,2)
     g.make("Astrocyte %02d"%(i+1),"astrocyte")
 for i in range(5):
-    g=Geo();pts=[Vector((-3.9+7.8*k/32,(-2+i)*1.10+.14*math.sin(k*.4+i),.8*math.sin(k*.24+i))) for k in range(33)]
-    g.tube(pts,[.074+.01*math.sin(k*.4) for k in range(33)],10)
+    g=Geo();phase=rng.uniform(0,math.tau);pts=[Vector((-3.9+7.8*k/48,(-2+i)*1.10+.26*math.sin(k*.31+phase)+.11*math.sin(k*.67+i),.65*math.sin(k*.23+phase))) for k in range(49)]
+    g.tube(pts,[.064+.012*math.sin(k*.3+phase) for k in range(49)],12)
+    for k,sign in ((12,1),(30,-1)):
+        base=pts[k];branch(g,base,(.45,sign,.36*math.cos(phase)),.62,.039,1)
     g.make("Capillary %02d"%(i+1),"capillary")
 apply_finish(objects,lambda o:{"neuron":"soft","astrocyte":"soft","axon":"lipid","capillary":"vascular"}[o["tissue_kind"]],2.5)
 bpy.context.scene["scope"]="Synthetic tissue scene, arbitrary scale and connectivity; not histology or MRI-registered."
@@ -112,7 +126,7 @@ nodes=[n["extras"] for n in doc["nodes"] if "tissue_kind" in n.get("extras",{})]
 if len(nodes)!=len(objects) or sum("path_json" in n for n in nodes)!=len(edges):raise RuntimeError("Tissue metadata missing")
 if tmp.stat().st_size>48*1024*1024:raise RuntimeError("Tissue asset exceeds 48 MiB budget")
 tmp.replace(OUT/"tissue.glb")
-manifest={"scope":"Synthetic teaching environment; no measured connectivity or tissue density","neurones":len(centers),"connections":len(edges),"astrocytes":20,"capillaries":5,"objects":len(objects),"glb_bytes":(OUT/"tissue.glb").stat().st_size}
+manifest={"scope":"Synthetic teaching environment; no measured connectivity or tissue density","neurones":len(centers),"connections":len(edges),"astrocytes":20,"capillaries":5,"objects":len(objects),"visual_revision":36,"minimum_soma_separation":.72,"layout":"seeded rejection sampling with variable soma size and dendritic spines","glb_bytes":(OUT/"tissue.glb").stat().st_size}
 (OUT/"tissue-manifest.json").write_text(json.dumps(manifest,indent=2))
 (OUT/"BUILD-SUCCESS.txt").write_text("Validated "+str(len(objects))+" tissue components")
 print(manifest,flush=True)
