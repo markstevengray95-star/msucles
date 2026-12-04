@@ -53,7 +53,29 @@ const cases=[
    await p.locator('#reset').click();}],
  ['OPEN-NETWORK.html',async p=>{await p.locator('#preset').selectOption('manual');await p.locator('#both').click();for(let i=0;i<3;i++)await p.locator('#step').click();assert.equal(await p.locator('#out').innerText(),'1');}],
  ['OPEN-PATHWAYS.html',async p=>{await p.locator('#mode').selectOption('reflex');await p.locator('#ascending').check();await p.locator('#start').click();await p.locator('#scrub').fill(await p.locator('#scrub').getAttribute('max'));assert.equal(await p.locator('#response').innerText(),'Activated');assert.equal(await p.locator('#awareness').innerText(),'No signal');}],
- ['OPEN-SCALE.html',async p=>{await p.locator('#motion').uncheck();for(let i=1;i<8;i++){await p.locator('#next').click();await p.waitForFunction(n=>document.body.dataset.scaleStage===String(n)&&document.body.dataset.modelReady==='true',i,{timeout:90000});assert.ok(await p.evaluate(()=>renderer.info.render.triangles>0));if(i===2){await p.locator('#region').selectOption('postcentral');await p.waitForFunction(()=>document.body.dataset.modelReady==='true');}}await p.locator('#stages button').first().click();await p.waitForFunction(()=>document.body.dataset.scaleStage==='0'&&document.body.dataset.modelReady==='true',{},{timeout:90000});assert.match(await p.locator('#scope').innerText(),/Schematic/);}],
+ ['OPEN-SCALE.html',async p=>{await p.locator('#motion').uncheck();for(let i=1;i<8;i++){await p.locator('#next').click();await p.waitForFunction(n=>document.body.dataset.scaleStage===String(n)&&document.body.dataset.modelReady==='true',i,{timeout:90000});assert.ok(await p.evaluate(()=>renderer.info.render.triangles>0));if(i===2){await p.locator('#region').selectOption('postcentral');await p.waitForFunction(()=>document.body.dataset.modelReady==='true');}}await p.locator('#stages button').first().click();await p.waitForFunction(()=>document.body.dataset.scaleStage==='0'&&document.body.dataset.modelReady==='true',{},{timeout:90000});assert.match(await p.locator('#scope').innerText(),/Schematic/);
+  await p.locator('#tourSelect').selectOption('gcse');
+  await p.locator('#tourStart').click();
+  await p.waitForFunction(()=>document.body.dataset.tourStop==='0'&&document.body.dataset.tourActive==='true'&&!document.querySelector('#tourNext').disabled);
+  assert.equal(await p.locator('#tourOverlay').isVisible(),true);
+  await p.locator('#tourReveal').click();
+  assert.match(await p.locator('#tourAnswer').innerText(),/muscle or gland/);
+  await p.locator('#tourCaptions').uncheck();
+  assert.equal(await p.locator('#tourOverlay').isVisible(),false);
+  await p.locator('#tourSpeak').click();
+  await p.locator('#tourStop').click();
+  assert.match(await p.locator('#tourAudioStatus').innerText(),/Narration stopped/);
+  for(let i=1;i<4;i++){
+   await p.locator('#tourNext').click();
+   await p.waitForFunction(n=>document.body.dataset.tourStop===String(n)&&!document.querySelector('#tourNext').disabled,i,{timeout:90000});
+  }
+  await p.locator('#tourNext').click();
+  assert.equal(await p.locator('body').getAttribute('data-tour-active'),'false');
+  await p.locator('#tourSelect').selectOption('alevel');
+  await p.locator('#tourStart').click();
+  await p.waitForFunction(()=>document.body.dataset.tourActive==='true'&&document.body.dataset.scaleStage==='3'&&!document.querySelector('#tourNext').disabled);
+  await p.locator('#tourExit').click();
+  assert.equal(await p.locator('#tourPanel').isVisible(),false);}],
  ['OPEN-TISSUE.html',async p=>{assert.equal(await p.locator('#cellCount').innerText(),'120');assert.equal(await p.locator('#edgeCount').innerText(),'240');await p.locator('#density').selectOption('local');await p.locator('#glia').uncheck();await p.locator('#cell').selectOption('12');await p.locator('#focus').click();await p.locator('#start').click();await p.locator('#step').click();assert.match(await p.locator('#activity').innerText(),/Connection|Reached neurone/);await p.locator('#reset').click();assert.match(await p.locator('#activity').innerText(),/Ready/);await p.locator('#fit').click();}]
 ];
 cases.push(['OPEN-FUNCTION.html',async p=>{for(const id of ['movement','vision','hearing','speech','reading','memory','maths']){await p.locator('#scenario').selectOption(id);assert.equal(await p.locator('body').getAttribute('data-functional-scenario'),id);assert.ok(Number(await p.locator('body').getAttribute('data-functional-highlighted'))>0);assert.match(await p.locator('#coverage').innerText(),/example atlas parcels available/);}await p.locator('#regions button').first().click();assert.equal(await p.locator('body').getAttribute('data-functional-group'),'0');await p.locator('#focus').click();await p.locator('#context').uncheck();assert.ok(await p.evaluate(()=>records.every(r=>r.o.visible===r.active)));await p.locator('#links').check();assert.ok(await p.evaluate(()=>!!relation));await p.locator('#reveal').click();assert.equal(await p.locator('#answer').isVisible(),true);await p.locator('#all').click();assert.equal(await p.locator('body').getAttribute('data-functional-group'),'-1');}]);
