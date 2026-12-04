@@ -1,0 +1,44 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const {chromium}=require('playwright');
+const base=process.env.BRAIN_TEST_URL||'http://127.0.0.1:8765/brain-explorer/';
+const out=process.env.BRAIN_TEST_OUT||'/tmp/brain-smoke';
+fs.mkdirSync(out,{recursive:true});
+const cases=[
+ ['OPEN-BRAIN.html',async p=>{await p.locator('#quickTour').click();await p.locator('#quickNext').click();await p.locator('#quickExit').click();}],
+ ['OPEN-NEURONS.html',async p=>{await p.locator('#type').selectOption('pyramidal');await p.locator('#type').selectOption('motor');await p.locator('#fire').click();await p.locator('#stepSignal').click();assert.match(await p.locator('#signalState').innerText(),/Threshold reached/);}],
+ ['OPEN-CIRCULATION.html',async p=>{await p.locator('#pause').click();await p.locator('#region').selectOption('micro');assert.ok(await p.locator('#vessels option').count()>1);}],
+ ['OPEN-SYNAPSE.html',async p=>{await p.locator('#start').click();await p.locator('#step').click();await p.locator('#kind').selectOption('inh');await p.locator('#start').click();}],
+ ['OPEN-NETWORK.html',async p=>{await p.locator('#preset').selectOption('manual');await p.locator('#both').click();for(let i=0;i<3;i++)await p.locator('#step').click();assert.equal(await p.locator('#out').innerText(),'1');}],
+ ['OPEN-PATHWAYS.html',async p=>{await p.locator('#mode').selectOption('reflex');await p.locator('#ascending').check();await p.locator('#start').click();await p.locator('#scrub').fill(await p.locator('#scrub').getAttribute('max'));assert.equal(await p.locator('#response').innerText(),'Activated');assert.equal(await p.locator('#awareness').innerText(),'No signal');}]
+];
+(async()=>{
+ const browser=await chromium.launch({headless:true,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
+ const failures=[];
+ try{
+ for(const [file,exercise] of cases){
+  const p=await browser.newPage({viewport:{width:1440,height:1000}});
+  const errors=[];
+  p.on('pageerror',e=>errors.push(e.message));
+  // Use the exact same Three.js version from the pinned npm package in CI so external CDN outages do not mask viewer defects.
+  if(process.env.LOCAL_THREE==='1')await p.route('https://cdn.jsdelivr.net/npm/three@0.128.0/**',async route=>{
+   const rel=new URL(route.request().url()).pathname.split('/three@0.128.0/')[1];
+   await route.fulfill({path:require.resolve('three/'+rel),contentType:'application/javascript'});
+  });
+  try{
+   const res=await p.goto(new URL(file,base).href,{waitUntil:'domcontentloaded',timeout:60000});
+   assert.equal(res.status(),200);
+   await p.waitForFunction(()=>document.body.dataset.modelReady==='true',{},{timeout:90000});
+   await p.waitForFunction(()=>typeof renderer!=='undefined'&&renderer.info.render.triangles>0,{},{timeout:30000});
+   await exercise(p);
+   await p.waitForTimeout(350);
+   assert.equal(errors.length,0,errors.join(' | '));
+   console.log('PASS',file,await p.evaluate(()=>({source:document.body.dataset.modelSource,triangles:renderer.info.render.triangles})));
+  }catch(e){let status=await p.locator('#status,#modelStatus').allTextContents().catch(()=>[]);failures.push(file+': '+e.message+' '+status.join(' ')+' '+errors.join(' '));console.error('FAIL',failures.at(-1));}
+  finally{await p.screenshot({path:path.join(out,file+'.png')}).catch(()=>{});await p.close();}
+ }
+ }finally{await browser.close();}
+ if(failures.length)throw Error(failures.join('\n'));
+})().catch(e=>{console.error(e);process.exitCode=1;});
