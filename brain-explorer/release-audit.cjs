@@ -87,3 +87,8 @@ assert.ok(globalThis.UnifiedJourney.tests());
 for(const stop of globalThis.UnifiedJourney.stops)assert.ok(catalogue.assets.some(a=>a.id===stop.view),stop.id);
 assert.ok(unified.includes('src="unified-journey.js"'));
 console.log('Eight unified journey stages and scale references validated.');
+
+require('./unified-simulation.js');
+assert.ok(globalThis.UnifiedSimulation.tests());
+assert.ok(unified.includes('src="unified-simulation.js"'));
+console.log('Unified deterministic simulation rules and source dependency validated.');
