@@ -207,6 +207,14 @@ cases.push(['OPEN-UNIFIED.html',async p=>{
  await p.locator('#restore').click();
  assert.ok(await p.evaluate(()=>views.get('atlas').records.every(r=>r.o.visible&&r.materials.every(m=>!m.clippingPlanes.length))));
  await p.locator('#active').selectOption('neurons');
+ await p.locator('#neuronType').selectOption('pyramidal');
+ assert.ok(await p.evaluate(()=>views.get('neurons').records.filter(r=>r.o.visible).length>0&&views.get('neurons').records.filter(r=>r.o.visible).every(r=>r.meta.neuron_type==='pyramidal')));
+ await p.locator('#neuronNucleus').click();
+ assert.ok(await p.evaluate(()=>views.get('neurons').records.filter(r=>r.layer==='soma').every(r=>r.materials.every(m=>m.opacity===.18))));
+ await p.locator('#neuronAxon').click();
+ assert.ok(await p.evaluate(()=>views.get('neurons').records.filter(r=>['myelin','glia'].includes(r.layer)).every(r=>!r.o.visible)));
+ await p.locator('#neuronReset').click();
+ await p.locator('#neuronType').selectOption('all');
  await p.locator('#structure').selectOption({index:1});
  await p.locator('#isolate').click();
  assert.equal(await p.evaluate(()=>views.get('neurons').records.filter(r=>r.o.visible).length),1);
