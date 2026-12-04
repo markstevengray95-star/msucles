@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "phase": 35,
+  "phase": 37,
   "baseline": "8286bfeb6ae1bd39432c481526ebadb95e20005c",
   "assets": [
     {
@@ -65,7 +65,7 @@
         "astrocytes",
         "capillaries"
       ],
-      "notes": "120 neurones, 240 synthetic directed connections, 20 astrocytes and five capillary segments; not observed connectomics."
+      "notes": "120 neurones, 240 illustrative directed connections, 20 astrocytes and five capillary groups. Phase 36 adds irregular cell spacing, varied soma and enlarged dendritic spines; not measured histology or connectivity."
     },
     {
       "id": "neurons",
@@ -89,7 +89,7 @@
         "terminals",
         "glia"
       ],
-      "notes": "239 objects, motor and pyramidal examples. structure_id intentionally repeats for a part; use separate unique mesh identity. Signal paths are already in glTF model coordinates."
+      "notes": "Motor and cortical pyramidal teaching models, with revised morphology, enlarged pyramidal dendritic spines, hollow myelin segments and branched boutons in Phase 37. Signal paths and group metadata preserved; geometry not microscopy derived."
     },
     {
       "id": "synapse",
