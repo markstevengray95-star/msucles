@@ -26,18 +26,18 @@ def register(o,part,name):
     o["synapse_part"]=part;o["structure_id"]=name
     objects.append(o);return o
 def sphere(part,name,pos,scale):
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=32,ring_count=20,location=pos)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=48,ring_count=28,location=pos)
     o=bpy.context.object
     for v in o.data.vertices:
         v.co.x*=scale[0];v.co.y*=scale[1];v.co.z*=scale[2]
     return register(o,part,name)
 def terminal(part,name,base,sign):
     # Oblate dome with a flattened facing membrane and closed rim.
-    verts=[];faces=[];sides=64
-    rings=[(0.98,0),(1.06,.10),(1.08,.27),(.98,.57),(.78,.82),(.49,1.04),(.26,1.16)]
+    verts=[];faces=[];sides=96
+    rings=[(.98,0),(1.02,.045),(1.055,.10),(1.075,.18),(1.08,.27),(1.05,.42),(.98,.57),(.89,.70),(.78,.82),(.65,.94),(.49,1.04),(.37,1.11),(.26,1.16)]
     for r,h in rings:
         for j in range(sides):
-            a=math.tau*j/sides;rr=r*(1+.025*math.sin(5*a+h))
+            a=math.tau*j/sides;rr=r*(1+.021*math.sin(5*a+h)+.012*math.sin(9*a-3*h))
             verts.append((rr*math.cos(a),rr*.72*math.sin(a),base+sign*h))
     for i in range(len(rings)-1):
         for j in range(sides):
@@ -49,12 +49,33 @@ def terminal(part,name,base,sign):
     return register(o,part,name)
 terminal("presynaptic","Presynaptic bouton",.22,1)
 terminal("postsynaptic","Postsynaptic dendritic membrane",-.22,-1)
+def vesicle(name,pos,r=.084):
+    # Closed thin shell: inward-facing inner surface and outward outer surface.
+    # Shell thickness is exaggerated for teaching; interior contents are represented
+    # independently in the animation, not counted molecules.
+    verts=[];faces=[];sides=32;rows=20
+    for radius in (r,r*.78):
+        start=len(verts)
+        for i in range(rows+1):
+            t=math.pi*i/rows
+            for j in range(sides):
+                a=math.tau*j/sides
+                verts.append((radius*math.sin(t)*math.cos(a),radius*math.sin(t)*math.sin(a),radius*math.cos(t)))
+        for i in range(rows):
+            for j in range(sides):
+                a=start+i*sides+j;b=start+i*sides+(j+1)%sides
+                face=(a,a+sides,b+sides,b)
+                faces.append(face if radius==r else tuple(reversed(face)))
+    mesh=bpy.data.meshes.new(name);mesh.from_pydata(verts,[],faces);mesh.update()
+    o=bpy.data.objects.new(name,mesh);bpy.context.collection.objects.link(o);o.location=pos
+    o=register(o,"vesicle",name);o["hollow_vesicle"]=True
+    return o
 for i in range(17):
     a=i*2.39996;r=.32+.40*(i%4)/3
     pos=(r*math.cos(a),r*.65*math.sin(a),.45+.17*(i%3))
-    sphere("vesicle","Synaptic vesicle %02d"%i,pos,(.084,.084,.084))
+    vesicle("Synaptic vesicle %02d"%i,pos,.078+.014*rng.random())
 for i,x in enumerate((-.42,0,.42)):
-    sphere("vesicle","Docked vesicle %d"%i,(x,0,.305),(.083,.083,.083))
+    vesicle("Docked vesicle %d"%i,(x,0,.305),.083)
 sphere("mitochondrion","Mitochondrion",(.08,.08,1.00),(.32,.12,.10))
 sphere("active_zone","Active zone scaffold",(0,.16,.247),(.67,.11,.025))
 def ring(part,name,x,y,z,r):
@@ -103,7 +124,7 @@ for side,z in (("Presynaptic",.22),("Postsynaptic",-.22)):
     heads=DetailMesh();tails=DetailMesh()
     for i in range(25):
         x=-.81+i*.0675
-        for y in (-.44,-.37,-.30):
+        for y in (-.49,-.42,-.35,-.28,-.21):
             for direction in (-1,1):
                 hz=z+direction*.037
                 heads.ball((x,y,hz),(.027,.027,.022))
@@ -119,7 +140,8 @@ for i,x in enumerate((-.42,0,.42)):
         a=j*math.tau/4
         p=(x+.025*math.cos(a),-.048+.025*math.sin(a),.24)
         q=(x+.018*math.cos(a+.4),-.048+.018*math.sin(a+.4),.29)
-        g.rod(p,q,.009)
+        pts=[(p[0]+(q[0]-p[0])*k/12+.005*math.sin(math.tau*k/6+a),p[1]+(q[1]-p[1])*k/12+.005*math.cos(math.tau*k/6+a),p[2]+(q[2]-p[2])*k/12) for k in range(13)]
+        for u,v in zip(pts,pts[1:]):g.rod(u,v,.0065)
     g.finish("snare","SNARE bundle %d"%i,site=i)
     g=DetailMesh();g.ball((x+.071,-.015,.269),(.023,.018,.022));g.ball((x+.093,-.015,.289),(.022,.018,.022))
     g.finish("calcium_sensor","Synaptotagmin domains %d"%i,site=i)
@@ -133,7 +155,8 @@ for i,x in enumerate((-.72,-.48,-.24,0,.24,.48,.72)):
         g=DetailMesh()
         for j in range(n):
             a=j*math.tau/n
-            g.ball((x+.052*math.cos(a),.052*math.sin(a),-.195),(.038,.038,.066))
+            g.ball((x+.052*math.cos(a),.052*math.sin(a),-.195),(.038,.038,.066),12,8)
+            g.ball((x+.061*math.cos(a),.061*math.sin(a),-.145),(.033,.030,.028),12,8)
             g.rod((x+.044*math.cos(a),.044*math.sin(a),-.23),(x+.044*math.cos(a),.044*math.sin(a),-.30),.022)
         g.finish(kind,kind.upper()+" channel %d"%i,site=i)
 g=DetailMesh()
@@ -163,7 +186,9 @@ nodes=[n["extras"] for n in doc["nodes"] if "synapse_part" in n.get("extras",{})
 if len(nodes)!=len(objects):raise RuntimeError("Missing anatomy metadata")
 required={"lipid_head","lipid_tail","snare","calcium_sensor","fusion_pore","ampa","gabaa","cristae"}
 if not required.issubset({n["synapse_part"] for n in nodes}) or sum(bool(n.get("molecular_detail")) for n in nodes)!=28:raise RuntimeError("Incomplete molecular geometry")
+if sum(bool(n.get("hollow_vesicle")) for n in nodes)!=20:raise RuntimeError("Missing hollow synaptic vesicles")
+if temp.stat().st_size>48*1024*1024:raise RuntimeError("Synapse model exceeds budget")
 temp.replace(OUT/"synapse.glb")
-(OUT/"synapse-manifest.json").write_text(json.dumps({"scope":"Illustrative, not microscopy or molecular scale","objects":len(objects),"molecular_detail":True,"parts":sorted(set(n["synapse_part"] for n in nodes))},indent=2))
+(OUT/"synapse-manifest.json").write_text(json.dumps({"scope":"Illustrative, not microscopy or molecular scale","objects":len(objects),"molecular_detail":True,"visual_revision":38,"hollow_vesicles":20,"parts":sorted(set(n["synapse_part"] for n in nodes))},indent=2))
 marker.write_text("Validated "+str(len(objects))+" synapse meshes.")
 print(marker.read_text(),flush=True)
