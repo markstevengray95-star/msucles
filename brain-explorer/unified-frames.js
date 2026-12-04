@@ -1,0 +1,19 @@
+/* Phase 30–31. Coordinate frames are explicit, not inferred from bounding boxes. */
+(function(root){
+'use strict';
+const finite=v=>typeof v==='number'&&Number.isFinite(v);
+const identity=()=>[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
+// Matrices in row-major notation; Three.Matrix4.set(...matrix) consumes rows.
+function apply(m,p){return [0,1,2].map(i=>m[i*4]*p[0]+m[i*4+1]*p[1]+m[i*4+2]*p[2]+m[i*4+3]);}
+function validAffine(m){if(!Array.isArray(m)||m.length!==16||!m.every(finite)||m.slice(12).some((v,i)=>Math.abs(v-(i===3?1:0))>1e-9))return false;const d=m[0]*(m[5]*m[10]-m[6]*m[9])-m[1]*(m[4]*m[10]-m[6]*m[8])+m[2]*(m[4]*m[9]-m[5]*m[8]);return d>1e-12;}
+function review(report){if(!report||!Array.isArray(report.regions)||report.regions.length!==70||new Set(report.regions.map(r=>r.id)).size!==70)throw Error('Incomplete cortical registration report');const t=report.thresholds;if(!t||![t.review_p95_relative,t.reject_p95_relative,t.reject_max_relative].every(finite)||t.review_p95_relative<=0||t.reject_p95_relative<t.review_p95_relative||t.reject_max_relative<t.reject_p95_relative)throw Error('Invalid review thresholds');if(!finite(report.bounds_difference_relative)||report.bounds_difference_relative<0||report.bounds_difference_relative>.025)throw Error('Atlas bounds mismatch');const warnings=[],rejected=[];for(const r of report.regions){if(!r.id||!Number.isInteger(r.samples)||r.samples<=0||!finite(r.p95_relative)||!finite(r.max_relative)||r.p95_relative<0||r.max_relative<r.p95_relative)throw Error('Invalid registration region');if(r.p95_relative>t.reject_p95_relative||r.max_relative>t.reject_max_relative)rejected.push(r.id);else if(r.p95_relative>t.review_p95_relative)warnings.push(r.id);}return {status:rejected.length?'rejected':warnings.length?'provisional-review':'geometry-check-passed',warnings,rejected};}
+function mriAffine(m){if(m.orientation!=='RAS'||!Array.isArray(m.shape)||m.shape.length!==3||!m.shape.every(n=>Number.isInteger(n)&&n>0)||!Array.isArray(m.spacing_mm)||m.spacing_mm.length!==3||!m.spacing_mm.every(n=>finite(n)&&n>0)||!Array.isArray(m.origin_ras_mm)||m.origin_ras_mm.length!==3||!m.origin_ras_mm.every(finite))throw Error('Invalid MRI coordinate metadata');let [x,y,z]=m.spacing_mm,[a,b,c]=m.origin_ras_mm;return [x,0,0,a,0,y,0,b,0,0,z,c,0,0,0,1];}
+function overlayAllowed(a,b){return Boolean(a&&b&&a.id==='atlas'&&b.id==='atlas'&&a.frame===b.frame&&a.registration==='provisional-atlas'&&b.registration==='provisional-atlas');}
+function classify(id,u){if(id==='atlas'){let l=String(u.source_label||'');if(u.anatomy_group==='cortex')return 'cortex';if(/Cerebellum/i.test(l))return 'cerebellum';if(/Brain-Stem/i.test(l))return 'brainstem';if(/Ventricle|Lat-Vent/i.test(l))return 'ventricles';if(/^CC_/i.test(l))return 'commissures';return 'deep';}
+if(id==='neurons')return ({dendrite:'dendrites',terminal:'terminals'})[u.part]||u.part||'other';
+if(id==='tissue')return ({neuron:'neurones',axon:'connections',astrocyte:'astrocytes',capillary:'capillaries'})[u.tissue_kind]||'other';
+if(id==='synapse')return ({presynaptic:'membranes',postsynaptic:'membranes',vesicle:'vesicles',calcium_channel:'channels',ampa:'receptors',gabaa:'receptors',receptor:'receptors',snare:'fusion',calcium_sensor:'fusion',fusion_pore:'fusion',mitochondrion:'mitochondria',cristae:'mitochondria',lipid_head:'molecular membrane',lipid_tail:'molecular membrane',transporter:'transporters',active_zone:'fusion'})[u.synapse_part]||'other';
+if(id==='circulation')return ({artery:'arteries',vein:'veins',capillary:'capillaries'})[u.vessel_kind]||u.vessel_kind||'other';
+if(id==='neurovascular')return u.vascular_part||'other';if(id==='pathways')return u.route_id||u.pathway_part||'other';return id;}
+root.UnifiedAnatomy={identity,apply,validAffine,review,mriAffine,overlayAllowed,classify};
+})(globalThis);
