@@ -1,0 +1,442 @@
+{
+  "schema": 1,
+  "phase": 29,
+  "baseline": "8286bfeb6ae1bd39432c481526ebadb95e20005c",
+  "assets": [
+    {
+      "id": "atlas",
+      "scale": "organ",
+      "frame": "atlas-normalized",
+      "registration": "provisional-atlas",
+      "paths": [
+        "web-assets/atlas/brain-realistic.glb",
+        "web-assets/atlas/brain.glb"
+      ],
+      "metadata": [
+        "structure_id",
+        "source_label",
+        "anatomy_group"
+      ],
+      "layers": [
+        "cortex",
+        "deep",
+        "cerebellum",
+        "brainstem",
+        "ventricles",
+        "commissures"
+      ],
+      "notes": "102 source structures: 70 cortical parcels and 32 internal labels. Both exports share the atlas normalization; never render both simultaneously. Two cingulate parcels flagged for review. No full cerebral white-matter volume."
+    },
+    {
+      "id": "circulation",
+      "scale": "organ",
+      "frame": "vascular-schematic",
+      "registration": "unregistered",
+      "paths": [
+        "web-assets/circulation/circulation.glb"
+      ],
+      "metadata": [
+        "structure_id",
+        "vessel_kind",
+        "flow_path_json"
+      ],
+      "layers": [
+        "arteries",
+        "veins",
+        "capillaries"
+      ],
+      "notes": "40 vessel paths; separately generated schematic including a magnified capillary example. Do not overlay on MRI atlas without registration."
+    },
+    {
+      "id": "tissue",
+      "scale": "tissue",
+      "frame": "tissue-synthetic",
+      "registration": "illustrative",
+      "paths": [
+        "web-assets/tissue/tissue.glb"
+      ],
+      "metadata": [
+        "tissue_kind",
+        "structure_id"
+      ],
+      "layers": [
+        "neurones",
+        "connections",
+        "astrocytes",
+        "capillaries"
+      ],
+      "notes": "120 neurones, 240 synthetic directed connections, 20 astrocytes and five capillary segments; not observed connectomics."
+    },
+    {
+      "id": "neurons",
+      "scale": "cell",
+      "frame": "neurone-synthetic",
+      "registration": "illustrative",
+      "paths": [
+        "web-assets/neurons/neurons.glb"
+      ],
+      "metadata": [
+        "neuron_type",
+        "part",
+        "structure_id"
+      ],
+      "layers": [
+        "soma",
+        "nucleus",
+        "dendrites",
+        "axon",
+        "myelin",
+        "terminals",
+        "glia"
+      ],
+      "notes": "239 objects, motor and pyramidal examples. structure_id intentionally repeats for a part; use separate unique mesh identity. Signal paths are already in glTF model coordinates."
+    },
+    {
+      "id": "synapse",
+      "scale": "molecular",
+      "frame": "synapse-synthetic",
+      "registration": "illustrative",
+      "paths": [
+        "web-assets/synapse/synapse.glb"
+      ],
+      "metadata": [
+        "synapse_part",
+        "structure_id"
+      ],
+      "layers": [
+        "membranes",
+        "vesicles",
+        "channels",
+        "receptors",
+        "fusion",
+        "mitochondria"
+      ],
+      "notes": "65 components including 28 molecular details. No atomically resolved protein geometry or measured kinetics."
+    },
+    {
+      "id": "neurovascular",
+      "scale": "tissue",
+      "frame": "neurovascular-synthetic",
+      "registration": "illustrative",
+      "paths": [
+        "web-assets/neurovascular/neurovascular.glb"
+      ],
+      "metadata": [
+        "vascular_part",
+        "structure_id"
+      ],
+      "layers": [
+        "endothelium",
+        "junctions",
+        "pericytes",
+        "astrocytes",
+        "oligodendrocytes",
+        "microglia",
+        "myelin",
+        "transporters"
+      ],
+      "notes": "88 structures in 11 part groups; independently positioned capillary cutaway and glial models."
+    },
+    {
+      "id": "pathways",
+      "scale": "body",
+      "frame": "pathway-schematic",
+      "registration": "illustrative",
+      "paths": [
+        "web-assets/pathways/pathways.glb"
+      ],
+      "metadata": [
+        "pathway_part",
+        "structure_id"
+      ],
+      "layers": [
+        "brain",
+        "cord",
+        "receptor",
+        "muscle",
+        "sensory",
+        "motor",
+        "ascending",
+        "descending"
+      ],
+      "notes": "32 objects and four routes. Route points are already in glTF coordinates. Layout is not an anatomical tract map."
+    },
+    {
+      "id": "mri",
+      "scale": "organ",
+      "frame": "mni152-2009c-ras-mm",
+      "registration": "unregistered",
+      "paths": [
+        "web-assets/mri/volume.u8",
+        "web-assets/mri/mri-manifest.json",
+        "web-assets/mri/LICENSE.txt"
+      ],
+      "metadata": [],
+      "layers": [
+        "axial",
+        "coronal",
+        "sagittal"
+      ],
+      "notes": "Independent population-average volume, RAS millimetres, 97 x 115 x 97 at 2 mm spacing. No atlas-to-MRI transform established."
+    },
+    {
+      "id": "body-neural",
+      "scale": "body",
+      "frame": "body-neural-independent",
+      "registration": "unregistered",
+      "paths": [
+        "../human_neural_atlas.glb"
+      ],
+      "metadata": [],
+      "layers": [
+        "nervous-system"
+      ],
+      "notes": "Independent body-level asset."
+    },
+    {
+      "id": "body-muscular",
+      "scale": "body",
+      "frame": "body-muscular-independent",
+      "registration": "unregistered",
+      "paths": [
+        "../human_muscle_atlas.glb"
+      ],
+      "metadata": [],
+      "layers": [
+        "muscular-system"
+      ],
+      "notes": "Independent body-level asset."
+    },
+    {
+      "id": "body-skeleton",
+      "scale": "body",
+      "frame": "body-skeleton-independent",
+      "registration": "unregistered",
+      "paths": [
+        "../human_skeleton_atlas.glb"
+      ],
+      "metadata": [],
+      "layers": [
+        "skeleton"
+      ],
+      "notes": "Independent body-level asset."
+    },
+    {
+      "id": "tractography",
+      "scale": "organ",
+      "frame": "pending",
+      "registration": "unavailable",
+      "paths": [],
+      "metadata": [],
+      "layers": [
+        "white-matter-tracts"
+      ],
+      "notes": "Not implemented. Existing corpus callosum parcels are anatomical surfaces, not tractography. Require licensed compatible data and verified transform."
+    }
+  ],
+  "investigations": [
+    {
+      "id": "brain",
+      "page": "OPEN-BRAIN.html",
+      "assets": [
+        "atlas"
+      ],
+      "features": [
+        "selection",
+        "dissection",
+        "clipping",
+        "exploded-view",
+        "undo-redo",
+        "guided-flight"
+      ],
+      "route": "brain"
+    },
+    {
+      "id": "circulation",
+      "page": "OPEN-CIRCULATION.html",
+      "assets": [
+        "circulation"
+      ],
+      "features": [
+        "blood-flow",
+        "capillary-exchange"
+      ],
+      "route": "brain-circulation"
+    },
+    {
+      "id": "neurons",
+      "page": "OPEN-NEURONS.html",
+      "assets": [
+        "neurons"
+      ],
+      "features": [
+        "action-potential",
+        "threshold",
+        "myelin",
+        "voltage-graph"
+      ],
+      "route": "neurons"
+    },
+    {
+      "id": "synapses",
+      "page": "OPEN-SYNAPSE.html",
+      "assets": [
+        "synapse"
+      ],
+      "features": [
+        "transmitter-release",
+        "calcium-blockade",
+        "receptor-selection",
+        "timeline"
+      ],
+      "route": "synapses"
+    },
+    {
+      "id": "network",
+      "page": "OPEN-NETWORK.html",
+      "assets": [
+        "neurons"
+      ],
+      "features": [
+        "summation",
+        "inhibition",
+        "raster",
+        "circuit-presets"
+      ],
+      "route": "neural-network"
+    },
+    {
+      "id": "pathways",
+      "page": "OPEN-PATHWAYS.html",
+      "assets": [
+        "pathways"
+      ],
+      "features": [
+        "reflex",
+        "voluntary-response",
+        "prediction",
+        "lesion-switches"
+      ],
+      "route": "brain-pathways"
+    },
+    {
+      "id": "scale",
+      "page": "OPEN-SCALE.html",
+      "assets": [
+        "pathways",
+        "atlas",
+        "tissue",
+        "neurons",
+        "synapse"
+      ],
+      "features": [
+        "scale-transitions",
+        "17-tour-stops",
+        "local-narration"
+      ],
+      "route": "brain-scale"
+    },
+    {
+      "id": "tissue",
+      "page": "OPEN-TISSUE.html",
+      "assets": [
+        "tissue"
+      ],
+      "features": [
+        "cell-selection",
+        "signal-route",
+        "neighbourhood"
+      ],
+      "route": "brain-tissue"
+    },
+    {
+      "id": "mri",
+      "page": "OPEN-MRI.html",
+      "assets": [
+        "mri"
+      ],
+      "features": [
+        "orthogonal-slices",
+        "linked-crosshairs",
+        "3d-planes"
+      ],
+      "route": "brain-mri"
+    },
+    {
+      "id": "function",
+      "page": "OPEN-FUNCTION.html",
+      "assets": [
+        "atlas"
+      ],
+      "features": [
+        "seven-functional-activities",
+        "region-highlights"
+      ],
+      "route": "brain-function"
+    },
+    {
+      "id": "neurovascular",
+      "page": "OPEN-NEUROVASCULAR.html",
+      "assets": [
+        "neurovascular"
+      ],
+      "features": [
+        "glia",
+        "flow",
+        "barrier-transport"
+      ],
+      "route": "brain-neurovascular"
+    },
+    {
+      "id": "body",
+      "page": "OPEN-BODY.html",
+      "assets": [
+        "body-neural",
+        "body-muscular",
+        "body-skeleton",
+        "pathways"
+      ],
+      "features": [
+        "whole-body-selection",
+        "reflex-journey"
+      ],
+      "route": "brain-body"
+    },
+    {
+      "id": "conditions",
+      "page": "OPEN-CONDITIONS.html",
+      "assets": [
+        "neurons",
+        "atlas",
+        "circulation",
+        "tissue"
+      ],
+      "features": [
+        "five-qualitative-condition-comparisons"
+      ],
+      "route": "brain-conditions"
+    },
+    {
+      "id": "challenges",
+      "page": "OPEN-CHALLENGES.html",
+      "assets": [
+        "atlas"
+      ],
+      "features": [
+        "12-questions",
+        "3d-identification",
+        "sequence",
+        "feedback",
+        "retry"
+      ],
+      "route": "brain-challenges"
+    }
+  ],
+  "policy": {
+    "coLocation": "Only same verified coordinate frame, with explicitly reviewed registration, may be overlaid. Independent frames use labelled magnified panels or a distinct focused view.",
+    "identity": "asset id + source node index or stable manifest id; group labels are not unique mesh IDs.",
+    "rendering": "One renderer, main camera and independently controlled subview cameras; sequential lazy loading; never mount multiple legacy renderers for normal exploration.",
+    "compatibility": "Preserve legacy routes until feature parity and browser verification.",
+    "unavailable": "Show unavailable layers as disabled with a reason; never fabricate geometry."
+  }
+}
