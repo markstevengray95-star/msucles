@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "phase": 29,
+  "phase": 35,
   "baseline": "8286bfeb6ae1bd39432c481526ebadb95e20005c",
   "assets": [
     {
@@ -224,14 +224,26 @@
     {
       "id": "tractography",
       "scale": "organ",
-      "frame": "pending",
-      "registration": "unavailable",
-      "paths": [],
-      "metadata": [],
-      "layers": [
-        "white-matter-tracts"
+      "frame": "icbm152-2009a-ras-mm",
+      "registration": "unregistered",
+      "paths": [
+        "web-assets/tractography/tractography.glb"
       ],
-      "notes": "Not implemented. Existing corpus callosum parcels are anatomical surfaces, not tractography. Require licensed compatible data and verified transform."
+      "metadata": [
+        "structure_id",
+        "source_label",
+        "tract_group"
+      ],
+      "layers": [
+        "commissural",
+        "projection",
+        "association",
+        "cerebellar",
+        "other source bundles"
+      ],
+      "notes": "HCP1065 average tract-volume surfaces derived from diffusion MRI tractography masks. Independent ICBM 2009a frame; no overlay with cortical atlas or MNI 2009c MRI. Surfaces represent tract envelopes, not individual streamlines. CC BY-SA 4.0 with HCP acknowledgment and data use terms.",
+      "publication": "pending-verified-build",
+      "source": "https://brain.labsolver.org/hcp_trk_atlas.html"
     }
   ],
   "investigations": [
