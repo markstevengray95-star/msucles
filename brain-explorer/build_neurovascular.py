@@ -48,7 +48,7 @@ def shell(k,name,x0,x1,ri,ro,angle0=-math.pi+.85,angle1=math.pi-.85,y0=0,z0=0):
         j=i+1
         f.extend([(i,j,N+j,N+i),(2*N+i,3*N+i,3*N+j,2*N+j),(i,2*N+i,2*N+j,j),(N+i,N+j,3*N+j,3*N+i)])
     f.extend([(0,N,3*N,2*N),(n,2*N+n,3*N+n,N+n)])
-    return mesh(k,name,v,f)
+    return mesh(k,name,v,[tuple(reversed(face)) for face in f])
 # Capillary lumen radius .37. Endothelial wall and basement membrane.
 for i in range(8):
     a=-3.2+i*.8;b=a+.8
