@@ -208,6 +208,24 @@ cases.push(['OPEN-UNIFIED.html',async p=>{
  }
  await p.mouse.click(hoverTargets[1].x,hoverTargets[1].y);
  assert.equal(await p.evaluate(()=>views.get('atlas').selection),hoverTargets[1].id);
+ assert.ok(await p.locator('#regionInfo').isVisible());
+ assert.equal(await p.locator('#regionInfoName').innerText(),await p.evaluate(label=>BrainRegionInfo.describe(label).name,hoverTargets[1].label));
+ assert.ok((await p.locator('#regionInfoFunction').innerText()).length>20);
+ await p.locator('#regionInfoClose').click();
+ assert.equal(await p.locator('#regionInfo').isVisible(),false);
+ await p.locator('#sideSection').click();
+ assert.equal(await p.locator('#section').isChecked(),true);
+ assert.equal(await p.locator('.pane:not([hidden])').count(),1);
+ assert.ok(await p.evaluate(()=>{const v=views.get('atlas');return v.records.every(r=>r.materials.every(m=>m.clippingPlanes?.length===1))&&v.camera.position.clone().sub(v.controls.target).normalize().dot(v.cutPlane.normal)<-.999;}));
+ await p.locator('#sectionDepth').fill('25');
+ assert.equal(await p.evaluate(()=>views.get('atlas').sectionState.sectionDepth),'25');
+ await p.locator('#sectionOpposite').click();
+ assert.equal(await p.locator('#sectionFlip').isChecked(),true);
+ assert.ok(await p.evaluate(()=>{const v=views.get('atlas');return v.camera.position.clone().sub(v.controls.target).normalize().dot(v.cutPlane.normal)<-.999;}));
+ await p.locator('#wholeBrain').click();
+ assert.equal(await p.locator('#section').isChecked(),false);
+ assert.ok(await p.evaluate(()=>views.get('atlas').records.every(r=>r.materials.every(m=>!m.clippingPlanes.length))));
+ await p.locator('#compare').click();
  await p.locator('#hoverBrain').uncheck();
  await p.mouse.move(hoverTargets[0].x,hoverTargets[0].y);
  assert.equal(await p.locator('.pane[data-id=atlas] .brain-hover-tooltip').isVisible(),false);
@@ -432,6 +450,9 @@ cases.push(['OPEN-UNIFIED.html',async p=>{
    await p.locator('#soloLayer').click();
    assert.ok(await p.evaluate(()=>views.get('detailed-atlas').records.filter(r=>r.o.visible).length>=140));
    assert.equal(await p.locator('#workspace>canvas').count(),1);
+   await p.locator('#sideSection').click();
+   assert.ok(await p.evaluate(()=>views.get('detailed-atlas').sectionState.section&&!views.get('atlas').sectionState.section));
+   await p.locator('#wholeBrain').click();
  }
  await p.locator('#compare').click();
  await p.setViewportSize({width:450,height:850});
