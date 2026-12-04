@@ -83,6 +83,11 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Build validated Anatomy Lab web models [skip ci]"
-          git fetch origin brain-explorer-blender
-          git rebase origin/brain-explorer-blender
-          git push origin HEAD:brain-explorer-blender
+          for attempt in 1 2 3 4 5; do
+            git fetch origin brain-explorer-blender
+            git rebase origin/brain-explorer-blender
+            if git push origin HEAD:brain-explorer-blender; then exit 0; fi
+            echo "Branch changed during publication; retry $attempt"
+            sleep 2
+          done
+          exit 1
