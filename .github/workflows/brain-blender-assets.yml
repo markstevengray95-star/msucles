@@ -29,8 +29,8 @@ jobs:
           name="blender-$v-linux-x64.tar.xz"
           base=https://download.blender.org/release/Blender4.5
           cd "$RUNNER_TEMP"
-          curl --fail --location --retry 3 "$base/$name" -o "$name"
-          curl --fail --location --retry 3 "$base/blender-$v.sha256" -o blender.sha256
+          curl --fail --location --retry 3 --retry-all-errors --retry-max-time 120 --connect-timeout 20 "$base/$name" -o "$name"
+          curl --fail --location --retry 3 --retry-all-errors --retry-max-time 120 --connect-timeout 20 "$base/blender-$v.sha256" -o blender.sha256
           grep " $name$" blender.sha256 | sha256sum --check -
           mkdir -p blender
           tar -xJf "$name" -C blender --strip-components=1
