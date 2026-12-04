@@ -268,8 +268,40 @@
         "cerebral white boundary"
       ],
       "notes": "Alternative Destrieux cortical parcellation from the original Brain for Blender source, with original deep structures and cerebral white boundary surfaces. The white surfaces mark the grey/white interface; they are not fibre tracts or filled volumes. Display independently from the original atlas. Pending generated-asset verification.",
-      "publication": "pending-verified-build",
+      "publication": "verified",
       "source": "https://brainder.org/brain-for-blender/"
+    },
+    {
+      "id": "deep-atlas",
+      "scale": "organ",
+      "frame": "spl-pnl-native-ras-mm",
+      "registration": "unregistered",
+      "paths": [
+        "web-assets/deep-atlas/deep-atlas.glb"
+      ],
+      "metadata": [
+        "structure_id",
+        "source_label",
+        "anatomy_group",
+        "source_id"
+      ],
+      "layers": [
+        "cortex",
+        "deep",
+        "brainstem",
+        "hypothalamus",
+        "endocrine glands",
+        "cerebellar lobules",
+        "cerebellar nuclei",
+        "thalamic nuclei",
+        "optic pathway",
+        "ventricles",
+        "white matter"
+      ],
+      "notes": "Pinned SPL/PNL MRI-derived atlas; independent source coordinate frame. Includes separately labelled brainstem regions, hypothalamic subdivisions, cerebellar lobules/nuclei, thalamic nuclei, pituitary and pineal structures and optic pathway. Not an exhaustive cranial nerve segmentation. Pending verified build. 3D Slicer License Part B.",
+      "publication": "pending-verified-build",
+      "source": "https://github.com/mhalle/spl-brain-atlas",
+      "license": "https://www.openanatomy.org/atlas-pages/slicer-license.html"
     }
   ],
   "investigations": [
