@@ -1,0 +1,3321 @@
+{
+  "dataset": "HCP1065 average tract volumes",
+  "source": "https://github.com/data-others/atlas/releases/download/hcp1065/hcp1065_avg_tracts_nifti.zip",
+  "source_sha256": "81e0ad75add35c96a5bfd9dc6ede10e5482a8dd180eafcdf2d79249926194510",
+  "frame": "ICBM152 2009a RAS mm; glTF (R,S,-A)",
+  "registration": "independent; not registered to current cortical atlas or MNI2009c MRI",
+  "scope": "Derived positive-mask isosurfaces, not individual fibres or probability quantification",
+  "license": "CC BY-SA 4.0",
+  "credit": "Yeh FC. Population-based tract-to-region connectome of the human brain and its hierarchical topology. Nature Communications 13, 4933 (2022). https://doi.org/10.1038/s41467-022-32595-4",
+  "hcp_acknowledgment": "Data were provided in part by the Human Connectome Project, WU-Minn Consortium (Principal Investigators: David Van Essen and Kamil Ugurbil; 1U54MH091657) funded by the 16 NIH Institutes and Centers that support the NIH Blueprint for Neuroscience Research; and by the McDonnell Center for Systems Neuroscience at Washington University.",
+  "hcp_terms": "https://www.humanconnectome.org/study/hcp-young-adult/document/wu-minn-hcp-consortium-open-access-data-use-terms",
+  "bundles": [
+    {
+      "source": "nifti/association/AF_L.nii.gz",
+      "label": "AF_L",
+      "group": "association",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 13036,
+      "step": 4
+    },
+    {
+      "source": "nifti/association/AF_R.nii.gz",
+      "label": "AF_R",
+      "group": "association",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 15156,
+      "step": 3
+    },
+    {
+      "source": "nifti/association/C_FPH_L.nii.gz",
+      "label": "C_FPH_L",
+      "group": "association",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 6980,
+      "step": 2
+    },
+    {
+      "source": "nifti/association/C_FPH_R.nii.gz",
+      "label": "C_FPH_R",
+      "group": "association",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 7844,
+      "step": 2
+    },
+    {
+      "source": "nifti/association/C_FP_L.nii.gz",
+      "label": "C_FP_L",
+      "group": "association",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 11818,
+      "step": 3
+    },
+    {
+      "source": "nifti/association/C_FP_R.nii.gz",
+      "label": "C_FP_R",
+      "group": "association",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 16982,
+      "step": 3
+    },
+    {
+      "source": "nifti/association/C_PHP_L.nii.gz",
+      "label": "C_PHP_L",
+      "group": "association",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 6568,
+      "step": 2
+    },
+    {
+      "source": "nifti/association/C_PHP_R.nii.gz",
+      "label": "C_PHP_R",
+      "group": "association",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 13006,
+      "step": 2
+    },
+    {
+      "source": "nifti/association/C_PH_L.nii.gz",
+      "label": "C_PH_L",
+      "group": "association",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 7426,
+      "step": 2
+    },
+    {
+      "source": "nifti/association/C_PH_R.nii.gz",
+      "label": "C_PH_R",
+      "group": "association",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 5976,
+      "step": 2
+    },
+    {
+      "source": "nifti/association/C_PO_L.nii.gz",
+      "label": "C_PO_L",
+      "group": "association",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 6878,
+      "step": 2
+    },
+    {
+      "source": "nifti/association/C_PO_R.nii.gz",
+      "label": "C_PO_R",
+      "group": "association",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 13234,
+      "step": 2
+    },
+    {
+      "source": "nifti/association/EMC_L.nii.gz",
+      "label": "EMC_L",
+      "group": "association",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 17812,
+      "step": 2
+    },
+    {
+      "source": "nifti/association/EMC_R.nii.gz",
+      "label": "EMC_R",
+      "group": "association",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 14946,
+      "step": 2
+    },
+    {
+      "source": "nifti/association/FAT_L.nii.gz",
+      "label": "FAT_L",
+      "group": "association",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 17984,
+      "step": 3
+    },
+    {
+      "source": "nifti/association/FAT_R.nii.gz",
+      "label": "FAT_R",
+      "group": "association",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 12020,
+      "step": 3
+    },
+    {
+      "source": "nifti/association/IFOF_L.nii.gz",
+      "label": "IFOF_L",
+      "group": "association",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 13458,
+      "step": 4
+    },
+    {
+      "source": "nifti/association/IFOF_R.nii.gz",
+      "label": "IFOF_R",
+      "group": "association",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 13740,
+      "step": 4
+    },
+    {
+      "source": "nifti/association/ILF_L.nii.gz",
+      "label": "ILF_L",
+      "group": "association",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 12036,
+      "step": 4
+    },
+    {
+      "source": "nifti/association/ILF_R.nii.gz",
+      "label": "ILF_R",
+      "group": "association",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 14998,
+      "step": 4
+    },
+    {
+      "source": "nifti/association/MdLF_L.nii.gz",
+      "label": "MdLF_L",
+      "group": "association",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 9008,
+      "step": 3
+    },
+    {
+      "source": "nifti/association/MdLF_R.nii.gz",
+      "label": "MdLF_R",
+      "group": "association",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 14522,
+      "step": 2
+    },
+    {
+      "source": "nifti/association/PAT_L.nii.gz",
+      "label": "PAT_L",
+      "group": "association",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 8232,
+      "step": 3
+    },
+    {
+      "source": "nifti/association/PAT_R.nii.gz",
+      "label": "PAT_R",
+      "group": "association",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 9178,
+      "step": 3
+    },
+    {
+      "source": "nifti/association/SLF1_L.nii.gz",
+      "label": "SLF1_L",
+      "group": "association",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 9090,
+      "step": 3
+    },
+    {
+      "source": "nifti/association/SLF1_R.nii.gz",
+      "label": "SLF1_R",
+      "group": "association",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 11708,
+      "step": 3
+    },
+    {
+      "source": "nifti/association/SLF2_L.nii.gz",
+      "label": "SLF2_L",
+      "group": "association",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 10816,
+      "step": 4
+    },
+    {
+      "source": "nifti/association/SLF2_R.nii.gz",
+      "label": "SLF2_R",
+      "group": "association",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 14698,
+      "step": 4
+    },
+    {
+      "source": "nifti/association/SLF3_L.nii.gz",
+      "label": "SLF3_L",
+      "group": "association",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 8266,
+      "step": 3
+    },
+    {
+      "source": "nifti/association/SLF3_R.nii.gz",
+      "label": "SLF3_R",
+      "group": "association",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 12916,
+      "step": 3
+    },
+    {
+      "source": "nifti/association/UF_L.nii.gz",
+      "label": "UF_L",
+      "group": "association",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 16598,
+      "step": 2
+    },
+    {
+      "source": "nifti/association/UF_R.nii.gz",
+      "label": "UF_R",
+      "group": "association",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 12202,
+      "step": 2
+    },
+    {
+      "source": "nifti/association/VOF_L.nii.gz",
+      "label": "VOF_L",
+      "group": "association",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 13356,
+      "step": 2
+    },
+    {
+      "source": "nifti/association/VOF_R.nii.gz",
+      "label": "VOF_R",
+      "group": "association",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 9706,
+      "step": 2
+    },
+    {
+      "source": "nifti/cerebellum/CB_L.nii.gz",
+      "label": "CB_L",
+      "group": "other source bundles",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 17642,
+      "step": 3
+    },
+    {
+      "source": "nifti/cerebellum/CB_R.nii.gz",
+      "label": "CB_R",
+      "group": "other source bundles",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 15128,
+      "step": 3
+    },
+    {
+      "source": "nifti/cerebellum/ICP_L.nii.gz",
+      "label": "ICP_L",
+      "group": "other source bundles",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 10420,
+      "step": 2
+    },
+    {
+      "source": "nifti/cerebellum/ICP_R.nii.gz",
+      "label": "ICP_R",
+      "group": "other source bundles",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 9864,
+      "step": 2
+    },
+    {
+      "source": "nifti/cerebellum/MCP.nii.gz",
+      "label": "MCP",
+      "group": "other source bundles",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 17748,
+      "step": 3
+    },
+    {
+      "source": "nifti/cerebellum/SCP.nii.gz",
+      "label": "SCP",
+      "group": "other source bundles",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 10072,
+      "step": 2
+    },
+    {
+      "source": "nifti/cerebellum/V.nii.gz",
+      "label": "V",
+      "group": "other source bundles",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 17384,
+      "step": 2
+    },
+    {
+      "source": "nifti/commissural/AC.nii.gz",
+      "label": "AC",
+      "group": "commissural",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 13140,
+      "step": 4
+    },
+    {
+      "source": "nifti/commissural/CC.nii.gz",
+      "label": "CC",
+      "group": "commissural",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 13136,
+      "step": 10
+    },
+    {
+      "source": "nifti/cranial nerve/CNIII_L.nii.gz",
+      "label": "CNIII_L",
+      "group": "other source bundles",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 6176,
+      "step": 1
+    },
+    {
+      "source": "nifti/cranial nerve/CNIII_R.nii.gz",
+      "label": "CNIII_R",
+      "group": "other source bundles",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 5880,
+      "step": 1
+    },
+    {
+      "source": "nifti/cranial nerve/CNII_L.nii.gz",
+      "label": "CNII_L",
+      "group": "other source bundles",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 15230,
+      "step": 1
+    },
+    {
+      "source": "nifti/cranial nerve/CNII_R.nii.gz",
+      "label": "CNII_R",
+      "group": "other source bundles",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 15568,
+      "step": 1
+    },
+    {
+      "source": "nifti/cranial nerve/CNVIII_L.nii.gz",
+      "label": "CNVIII_L",
+      "group": "other source bundles",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 15834,
+      "step": 1
+    },
+    {
+      "source": "nifti/cranial nerve/CNVIII_R.nii.gz",
+      "label": "CNVIII_R",
+      "group": "other source bundles",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 14410,
+      "step": 1
+    },
+    {
+      "source": "nifti/cranial nerve/CNVII_L.nii.gz",
+      "label": "CNVII_L",
+      "group": "other source bundles",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 4080,
+      "step": 1
+    },
+    {
+      "source": "nifti/cranial nerve/CNVII_R.nii.gz",
+      "label": "CNVII_R",
+      "group": "other source bundles",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 3842,
+      "step": 1
+    },
+    {
+      "source": "nifti/cranial nerve/CNV_L.nii.gz",
+      "label": "CNV_L",
+      "group": "other source bundles",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 10600,
+      "step": 1
+    },
+    {
+      "source": "nifti/cranial nerve/CNV_R.nii.gz",
+      "label": "CNV_R",
+      "group": "other source bundles",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 11124,
+      "step": 1
+    },
+    {
+      "source": "nifti/projection/AR_L.nii.gz",
+      "label": "AR_L",
+      "group": "projection",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 7932,
+      "step": 2
+    },
+    {
+      "source": "nifti/projection/AR_R.nii.gz",
+      "label": "AR_R",
+      "group": "projection",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 6078,
+      "step": 2
+    },
+    {
+      "source": "nifti/projection/CBT_L.nii.gz",
+      "label": "CBT_L",
+      "group": "projection",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 15494,
+      "step": 2
+    },
+    {
+      "source": "nifti/projection/CBT_R.nii.gz",
+      "label": "CBT_R",
+      "group": "projection",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 16622,
+      "step": 2
+    },
+    {
+      "source": "nifti/projection/CPT_F_L.nii.gz",
+      "label": "CPT_F_L",
+      "group": "projection",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 8516,
+      "step": 4
+    },
+    {
+      "source": "nifti/projection/CPT_F_R.nii.gz",
+      "label": "CPT_F_R",
+      "group": "projection",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 13768,
+      "step": 4
+    },
+    {
+      "source": "nifti/projection/CPT_O_L.nii.gz",
+      "label": "CPT_O_L",
+      "group": "projection",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 10180,
+      "step": 3
+    },
+    {
+      "source": "nifti/projection/CPT_O_R.nii.gz",
+      "label": "CPT_O_R",
+      "group": "projection",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 7708,
+      "step": 3
+    },
+    {
+      "source": "nifti/projection/CPT_P_L.nii.gz",
+      "label": "CPT_P_L",
+      "group": "projection",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 10636,
+      "step": 4
+    },
+    {
+      "source": "nifti/projection/CPT_P_R.nii.gz",
+      "label": "CPT_P_R",
+      "group": "projection",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 11100,
+      "step": 4
+    },
+    {
+      "source": "nifti/projection/CST_L.nii.gz",
+      "label": "CST_L",
+      "group": "projection",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 14800,
+      "step": 3
+    },
+    {
+      "source": "nifti/projection/CST_R.nii.gz",
+      "label": "CST_R",
+      "group": "projection",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 13138,
+      "step": 3
+    },
+    {
+      "source": "nifti/projection/CS_A_L.nii.gz",
+      "label": "CS_A_L",
+      "group": "projection",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 10794,
+      "step": 4
+    },
+    {
+      "source": "nifti/projection/CS_A_R.nii.gz",
+      "label": "CS_A_R",
+      "group": "projection",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 9146,
+      "step": 4
+    },
+    {
+      "source": "nifti/projection/CS_P_L.nii.gz",
+      "label": "CS_P_L",
+      "group": "projection",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 17056,
+      "step": 2
+    },
+    {
+      "source": "nifti/projection/CS_P_R.nii.gz",
+      "label": "CS_P_R",
+      "group": "projection",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 17628,
+      "step": 2
+    },
+    {
+      "source": "nifti/projection/CS_S_L.nii.gz",
+      "label": "CS_S_L",
+      "group": "projection",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 13024,
+      "step": 4
+    },
+    {
+      "source": "nifti/projection/CS_S_R.nii.gz",
+      "label": "CS_S_R",
+      "group": "projection",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 14216,
+      "step": 4
+    },
+    {
+      "source": "nifti/projection/DRTT_L.nii.gz",
+      "label": "DRTT_L",
+      "group": "projection",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 17356,
+      "step": 3
+    },
+    {
+      "source": "nifti/projection/DRTT_R.nii.gz",
+      "label": "DRTT_R",
+      "group": "projection",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 8858,
+      "step": 4
+    },
+    {
+      "source": "nifti/projection/F_L.nii.gz",
+      "label": "F_L",
+      "group": "projection",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 15798,
+      "step": 2
+    },
+    {
+      "source": "nifti/projection/F_R.nii.gz",
+      "label": "F_R",
+      "group": "projection",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 7208,
+      "step": 3
+    },
+    {
+      "source": "nifti/projection/ML_L.nii.gz",
+      "label": "ML_L",
+      "group": "projection",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 9296,
+      "step": 3
+    },
+    {
+      "source": "nifti/projection/ML_R.nii.gz",
+      "label": "ML_R",
+      "group": "projection",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 7478,
+      "step": 3
+    },
+    {
+      "source": "nifti/projection/OR_L.nii.gz",
+      "label": "OR_L",
+      "group": "projection",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 15478,
+      "step": 2
+    },
+    {
+      "source": "nifti/projection/OR_R.nii.gz",
+      "label": "OR_R",
+      "group": "projection",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 15128,
+      "step": 2
+    },
+    {
+      "source": "nifti/projection/RST_L.nii.gz",
+      "label": "RST_L",
+      "group": "projection",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 16652,
+      "step": 3
+    },
+    {
+      "source": "nifti/projection/RST_R.nii.gz",
+      "label": "RST_R",
+      "group": "projection",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 14736,
+      "step": 3
+    },
+    {
+      "source": "nifti/projection/TR_A_L.nii.gz",
+      "label": "TR_A_L",
+      "group": "projection",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 8418,
+      "step": 4
+    },
+    {
+      "source": "nifti/projection/TR_A_R.nii.gz",
+      "label": "TR_A_R",
+      "group": "projection",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 14040,
+      "step": 3
+    },
+    {
+      "source": "nifti/projection/TR_P_L.nii.gz",
+      "label": "TR_P_L",
+      "group": "projection",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 13694,
+      "step": 2
+    },
+    {
+      "source": "nifti/projection/TR_P_R.nii.gz",
+      "label": "TR_P_R",
+      "group": "projection",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 14980,
+      "step": 2
+    },
+    {
+      "source": "nifti/projection/TR_S_L.nii.gz",
+      "label": "TR_S_L",
+      "group": "projection",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 16516,
+      "step": 4
+    },
+    {
+      "source": "nifti/projection/TR_S_R.nii.gz",
+      "label": "TR_S_R",
+      "group": "projection",
+      "shape": [
+        314,
+        378,
+        272
+      ],
+      "affine_ras_mm": [
+        [
+          0.5,
+          -0.0,
+          0.0,
+          -78.5
+        ],
+        [
+          -0.0,
+          0.5,
+          0.0,
+          -112.5
+        ],
+        [
+          -0.0,
+          -0.0,
+          0.5,
+          -50.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "triangles": 14554,
+      "step": 4
+    }
+  ],
+  "glb_bytes": 25120308
+}
