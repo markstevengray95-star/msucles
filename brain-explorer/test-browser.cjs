@@ -57,6 +57,27 @@ const cases=[
  ['OPEN-TISSUE.html',async p=>{assert.equal(await p.locator('#cellCount').innerText(),'120');assert.equal(await p.locator('#edgeCount').innerText(),'240');await p.locator('#density').selectOption('local');await p.locator('#glia').uncheck();await p.locator('#cell').selectOption('12');await p.locator('#focus').click();await p.locator('#start').click();await p.locator('#step').click();assert.match(await p.locator('#activity').innerText(),/Connection|Reached neurone/);await p.locator('#reset').click();assert.match(await p.locator('#activity').innerText(),/Ready/);await p.locator('#fit').click();}]
 ];
 cases.push(['OPEN-FUNCTION.html',async p=>{for(const id of ['movement','vision','hearing','speech','reading','memory','maths']){await p.locator('#scenario').selectOption(id);assert.equal(await p.locator('body').getAttribute('data-functional-scenario'),id);assert.ok(Number(await p.locator('body').getAttribute('data-functional-highlighted'))>0);assert.match(await p.locator('#coverage').innerText(),/example atlas parcels available/);}await p.locator('#regions button').first().click();assert.equal(await p.locator('body').getAttribute('data-functional-group'),'0');await p.locator('#focus').click();await p.locator('#context').uncheck();assert.ok(await p.evaluate(()=>records.every(r=>r.o.visible===r.active)));await p.locator('#links').check();assert.ok(await p.evaluate(()=>!!relation));await p.locator('#reveal').click();assert.equal(await p.locator('#answer').isVisible(),true);await p.locator('#all').click();assert.equal(await p.locator('body').getAttribute('data-functional-group'),'-1');}]);
+const neurovascularPublished=fs.existsSync(path.join(__dirname,'web-assets/neurovascular/neurovascular.glb'));
+if(neurovascularPublished||process.env.BRAIN_TEST_URL)cases.push(['OPEN-NEUROVASCULAR.html',async p=>{
+  assert.equal(await p.locator('#part option').count(),12);
+  await p.locator('#part').selectOption('oligodendrocyte');
+  await p.locator('#isolate').check();
+  assert.ok(await p.evaluate(()=>records.every(r=>r.o.visible===(r.part==='oligodendrocyte'))));
+  await p.locator('#focus').click();
+  await p.locator('#isolate').uncheck();
+  await p.locator('#fit').click();
+  await p.locator('#flow').click();
+  assert.ok(await p.evaluate(()=>paused));
+  for(const substance of ['oxygen','glucose','tracer'])for(const barrier of ['intact','disrupted']){
+    await p.locator('#substance').selectOption(substance);
+    await p.locator('#barrier').selectOption(barrier);
+    await p.locator('#start').click();
+    for(let i=0;i<3;i++)await p.locator('#step').click();
+    assert.equal(await p.locator('body').getAttribute('data-transport-outcome'),substance==='tracer'&&barrier==='intact'?'restricted':'crossed');
+  }
+  await p.locator('#reset').click();
+  assert.ok(await p.evaluate(()=>!particles.visible));
+}]);else console.log('Neurovascular asset not published yet; tested during its Blender build.');
 const mriPublished=fs.existsSync(path.join(__dirname,'web-assets/mri/volume.u8'));
 if(process.env.REQUIRE_MRI==='1'&&!mriPublished)throw Error('MRI build artifact missing');
 if(mriPublished||process.env.REQUIRE_MRI==='1'||process.env.BRAIN_TEST_URL)cases.push(['OPEN-MRI.html',async p=>{
@@ -96,7 +117,7 @@ if(mriPublished||process.env.REQUIRE_MRI==='1'||process.env.BRAIN_TEST_URL)cases
    assert.equal(res.status(),200);
    await p.waitForFunction(()=>document.body.dataset.modelReady==='true',{},{timeout:90000});
    await p.waitForFunction(()=>typeof renderer!=='undefined'&&renderer.info.render.triangles>0,{},{timeout:30000});
-   assert.equal(await p.locator('#anatomy-module option').count(),10);
+   assert.equal(await p.locator('#anatomy-module option').count(),11);
    assert.equal(await p.locator('#anatomy-module').inputValue(),file);
    await p.locator('#anatomy-display summary').click();
    await p.locator('#anatomy-quality').selectOption('low');
