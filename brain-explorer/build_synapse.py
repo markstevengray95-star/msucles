@@ -67,6 +67,11 @@ for i,x in enumerate((-.72,-.48,-.24,0,.24,.48,.72)):
 for i,x in enumerate((-.72,.72)):
     ring("transporter","Reuptake transporter %d"%i,x,-.25,.22,.066)
 bpy.context.scene["scope"]="Educational chemical synapse cutaway. Cleft and molecular scale exaggerated; no quantitative kinetics."
+# Phase 13: add packed procedural surface detail, preserving anatomical geometry.
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from tissue_finish import apply_finish
+apply_finish(objects,lambda o:"soft" if o["synapse_part"] in ("presynaptic","postsynaptic") else "lipid" if o["synapse_part"]=="vesicle" else "protein",4.0)
 bpy.ops.wm.save_as_mainfile(filepath=str(OUT/"synapse.blend"))
 bpy.ops.object.select_all(action="DESELECT")
 for o in objects:o.select_set(True)
