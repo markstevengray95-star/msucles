@@ -46,3 +46,17 @@ assert.equal(catalogue.assets.find(a=>a.id==='circulation').registration,'unregi
 assert.equal(catalogue.assets.find(a=>a.id==='mri').registration,'unregistered');
 assert.equal(catalogue.assets.find(a=>a.id==='tractography').registration,'unavailable');
 console.log('Phase 29 catalogue passed: all 14 investigation routes and asset references; coordinate-frame status explicit.');
+
+require('./unified-frames.js');
+const U=globalThis.UnifiedAnatomy,registration=U.review(json('web-assets/atlas/registration-report.json'));
+assert.equal(registration.rejected.length,0);assert.equal(registration.warnings.length,2);
+const affine=U.mriAffine(mri);assert.ok(U.validAffine(affine));assert.deepEqual(U.apply(affine,[0,0,0]),mri.origin_ras_mm);
+assert.deepEqual(U.apply(affine,[1,1,1]),mri.origin_ras_mm.map((x,i)=>x+mri.spacing_mm[i]));
+assert.equal(U.validAffine([0,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]),false);
+const atlasAsset=catalogue.assets.find(a=>a.id==='atlas');
+for(const a of catalogue.assets.filter(a=>a.id!=='atlas'))assert.equal(U.overlayAllowed(atlasAsset,a),false,a.id);
+assert.equal(U.classify('atlas',{source_label:'Left-Hippocampus',anatomy_group:'internal'}),'deep');
+assert.equal(U.classify('atlas',{source_label:'Left-Cerebellum-Cortex',anatomy_group:'internal'}),'cerebellum');
+assert.equal(U.classify('neurons',{part:'dendrite'}),'dendrites');
+const unified=read('OPEN-UNIFIED.html').toString();assert.equal((unified.match(/new THREE\.WebGLRenderer/g)||[]).length,1);for(const x of unified.matchAll(/<script>([\s\S]*?)<\/script>/g))new Function(x[1]);
+console.log('Unified architecture and coordinate-frame tests passed; MRI and vascular overlays remain blocked.');
