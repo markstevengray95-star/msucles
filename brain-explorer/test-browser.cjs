@@ -204,10 +204,16 @@ cases.push(['OPEN-UNIFIED.html',async p=>{
    assert.ok(await p.locator('.pane[data-id=atlas] .brain-hover-tooltip').isVisible());
    assert.equal(await p.locator('.pane[data-id=atlas] .brain-hover-tooltip').innerText(),await p.evaluate(label=>BrainHover.name(label),target.label));
    assert.equal(await p.evaluate(()=>views.get('atlas').selection),previousSelection);
-   assert.ok(await p.evaluate(label=>views.get('atlas').records.filter(r=>r.meta.source_label===label&&r.o.visible).every(r=>r.materials.every(m=>!m.emissive||m.emissive.getHex()===0x24bfa5)),target.label));
+   assert.ok(await p.evaluate(label=>views.get('atlas').records.filter(r=>r.meta.source_label===label&&r.o.visible).every(r=>r.materials.every(m=>!m.emissive||m.color.getHex()===BrainVisuals.colors.hover&&!m.vertexColors)),target.label));
  }
  await p.mouse.click(hoverTargets[1].x,hoverTargets[1].y);
  assert.equal(await p.evaluate(()=>views.get('atlas').selection),hoverTargets[1].id);
+ await p.mouse.move(5,5);
+ assert.ok(await p.evaluate(id=>views.get('atlas').records.find(r=>r.id===id).materials.every(m=>m.color.getHex()===BrainVisuals.colors.selected&&!m.vertexColors),hoverTargets[1].id));
+ assert.ok(await p.evaluate(()=>views.get('atlas').selectionOutlines.length>0));
+ await p.locator('#brainOutlines').uncheck();
+ assert.equal(await p.evaluate(()=>views.get('atlas').selectionOutlines.length),0);
+ await p.locator('#brainOutlines').check();
  assert.ok(await p.locator('#regionInfo').isVisible());
  assert.equal(await p.locator('#regionInfoName').innerText(),await p.evaluate(label=>BrainRegionInfo.describe(label).name,hoverTargets[1].label));
  assert.ok((await p.locator('#regionInfoFunction').innerText()).length>20);
@@ -348,6 +354,8 @@ cases.push(['OPEN-UNIFIED.html',async p=>{
  await p.locator('#outer').click();
  await p.locator('#brainStyle').selectOption('regions');
  assert.ok(await p.evaluate(()=>views.get('atlas').records.every(r=>r.materials.every(m=>!m.vertexColors))));
+ await p.locator('#brainStyle').selectOption('tissues');
+ assert.ok(await p.evaluate(()=>{const v=views.get('atlas'),h=v.records.find(r=>r.meta.source_label==='Left-Hippocampus'),a=v.records.find(r=>r.meta.source_label==='Left-Amygdala'),t=v.records.find(r=>r.meta.source_label==='Left-Thalamus-Proper');return new Set([h,a,t].map(r=>r.materials[0].color.getHex())).size===3;}));
  await p.locator('#brainStyle').selectOption('natural');
  assert.ok(await p.evaluate(()=>views.get('atlas').records.some(r=>r.materials.some(m=>m.vertexColors))));
  await p.locator('#section').check();
