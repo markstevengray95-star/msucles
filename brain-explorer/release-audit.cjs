@@ -81,3 +81,9 @@ if(tissue.visual_revision===36){
 console.log('Microscopic asset revision checks passed for any newly generated models.');
 
 if(syn.visual_revision===38){assert.equal(syn.hollow_vesicles,20);const detailedSyn=glb('web-assets/synapse/synapse.glb');assert.equal(detailedSyn.nodes.filter(n=>n.extras?.hollow_vesicle).length,20);assert.equal(detailedSyn.nodes.filter(n=>n.extras?.molecular_detail).length,28);}
+
+require('./unified-journey.js');
+assert.ok(globalThis.UnifiedJourney.tests());
+for(const stop of globalThis.UnifiedJourney.stops)assert.ok(catalogue.assets.some(a=>a.id===stop.view),stop.id);
+assert.ok(unified.includes('src="unified-journey.js"'));
+console.log('Eight unified journey stages and scale references validated.');
