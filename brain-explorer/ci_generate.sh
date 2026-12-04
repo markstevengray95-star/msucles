@@ -31,7 +31,7 @@ for name in names:
         assert magic==b"glTF" and version==2 and size==p.stat().st_size and size<90*1024*1024 and kind==0x4e4f534a, name
         doc=json.loads(f.read(n))
         assert doc.get("meshes"),name
-        if module!="atlas" or name=="brain-realistic.glb":
+        if module!="detailed-atlas" and (module!="atlas" or name=="brain-realistic.glb"):
             materials=doc.get("materials",[])
             normals=[m["normalTexture"] for m in materials if "normalTexture" in m]
             assert normals and (module=="atlas" or len(normals)==len(materials)), "Phase 13 normal textures missing: "+name
@@ -57,3 +57,5 @@ build pathways generated/pathways build_pathways.py tissue_finish.py
 build tissue generated/tissue build_tissue.py tissue_finish.py
 
 build neurovascular generated/neurovascular build_neurovascular.py tissue_finish.py
+
+build detailed-atlas generated/detailed-atlas build_detailed_atlas.py
