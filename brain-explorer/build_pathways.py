@@ -76,6 +76,11 @@ for k,pts in routes.items():
     o=tube(k+" pathway",k,pts,.038,"sensory" if k in ["sensory","ascending"] else "motor")
     o["route_id"]=k;o["route_points_json"]=json.dumps(pts)
 bpy.context.scene["scope"]="Schematic teaching layout. Pathways, spacing and shapes not anatomical tracts or measured geometry."
+# Phase 13: add packed procedural surface detail, preserving anatomical geometry.
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from tissue_finish import apply_finish
+apply_finish(objects,lambda o:"muscle" if o["pathway_part"]=="muscle" else "schematic" if o["pathway_part"] in ("sensory","ascending","descending","motor") else "soft",2.5)
 bpy.ops.wm.save_as_mainfile(filepath=str(OUT/"pathways.blend"))
 bpy.ops.object.select_all(action="DESELECT")
 for o in objects:o.select_set(True)
