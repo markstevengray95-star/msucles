@@ -109,6 +109,34 @@ cases.push(['OPEN-CONDITIONS.html',async p=>{
   await p.locator('#reset').click();
   assert.equal(await p.locator('#scrub').inputValue(),'0');
 }]);
+cases.push(['OPEN-CHALLENGES.html',async p=>{
+  await p.locator('#hint').click();
+  await p.locator('#structure').selectOption('lh.pial.DK.precentral');
+  await p.locator('#check').click();
+  assert.match(await p.locator('#feedback').innerText(),/^Correct/);
+  await p.locator('#next').click();
+  await p.locator('#structure').selectOption('Brain-Stem');
+  await p.locator('#check').click();
+  assert.match(await p.locator('#feedback').innerText(),/^Not quite/);
+  for(let i=2;i<12;i++){
+    await p.locator('#next').click();
+    const q=await p.evaluate(()=>queue[index]);
+    if(q.type==='identify')await p.locator('#structure').selectOption(q.target[0]);
+    else if(q.type==='choice')await p.locator('input[name=choice][value="'+q.correct+'"]').check();
+    else {
+      for(let n=0;n<q.items.length;n++){
+        let at=await p.evaluate(v=>answer.indexOf(v),n);
+        while(at>n){await p.locator('.answer-row').nth(at).locator('button').first().click();at--;}
+      }
+    }
+    await p.locator('#check').click();
+    assert.match(await p.locator('#feedback').innerText(),/^Correct/);
+  }
+  await p.locator('#next').click();
+  assert.match(await p.locator('#summaryText').innerText(),/11 \/ 12 correct/);
+  await p.locator('#retry').click();
+  assert.match(await p.locator('#prompt').innerText(),/1 \/ 1/);
+}]);
 const mriPublished=fs.existsSync(path.join(__dirname,'web-assets/mri/volume.u8'));
 if(process.env.REQUIRE_MRI==='1'&&!mriPublished)throw Error('MRI build artifact missing');
 if(mriPublished||process.env.REQUIRE_MRI==='1'||process.env.BRAIN_TEST_URL)cases.push(['OPEN-MRI.html',async p=>{
@@ -148,7 +176,7 @@ if(mriPublished||process.env.REQUIRE_MRI==='1'||process.env.BRAIN_TEST_URL)cases
    assert.equal(res.status(),200);
    await p.waitForFunction(()=>document.body.dataset.modelReady==='true',{},{timeout:90000});
    await p.waitForFunction(()=>typeof renderer!=='undefined'&&renderer.info.render.triangles>0,{},{timeout:30000});
-   assert.equal(await p.locator('#anatomy-module option').count(),13);
+   assert.equal(await p.locator('#anatomy-module option').count(),14);
    assert.equal(await p.locator('#anatomy-module').inputValue(),file);
    await p.locator('#anatomy-display summary').click();
    await p.locator('#anatomy-quality').selectOption('low');
