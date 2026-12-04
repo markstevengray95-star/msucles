@@ -112,6 +112,11 @@ for i in range(6):
 axon(typ,offset+Vector((.4,0,-.20)),5.9,False)
 # Display models at different origins; viewer isolates each type.
 bpy.context.scene["scope"]="Illustrative neuron geometry, not reconstructed microscopy; lengths and diameters not to scale."
+# Phase 13: add packed procedural surface detail, preserving anatomical geometry.
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from tissue_finish import apply_finish
+apply_finish(objects,lambda o:"lipid" if o["part"]=="myelin" else "protein" if o["part"] in ("nucleus","glia") else "soft",2.0)
 bpy.ops.wm.save_as_mainfile(filepath=str(OUT/"neurons.blend"))
 bpy.ops.object.select_all(action="DESELECT")
 for o in objects:o.select_set(True)
