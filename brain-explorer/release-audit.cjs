@@ -146,3 +146,17 @@ assert.ok(BrainVisuals.tests());
 assert.ok(unified.includes('src="brain-visuals.js"'));
 assert.equal(Object.keys(BrainVisuals.profiles).length,10);
 console.log('Phase 45 tissue categories and interaction palette validated.');
+
+require('./brain-connections.js');
+const graphOriginal=BrainConnections.graph(labels,'atlas');
+assert.equal(graphOriginal.length,50);
+assert.equal(Object.keys(BrainConnections.systems).length,8);
+assert.equal(BrainConnections.select(graphOriginal,'Left-Hippocampus','both',1).edges.length,4);
+assert.equal(BrainConnections.select(graphOriginal,'Left-Hippocampus','both',2).edges.length,12);
+if(fs.existsSync(path.join(base,detailFile))){
+ const fineLabels=json('web-assets/detailed-atlas/detailed-atlas-manifest.json').structures.map(s=>s.source_label);
+ assert.ok(BrainConnections.tests(labels,fineLabels));
+ assert.equal(BrainConnections.graph(fineLabels,'detailed-atlas').length,46);
+}
+assert.ok(unified.includes('src="brain-connections.js"'));
+console.log('Phase 46: curated educational links and both atlas label mappings validated.');
