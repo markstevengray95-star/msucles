@@ -160,3 +160,10 @@ if(fs.existsSync(path.join(base,detailFile))){
 }
 assert.ok(unified.includes('src="brain-connections.js"'));
 console.log('Phase 46: curated educational links and both atlas label mappings validated.');
+
+require('./brain-network-tours.js');
+assert.ok(BrainNetworkTours.tests(labels,graphOriginal));
+assert.equal(BrainNetworkTours.guides.reduce((n,g)=>n+g.steps.length,0),27);
+assert.equal(BrainNetworkTours.guides.reduce((n,g)=>n+BrainNetworkTours.data(graphOriginal,g.id).edges.length,0),50);
+assert.ok(unified.includes('src="brain-network-tours.js"'));
+console.log('Phase 47: eight network lessons, 27 mapped stops and knowledge checks validated.');
