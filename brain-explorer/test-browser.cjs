@@ -80,6 +80,7 @@ const cases=[
 ];
 cases.push(['OPEN-FUNCTION.html',async p=>{for(const id of ['movement','vision','hearing','speech','reading','memory','maths']){await p.locator('#scenario').selectOption(id);assert.equal(await p.locator('body').getAttribute('data-functional-scenario'),id);assert.ok(Number(await p.locator('body').getAttribute('data-functional-highlighted'))>0);assert.match(await p.locator('#coverage').innerText(),/example atlas parcels available/);}await p.locator('#regions button').first().click();assert.equal(await p.locator('body').getAttribute('data-functional-group'),'0');await p.locator('#focus').click();await p.locator('#context').uncheck();assert.ok(await p.evaluate(()=>records.every(r=>r.o.visible===r.active)));await p.locator('#links').check();assert.ok(await p.evaluate(()=>!!relation));await p.locator('#reveal').click();assert.equal(await p.locator('#answer').isVisible(),true);await p.locator('#all').click();assert.equal(await p.locator('body').getAttribute('data-functional-group'),'-1');}]);
 const neurovascularPublished=fs.existsSync(path.join(__dirname,'web-assets/neurovascular/neurovascular.glb'));
+if(process.env.REQUIRE_ALL==='1'&&!neurovascularPublished&&!process.env.BRAIN_TEST_URL)throw Error('Missing neurovascular model');
 if(neurovascularPublished||process.env.BRAIN_TEST_URL)cases.push(['OPEN-NEUROVASCULAR.html',async p=>{
   assert.equal(await p.locator('#part option').count(),12);
   await p.locator('#part').selectOption('oligodendrocyte');
@@ -160,7 +161,7 @@ cases.push(['OPEN-CHALLENGES.html',async p=>{
   assert.match(await p.locator('#prompt').innerText(),/1 \/ 1/);
 }]);
 const mriPublished=fs.existsSync(path.join(__dirname,'web-assets/mri/volume.u8'));
-if(process.env.REQUIRE_MRI==='1'&&!mriPublished)throw Error('MRI build artifact missing');
+if((process.env.REQUIRE_MRI==='1'||process.env.REQUIRE_ALL==='1')&&!mriPublished&&!process.env.BRAIN_TEST_URL)throw Error('MRI build artifact missing');
 if(mriPublished||process.env.REQUIRE_MRI==='1'||process.env.BRAIN_TEST_URL)cases.push(['OPEN-MRI.html',async p=>{
    assert.equal(await p.locator('body').getAttribute('data-mri-ready'),'true');
    let original=await p.evaluate(()=>point.slice());
@@ -180,6 +181,7 @@ if(mriPublished||process.env.REQUIRE_MRI==='1'||process.env.BRAIN_TEST_URL)cases
    assert.equal(await p.evaluate(()=>planes.axial.visible),true);
    assert.ok(await p.evaluate(()=>volume.length===shape.reduce((a,b)=>a*b,1)));
 }]);else console.log('MRI data generation not published yet; MRI is tested by its dedicated data workflow.');
+if(process.env.REQUIRE_ALL==='1')assert.equal(cases.length,14,'All 14 modules must be exercised');
 (async()=>{
  const browser=await chromium.launch({headless:true,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
  const failures=[];
@@ -203,6 +205,8 @@ if(mriPublished||process.env.REQUIRE_MRI==='1'||process.env.BRAIN_TEST_URL)cases
    await p.locator('#anatomy-display summary').click();
    await p.locator('#anatomy-quality').selectOption('low');
    assert.equal(await p.evaluate(()=>renderer.shadowMap.enabled),false);
+   assert.ok(await p.evaluate(()=>renderer.getPixelRatio()<=1));
+   assert.equal(await p.locator('body').getAttribute('data-render-scale'),'1.00');
    await p.locator('#anatomy-lighting').selectOption('clinical');
    assert.equal(await p.locator('body').getAttribute('data-lighting-preset'),'clinical');
    await p.locator('#anatomy-background').selectOption('light');
@@ -219,6 +223,8 @@ if(mriPublished||process.env.REQUIRE_MRI==='1'||process.env.BRAIN_TEST_URL)cases
    await p.locator('#anatomy-display summary').click();
    await exercise(p);
    await p.waitForTimeout(350);
+   assert.equal(await p.locator('body').getAttribute('data-graphics-lost'),null);
+   assert.ok(await p.evaluate(()=>renderer.info.render.triangles>0),'Visible geometry after interactions');
    assert.equal(errors.length,0,errors.join(' | '));
    console.log('PASS',file,await p.evaluate(()=>({source:document.body.dataset.modelSource,triangles:renderer.info.render.triangles})));
   }catch(e){let status=await p.locator('#status,#modelStatus').allTextContents().catch(()=>[]);failures.push(file+': '+e.message+' '+status.join(' ')+' '+errors.join(' '));console.error('FAIL',failures.at(-1));}
