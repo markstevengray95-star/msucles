@@ -1,0 +1,41 @@
+# Brain Explorer V2 — Phase 29 audit and architecture contract
+
+## Baseline
+
+Source baseline `8286bfeb6ae1bd39432c481526ebadb95e20005c`. GitHub Actions run 47333105672 succeeded on the 14-module browser regression. SPARK integration preview `revision-2ssgm0ohh-m-dff0.vercel.app` (commit `d0fff39515dee5b9097e4cb4a7d02020c4fa5293`) is READY. The audit does not change these working pages or production.
+
+## Findings
+
+- All 14 OPEN-*.html viewers own their own WebGLRenderer and camera. The shared anatomy-studio-ui.js manages lighting, quality and navigation, but its singleton init prevents multiple scenes using it independently. The scale explorer replaces and disposes entire assets between stages.
+- Brain atlas: 102 source-labelled meshes (70 cortical parcels and 32 internal labels), 17,876,580-byte base GLB and 37,611,068-byte realistic GLB. These are alternative exports, not two superposed layers. Existing registration compares cortical vertices per hemisphere; 2 review warnings, no rejected parcels. No full cerebral white matter tissue volume and no tractography.
+- Circulation: 40 schematic vessel paths including a separate capillary example. Not registered to MRI-derived atlas.
+- Neurones: 239 objects across motor and pyramidal models; part IDs repeat across meshes. Do not use a part ID as a unique object key.
+- Synapse: 65 objects, including 28 additional molecular details. Tissue: 385 objects, including 120 neurones and 240 illustrative connections. Neurovascular: 88 objects in 11 part groups. These are independently generated synthetic environments, not sampled from the MRI atlas.
+- Pathways: 32 objects and 4 schematic routes. Body neural, muscular and skeletal models are independent.
+- MRI: MNI152 2009c, 97×115×97 voxels, 2 mm RAS spacing. Not registered to the atlas. Its voxel-to-RAS affine must be preserved. No claim of same specimen.
+- Current scripts use different metadata keys, mesh-picking rules, local fit, and separate animation clocks. Path JSON for circulation, neurones, tissue and body pathways already uses glTF display coordinates; applying the Blender-to-glTF conversion twice is wrong.
+
+## Architecture for Phase 30
+
+Use one native SPARK brain workspace, one WebGLRenderer, and one persistent organ scene/camera. Add bounded subviews in the same canvas via scissor rendering (or a single focused view on narrow screens). Each subview owns its camera and coordinate frame; controls route only to the active viewport. An organ-level selected parcel can anchor a labelled magnification connector, not a claim that a synthetic tissue sample comes from that parcel.
+
+Separate the responsibilities:
+
+1. Catalogue: unified-catalogue.json is the initial asset/feature registry. Every asset has a scale, frame and registration status. Every legacy investigation has an explicit route and feature inventory.
+2. AssetManager: lazy fetch and validate GLBs, deduplicate in-flight requests, provide loading/error/retry status, release unused resources with ownership tracking. Start with the atlas only; load tissue, neurones, synapse and neurovascular views on demand. Never instantiate all fourteen renderers.
+3. MetadataAdapter: preserve source_label, structure_id and original extras; make unique per-mesh IDs from asset key and stable node index. Group display names and region/part filters are separate. Transform path points with the owning model matrix when displayed in a different presentation frame.
+4. LayerStore: per-layer visibility/opacity, multi-selection, isolated-set, restore snapshot; transparent surfaces do not mutate another layer's shared material. Preserve anatomical transforms and use separate reversible presentation transforms for exploded views.
+5. ViewManager: main organ camera, linked magnification panels for tissue, neurone and synapse; independent scene roots and fit bounds. One focus action, return-to-brain, show all, back navigation, responsive layout. Render independent vascular model in a labelled panel pending Phase 31 registration. Never place huge neurones inside the organ as if to scale.
+6. Simulation adapters: preserve existing signal-lab, neural-circuit, body-pathways, functional-brain, anatomy-challenges and anatomy-tours logic. Extract rendering/controls incrementally; explicit mount/unmount/pause, one animation scheduler, deterministic model time independent of frame rate.
+7. Release compatibility: keep all 14 legacy routes intact until equivalent interactions pass. SPARK links must use same-origin assets, not external embedded sites. Integrate new workspace behind a new entry point initially.
+
+## Acceptance gates for next phases
+
+- Phase 30: main atlas and at least tissue/neurone/synapse magnification panels simultaneously accessible in one workspace, exactly one renderer, select/fit/reset, no forced navigation, clear registration labels, useful missing-asset error and retry.
+- Phase 31: reviewed spatial transforms and provenance for any additional organ overlays; no registration based purely on visual similarity or arbitrary bounding box matching.
+- Phases 32–38: visual refinements preserve metadata, original anatomy, licensing and existing valid simulation mechanics. Tractography remains explicitly unavailable until a suitable licensed dataset is verified.
+- Phases 39–44: independently toggle, isolate, restore, adjust opacity, compare, dissect and animate across scales; all original teaching features checked, school laptop performance measured, full browser suite and deployment checks passed.
+
+## Verification
+
+The release audit now checks the catalogue's 14 investigation routes, model and script dependencies, unique asset identities and required registration distinctions. Phase 29 is an architecture audit, not a new rendered application. Realistic model changes and the new shared renderer begin in later phases.
