@@ -8,13 +8,13 @@ function snapshot(){return {hidden:[...hidden],moves:[...moves].map(([k,v])=>[k,
 function checkpoint(){undo.push(snapshot());if(undo.length>40)undo.shift();redo=[];buttons();}
 function buttons(){if(!$('dissectUndo'))return;$('dissectUndo').disabled=!undo.length;$('dissectRedo').disabled=!redo.length;$('dissectCount').textContent=hidden.size+' removed · '+entries.size+' source structures';}
 function restore(s){hidden=new Set(s.hidden);moves=new Map(s.moves.map(([k,v])=>[k,new (T().Vector3)(...v)]));$('dissectExplode').value=s.explode;apply();}
-function reset(){if(!api?.ready())return;checkpoint();hidden.clear();moves.clear();$('dissectExplode').value=0;apply();}
+function reset(){if(!api?.ready())return;api.leaveJourney();checkpoint();hidden.clear();moves.clear();$('dissectExplode').value=0;apply();}
 function apply(){if(!api?.ready())return;const three=T(),amount=Number($('dissectExplode').value)/100;
  for(const [key,e] of entries){let delta=e.direction.clone().multiplyScalar(api.extent()*.85*amount);if(moves.has(key))delta.add(moves.get(key));for(const row of e.rows){let parent=row.o.parent;let world=row.world.clone().add(delta);row.o.position.copy(parent?parent.worldToLocal(world):world);row.o.updateMatrixWorld(true);}}
  api.update();buttons();$('dissectValue').textContent=Math.round(amount*100)+'%';
 }
-function removeSelected(){const k=api.selection();if(!entries.has(k))return;checkpoint();hidden.add(k);api.pick('');apply();}
-function removeLayer(kind){const keys=[...entries].filter(([k,e])=>e.kind===kind).map(([k])=>k);if(!keys.length)return;checkpoint();keys.forEach(k=>hidden.add(k));api.pick('');apply();}
+function removeSelected(){api.leaveJourney();const k=api.selection();if(!entries.has(k))return;checkpoint();hidden.add(k);api.pick('');apply();}
+function removeLayer(kind){api.leaveJourney();const keys=[...entries].filter(([k,e])=>e.kind===kind).map(([k])=>k);if(!keys.length)return;checkpoint();keys.forEach(k=>hidden.add(k));api.pick('');apply();}
 function undoAction(){if(!undo.length)return;redo.push(snapshot());restore(undo.pop());}
 function redoAction(){if(!redo.length)return;undo.push(snapshot());restore(redo.pop());}
 function prepare(){entries.clear();hidden.clear();moves.clear();undo=[];redo=[];drag=null;$('dissectExplode').value=0;$('dissectDrag').checked=false;$('dissectValue').textContent='0%';$('dissectSectionFlip').checked=false;
@@ -32,7 +32,7 @@ function move(e){if(!drag||e.pointerId!==drag.id)return;e.preventDefault();e.sto
 function end(e){if(!drag||e.pointerId!==drag.id)return;e.stopImmediatePropagation();api.controls().enabled=drag.oldEnabled;drag=null;}
 function install(a){api=a;let canvas=api.renderer().domElement;canvas.addEventListener('pointerdown',begin,true);canvas.addEventListener('pointermove',move,true);canvas.addEventListener('pointerup',end,true);canvas.addEventListener('pointercancel',end,true);canvas.addEventListener('lostpointercapture',end,true);
  $('dissectRemove').onclick=removeSelected;$('dissectCortex').onclick=()=>removeLayer('cortex');$('dissectInternal').onclick=()=>removeLayer('internal');$('dissectReset').onclick=reset;$('dissectUndo').onclick=undoAction;$('dissectRedo').onclick=redoAction;
- $('dissectExplode').addEventListener('pointerdown',checkpoint);$('dissectExplode').addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End','PageUp','PageDown'].includes(e.key))checkpoint();});$('dissectExplode').oninput=apply;
+ $('dissectExplode').addEventListener('pointerdown',checkpoint);$('dissectExplode').addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End','PageUp','PageDown'].includes(e.key))checkpoint();});$('dissectExplode').oninput=()=>{if(api.journeyActive())api.leaveJourney();apply();};
  $('dissectSectionFlip').onchange=api.update;$('dissectTilt').oninput=api.update;$('dissectTurn').oninput=api.update;
  $('dissectDrag').onchange=()=>{if($('dissectDrag').checked){api.leaveJourney();api.controls().autoRotate=false;$('spin').textContent='Auto-rotate';$('spin').setAttribute('aria-pressed','false');}};
 }
