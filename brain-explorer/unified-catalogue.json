@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "phase": 43,
+  "phase": 44,
   "baseline": "8286bfeb6ae1bd39432c481526ebadb95e20005c",
   "assets": [
     {
@@ -467,5 +467,27 @@
     "studio-reflections",
     "adaptive-graphics",
     "active-pane-soft-shadows"
-  ]
+  ],
+  "release": {
+    "status": "implementation-complete-awaiting-final-browser-verification",
+    "entry": "OPEN-UNIFIED.html",
+    "windowsLauncher": "START-UNIFIED.bat",
+    "unifiedViews": [
+      "atlas",
+      "tissue",
+      "neurons",
+      "synapse",
+      "circulation",
+      "tractography",
+      "neurovascular",
+      "pathways"
+    ],
+    "legacyRoutesPreserved": 14,
+    "distribution": "GitHub development branch only; no Vercel deployment or SPARK integration changes",
+    "limitations": [
+      "Independent coordinate frames; unregistered vascular and white-matter overlays are prohibited.",
+      "MRI, neural circuit, detailed reflex, neurological conditions, narration and assessment investigations remain available in specialist labs.",
+      "No clinical validation or measured school-device performance."
+    ]
+  }
 }
