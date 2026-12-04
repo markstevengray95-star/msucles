@@ -53,3 +53,5 @@ build atlas generated/atlas build_atlas.py build_brain.py upgrade_brain_material
 build synapse generated/synapse build_synapse.py tissue_finish.py
 
 build pathways generated/pathways build_pathways.py tissue_finish.py
+
+build tissue generated/tissue build_tissue.py tissue_finish.py
