@@ -285,8 +285,48 @@ cases.push(['OPEN-UNIFIED.html',async p=>{
    assert.equal(await p.evaluate(()=>views.get('tractography').records.filter(r=>r.o.visible).length),1);
    await p.locator('#restore').click();
  }
+ await p.locator('#compare').click();
+ await p.locator('#restore').click();
+ await p.locator('#structureSearch').fill('Hippocampus');
+ await p.locator('#structure').selectOption({index:1});
+ await p.locator('#structureSearch').fill('');
+ const originalAtlas=await p.evaluate(()=>({selection:views.get('atlas').selection,position:views.get('atlas').camera.position.toArray()}));
+ await p.locator('#journeyStart').click();
+ await p.waitForFunction(()=>document.body.dataset.journeyStop==='brain'&&document.body.dataset.journeyBusy==='false'&&!tween);
+ await p.locator('#journeyNext').click();
+ await p.waitForFunction(()=>document.body.dataset.journeyStop==='region'&&document.body.dataset.journeyBusy==='false'&&!tween);
+ assert.match(await p.locator('#journeyContext').innerText(),/Hippocampus/);
+ await p.emulateMedia({reducedMotion:'reduce'});
+ for(const stop of ['tissue','cell','axon','terminal','synapse','molecules']){
+   await p.locator('#journeyNext').click();
+   await p.waitForFunction(id=>document.body.dataset.journeyStop===id&&document.body.dataset.journeyBusy==='false'&&!tween,stop,{timeout:90000});
+   assert.equal(await p.locator('.pane:not([hidden])').count(),1);
+   assert.match(await p.locator('#journeyContext').innerText(),/not spatially registered/);
+ }
+ assert.equal(await p.locator('#journeyNext').isDisabled(),true);
+ await p.locator('#journeyPrev').click();
+ await p.waitForFunction(()=>document.body.dataset.journeyStop==='synapse'&&document.body.dataset.journeyBusy==='false');
+ await p.locator('#journeyCompare').click();
+ assert.equal(await p.locator('.pane:not([hidden])').count(),4);
+ await p.locator('#journeyReturn').click();
+ assert.equal(await p.locator('body').getAttribute('data-journey-active'),'false');
+ assert.equal(await p.evaluate(()=>views.get('atlas').selection),originalAtlas.selection);
+ assert.ok(await p.evaluate(pos=>views.get('atlas').camera.position.distanceTo(new THREE.Vector3(...pos))<1e-6,originalAtlas.position));
+ await p.locator('#single').click();
+ await p.locator('#flightStart').click();
+ assert.equal(await p.locator('body').getAttribute('data-free-flight'),'true');
+ const flightBefore=await p.evaluate(()=>flight.v.camera.position.toArray());
+ await p.keyboard.down('w');
+ await p.waitForFunction(pos=>flight.v.camera.position.distanceTo(new THREE.Vector3(...pos))>1e-5,flightBefore);
+ await p.keyboard.up('w');
+ await p.keyboard.press('Escape');
+ assert.equal(await p.locator('body').getAttribute('data-free-flight'),'false');
+ assert.ok(await p.evaluate(pos=>views.get('atlas').camera.position.distanceTo(new THREE.Vector3(...pos))<1e-6,flightBefore));
  await p.setViewportSize({width:450,height:850});
  await p.waitForFunction(()=>document.body.dataset.visibleViews==='1');
+ await p.locator('#journeyStart').click();
+ await p.waitForFunction(()=>document.body.dataset.journeyStop==='brain'&&document.body.dataset.journeyBusy==='false');
+ await p.locator('#journeyReturn').click();
 }]);
 (async()=>{
  const browser=await chromium.launch({headless:true,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
