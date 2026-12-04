@@ -29,7 +29,28 @@ const cases=[
    await p.locator('#restore').click();}],
  ['OPEN-NEURONS.html',async p=>{await p.locator('#type').selectOption('pyramidal');await p.locator('#type').selectOption('motor');await p.locator('#fire').click();await p.locator('#stepSignal').click();assert.match(await p.locator('#signalState').innerText(),/Threshold reached/);}],
  ['OPEN-CIRCULATION.html',async p=>{await p.locator('#pause').click();await p.locator('#region').selectOption('micro');assert.ok(await p.locator('#vessels option').count()>1);}],
- ['OPEN-SYNAPSE.html',async p=>{await p.locator('#start').click();await p.locator('#step').click();await p.locator('#kind').selectOption('inh');await p.locator('#start').click();}],
+ ['OPEN-SYNAPSE.html',async p=>{await p.locator('#start').click();await p.locator('#step').click();await p.locator('#kind').selectOption('inh');await p.locator('#start').click();
+   await p.locator('#timeline').fill('6.2');
+   assert.match(await p.locator('#voltage').innerText(),/inhibitory graded response/);
+   assert.ok(await p.evaluate(()=>particles.slice(36).some(x=>x.visible)));
+   await p.locator('#block').check();
+   await p.locator('#timeline').fill('6.2');
+   assert.match(await p.locator('#voltage').innerText(),/resting/);
+   assert.ok(await p.evaluate(()=>particles.every(x=>!x.visible)));
+   await p.locator('#block').uncheck();
+   if(await p.locator('#molecular').isEnabled()){
+    await p.locator('#kind').selectOption('exc');
+    await p.locator('#timeline').fill('3.8');
+    assert.ok(await p.evaluate(()=>records.some(r=>r.part==='fusion_pore'&&r.o.visible)));
+    assert.ok(await p.evaluate(()=>records.some(r=>r.part==='ampa'&&r.o.visible)&&records.every(r=>r.part!=='gabaa'||!r.o.visible)));
+    await p.locator('#focusStage').click();
+    await p.locator('#kind').selectOption('inh');
+    assert.ok(await p.evaluate(()=>records.some(r=>r.part==='gabaa'&&r.o.visible)&&records.every(r=>r.part!=='ampa'||!r.o.visible)));
+    await p.locator('#molecular').uncheck();
+    assert.ok(await p.evaluate(()=>records.every(r=>!r.detail||!r.o.visible)&&records.some(r=>r.part==='receptor'&&r.o.visible)));
+    await p.locator('#molecular').check();
+   }
+   await p.locator('#reset').click();}],
  ['OPEN-NETWORK.html',async p=>{await p.locator('#preset').selectOption('manual');await p.locator('#both').click();for(let i=0;i<3;i++)await p.locator('#step').click();assert.equal(await p.locator('#out').innerText(),'1');}],
  ['OPEN-PATHWAYS.html',async p=>{await p.locator('#mode').selectOption('reflex');await p.locator('#ascending').check();await p.locator('#start').click();await p.locator('#scrub').fill(await p.locator('#scrub').getAttribute('max'));assert.equal(await p.locator('#response').innerText(),'Activated');assert.equal(await p.locator('#awareness').innerText(),'No signal');}],
  ['OPEN-SCALE.html',async p=>{await p.locator('#motion').uncheck();for(let i=1;i<8;i++){await p.locator('#next').click();await p.waitForFunction(n=>document.body.dataset.scaleStage===String(n)&&document.body.dataset.modelReady==='true',i,{timeout:90000});assert.ok(await p.evaluate(()=>renderer.info.render.triangles>0));if(i===2){await p.locator('#region').selectOption('postcentral');await p.waitForFunction(()=>document.body.dataset.modelReady==='true');}}await p.locator('#stages button').first().click();await p.waitForFunction(()=>document.body.dataset.scaleStage==='0'&&document.body.dataset.modelReady==='true',{},{timeout:90000});assert.match(await p.locator('#scope').innerText(),/Schematic/);}],
