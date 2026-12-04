@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "phase": 37,
+  "phase": 39,
   "baseline": "8286bfeb6ae1bd39432c481526ebadb95e20005c",
   "assets": [
     {
@@ -111,7 +111,7 @@
         "fusion",
         "mitochondria"
       ],
-      "notes": "65 components including 28 molecular details. No atomically resolved protein geometry or measured kinetics."
+      "notes": "65 components, 28 molecular detail meshes, refined membranes, hollow vesicles and illustrative receptor/fusion-protein geometry. AMPA and GABA-A are separate teaching alternatives; no atomically resolved structures or measured kinetics."
     },
     {
       "id": "neurovascular",
