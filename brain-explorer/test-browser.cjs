@@ -419,6 +419,20 @@ cases.push(['OPEN-UNIFIED.html',async p=>{
  assert.equal(await p.locator('.pane[data-id=pathways]').getAttribute('data-ready'),'true');
  assert.equal(await p.evaluate(()=>[...views.values()].filter(v=>v.root).length),8);
  assert.equal(await p.locator('#workspace>canvas').count(),1);
+ if(fs.existsSync(path.join(__dirname,'web-assets/detailed-atlas/detailed-atlas.glb'))){
+   await p.locator('#extra').selectOption('detailed-atlas');
+   await p.locator('#openExtra').click();
+   await p.waitForFunction(()=>views.get('detailed-atlas')?.triangles>0,{},{timeout:120000});
+   assert.ok(await p.evaluate(()=>views.get('detailed-atlas').records.filter(r=>r.layer==='cortex').length>=140));
+   assert.equal(await p.evaluate(()=>views.get('detailed-atlas').layers.get('cerebral white boundary').visible),false);
+   await p.locator('#layer').selectOption('cerebral white boundary');
+   await p.locator('#soloLayer').click();
+   assert.equal(await p.evaluate(()=>views.get('detailed-atlas').records.filter(r=>r.o.visible).length),2);
+   await p.locator('#layer').selectOption('cortex');
+   await p.locator('#soloLayer').click();
+   assert.ok(await p.evaluate(()=>views.get('detailed-atlas').records.filter(r=>r.o.visible).length>=140));
+   assert.equal(await p.locator('#workspace>canvas').count(),1);
+ }
  await p.locator('#compare').click();
  await p.setViewportSize({width:450,height:850});
  await p.waitForFunction(()=>document.body.dataset.visibleViews==='1');
