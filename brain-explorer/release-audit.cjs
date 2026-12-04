@@ -61,3 +61,21 @@ assert.equal(U.classify('atlas',{source_label:'Left-Cerebellum-Cortex',anatomy_g
 assert.equal(U.classify('neurons',{part:'dendrite'}),'dendrites');
 const unified=read('OPEN-UNIFIED.html').toString();assert.equal((unified.match(/new THREE\.WebGLRenderer/g)||[]).length,1);for(const x of unified.matchAll(/<script>([\s\S]*?)<\/script>/g))new Function(x[1]);
 console.log('Unified architecture and coordinate-frame tests passed; MRI and vascular overlays remain blocked.');
+
+const upgradedNeuron=json('web-assets/neurons/neurons-manifest.json');
+if(upgradedNeuron.visual_revision===37){
+ assert.equal(upgradedNeuron.hollow_sheaths,14);
+ assert.ok(upgradedNeuron.dendritic_spines>0);
+ const model=glb('web-assets/neurons/neurons.glb');
+ assert.equal(model.nodes.filter(n=>n.extras?.hollow_sheath).length,14);
+ assert.equal(model.nodes.filter(n=>n.extras?.signal_path_json).length,2);
+}
+if(tissue.visual_revision===36){
+ assert.equal(tissue.objects,385);
+ assert.equal(tissue.minimum_soma_separation,.72);
+ const model=glb('web-assets/tissue/tissue.glb');
+ const centers=model.nodes.filter(n=>n.extras?.tissue_kind==='neuron').map(n=>JSON.parse(n.extras.cell_center_json));
+ assert.equal(centers.length,120);
+ for(let i=0;i<centers.length;i++)for(let j=0;j<i;j++)assert.ok(Math.hypot(...centers[i].map((v,k)=>v-centers[j][k]))>=.71999);
+}
+console.log('Microscopic asset revision checks passed for any newly generated models.');
