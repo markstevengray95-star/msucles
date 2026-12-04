@@ -2,6 +2,8 @@
   "scope": "Illustrative, not microscopy or molecular scale",
   "objects": 65,
   "molecular_detail": true,
+  "visual_revision": 38,
+  "hollow_vesicles": 20,
   "parts": [
     "active_zone",
     "ampa",

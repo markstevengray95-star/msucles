@@ -5,5 +5,8 @@
   "astrocytes": 20,
   "capillaries": 5,
   "objects": 385,
-  "glb_bytes": 11514168
+  "visual_revision": 36,
+  "minimum_soma_separation": 0.72,
+  "layout": "seeded rejection sampling with variable soma size and dendritic spines",
+  "glb_bytes": 38425052
 }

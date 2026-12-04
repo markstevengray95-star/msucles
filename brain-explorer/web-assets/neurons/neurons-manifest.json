@@ -4,7 +4,10 @@
     "motor",
     "pyramidal"
   ],
-  "objects": 239,
+  "objects": 280,
+  "visual_revision": 37,
+  "hollow_sheaths": 14,
+  "dendritic_spines": 144,
   "parts": [
     "axon",
     "dendrite",
