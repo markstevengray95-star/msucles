@@ -32,7 +32,7 @@ for(const a of catalogue.assets){
  assert.ok(['provisional-atlas','unregistered','illustrative','unavailable'].includes(a.registration));
  if(a.registration==='unavailable')assert.equal(a.paths.length,0);
  else assert.ok(a.paths.length>0);
- for(const p of a.paths){if(a.publication==='pending-verified-build'&&!fs.existsSync(path.join(base,p))&&!(a.id==='tractography'&&process.env.REQUIRE_TRACTS==='1')&&!(a.id==='detailed-atlas'&&process.env.REQUIRE_DETAILED==='1'))continue;assert.ok(read(p).length>0,p);}
+ for(const p of a.paths){if(a.publication==='pending-verified-build'&&!fs.existsSync(path.join(base,p))&&!(a.id==='tractography'&&process.env.REQUIRE_TRACTS==='1')&&!(a.id==='detailed-atlas'&&process.env.REQUIRE_DETAILED==='1')&&!(a.id==='deep-atlas'&&process.env.REQUIRE_DEEP==='1'))continue;assert.ok(read(p).length>0,p);}
  assert.equal(new Set(a.layers).size,a.layers.length);
 }
 assert.equal(new Set(catalogue.investigations.map(m=>m.route)).size,14);
@@ -167,3 +167,21 @@ assert.equal(BrainNetworkTours.guides.reduce((n,g)=>n+g.steps.length,0),27);
 assert.equal(BrainNetworkTours.guides.reduce((n,g)=>n+BrainNetworkTours.data(graphOriginal,g.id).edges.length,0),50);
 assert.ok(unified.includes('src="brain-network-tours.js"'));
 console.log('Phase 47: eight network lessons, 27 mapped stops and knowledge checks validated.');
+
+require('./deep-anatomy-info.js');
+assert.equal(DeepAnatomy.nerves.length,12);
+assert.equal(new Set(DeepAnatomy.nerves.map(n=>n[0])).size,12);
+assert.match(DeepAnatomy.describe({source_id:40,source_label:'part_of_midbrain',anatomy_group:'brainstem'}).function,/not the entire midbrain/);
+const deepFile='web-assets/deep-atlas/deep-atlas.glb';
+if(fs.existsSync(path.join(base,deepFile))||process.env.REQUIRE_DEEP==='1'){
+ const dm=json('web-assets/deep-atlas/deep-atlas-manifest.json'),dg=glb(deepFile),di=new Set(dm.structures.map(r=>r.source_id));
+ assert.ok(dm.structures.length>=150);
+ assert.equal(dm.structures.length,di.size);
+ assert.equal(dg.nodes.length,dm.structures.length);
+ for(const id of [35,40,61,72,85,215,371,373,375,377,3008,3011,3012,...Array.from({length:10},(_,i)=>380+i),...Array.from({length:26},(_,i)=>500+i)])assert.ok(di.has(id),'Missing source structure '+id);
+ assert.equal(dm.source_commit,'bec24db25aad5f7600e2df3becfb1f883e61ff56');
+ assert.ok(read('web-assets/deep-atlas/SLICER-LICENSE.html').length);
+ assert.ok(read('web-assets/deep-atlas/ATTRIBUTION.txt').length);
+ assert.equal(catalogue.assets.find(a=>a.id==='deep-atlas').registration,'unregistered');
+ console.log('Deep atlas source models verified:',dm.structures.length);
+}
