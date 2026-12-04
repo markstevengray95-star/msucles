@@ -35,6 +35,7 @@ const cases=[
  ['OPEN-SCALE.html',async p=>{await p.locator('#motion').uncheck();for(let i=1;i<8;i++){await p.locator('#next').click();await p.waitForFunction(n=>document.body.dataset.scaleStage===String(n)&&document.body.dataset.modelReady==='true',i,{timeout:90000});assert.ok(await p.evaluate(()=>renderer.info.render.triangles>0));if(i===2){await p.locator('#region').selectOption('postcentral');await p.waitForFunction(()=>document.body.dataset.modelReady==='true');}}await p.locator('#stages button').first().click();await p.waitForFunction(()=>document.body.dataset.scaleStage==='0'&&document.body.dataset.modelReady==='true',{},{timeout:90000});assert.match(await p.locator('#scope').innerText(),/Schematic/);}],
  ['OPEN-TISSUE.html',async p=>{assert.equal(await p.locator('#cellCount').innerText(),'120');assert.equal(await p.locator('#edgeCount').innerText(),'240');await p.locator('#density').selectOption('local');await p.locator('#glia').uncheck();await p.locator('#cell').selectOption('12');await p.locator('#focus').click();await p.locator('#start').click();await p.locator('#step').click();assert.match(await p.locator('#activity').innerText(),/Connection|Reached neurone/);await p.locator('#reset').click();assert.match(await p.locator('#activity').innerText(),/Ready/);await p.locator('#fit').click();}]
 ];
+cases.push(['OPEN-FUNCTION.html',async p=>{for(const id of ['movement','vision','hearing','speech','reading','memory','maths']){await p.locator('#scenario').selectOption(id);assert.equal(await p.locator('body').getAttribute('data-functional-scenario'),id);assert.ok(Number(await p.locator('body').getAttribute('data-functional-highlighted'))>0);assert.match(await p.locator('#coverage').innerText(),/example atlas parcels available/);}await p.locator('#regions button').first().click();assert.equal(await p.locator('body').getAttribute('data-functional-group'),'0');await p.locator('#focus').click();await p.locator('#context').uncheck();assert.ok(await p.evaluate(()=>records.every(r=>r.o.visible===r.active)));await p.locator('#links').check();assert.ok(await p.evaluate(()=>!!relation));await p.locator('#reveal').click();assert.equal(await p.locator('#answer').isVisible(),true);await p.locator('#all').click();assert.equal(await p.locator('body').getAttribute('data-functional-group'),'-1');}]);
 const mriPublished=fs.existsSync(path.join(__dirname,'web-assets/mri/volume.u8'));
 if(process.env.REQUIRE_MRI==='1'&&!mriPublished)throw Error('MRI build artifact missing');
 if(mriPublished||process.env.REQUIRE_MRI==='1'||process.env.BRAIN_TEST_URL)cases.push(['OPEN-MRI.html',async p=>{
@@ -74,7 +75,7 @@ if(mriPublished||process.env.REQUIRE_MRI==='1'||process.env.BRAIN_TEST_URL)cases
    assert.equal(res.status(),200);
    await p.waitForFunction(()=>document.body.dataset.modelReady==='true',{},{timeout:90000});
    await p.waitForFunction(()=>typeof renderer!=='undefined'&&renderer.info.render.triangles>0,{},{timeout:30000});
-   assert.equal(await p.locator('#anatomy-module option').count(),9);
+   assert.equal(await p.locator('#anatomy-module option').count(),10);
    assert.equal(await p.locator('#anatomy-module').inputValue(),file);
    await p.locator('#anatomy-display summary').click();
    await p.locator('#anatomy-quality').selectOption('low');
