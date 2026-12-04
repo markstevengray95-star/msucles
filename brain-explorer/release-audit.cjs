@@ -115,3 +115,17 @@ assert.equal(new Set(labels.map(label=>BrainHover.name(label))).size,labels.leng
 assert.equal(BrainHover.name('lh.pial.DK.unknown'),'Left unclassified cortical parcel');
 assert.ok(unified.includes('src="brain-hover.js"'));
 console.log('Hover label mapping covers all '+labels.length+' distinct atlas regions.');
+
+const detailFile='web-assets/detailed-atlas/detailed-atlas.glb';
+if(fs.existsSync(path.join(base,detailFile))){
+ const d=glb(detailFile),m=json('web-assets/detailed-atlas/detailed-atlas-manifest.json');
+ assert.equal(m.atlas,'Destrieux');
+ assert.ok(m.structures.filter(s=>s.group==='cortex').length>=140);
+ assert.equal(m.structures.filter(s=>s.group==='white').length,2);
+ assert.equal(m.structures.filter(s=>s.group==='internal').length,32);
+ assert.ok(m.registration.regions.length>=140&&!m.registration.rejected_regions.length);
+ assert.equal(new Set(m.structures.map(s=>s.id)).size,m.structures.length);
+ assert.ok(d.nodes.filter(n=>n.extras?.structure_id).length>=m.structures.length);
+ assert.ok(read('web-assets/detailed-atlas/ATTRIBUTION.txt').length);
+ console.log('Detailed atlas verified:',m.structures.length,'source-labelled meshes.');
+}
