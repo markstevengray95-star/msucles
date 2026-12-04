@@ -35,6 +35,27 @@ const cases=[
  ['OPEN-SCALE.html',async p=>{await p.locator('#motion').uncheck();for(let i=1;i<8;i++){await p.locator('#next').click();await p.waitForFunction(n=>document.body.dataset.scaleStage===String(n)&&document.body.dataset.modelReady==='true',i,{timeout:90000});assert.ok(await p.evaluate(()=>renderer.info.render.triangles>0));if(i===2){await p.locator('#region').selectOption('postcentral');await p.waitForFunction(()=>document.body.dataset.modelReady==='true');}}await p.locator('#stages button').first().click();await p.waitForFunction(()=>document.body.dataset.scaleStage==='0'&&document.body.dataset.modelReady==='true',{},{timeout:90000});assert.match(await p.locator('#scope').innerText(),/Schematic/);}],
  ['OPEN-TISSUE.html',async p=>{assert.equal(await p.locator('#cellCount').innerText(),'120');assert.equal(await p.locator('#edgeCount').innerText(),'240');await p.locator('#density').selectOption('local');await p.locator('#glia').uncheck();await p.locator('#cell').selectOption('12');await p.locator('#focus').click();await p.locator('#start').click();await p.locator('#step').click();assert.match(await p.locator('#activity').innerText(),/Connection|Reached neurone/);await p.locator('#reset').click();assert.match(await p.locator('#activity').innerText(),/Ready/);await p.locator('#fit').click();}]
 ];
+const mriPublished=fs.existsSync(path.join(__dirname,'web-assets/mri/volume.u8'));
+if(process.env.REQUIRE_MRI==='1'&&!mriPublished)throw Error('MRI build artifact missing');
+if(mriPublished||process.env.REQUIRE_MRI==='1'||process.env.BRAIN_TEST_URL)cases.push(['OPEN-MRI.html',async p=>{
+   assert.equal(await p.locator('body').getAttribute('data-mri-ready'),'true');
+   let original=await p.evaluate(()=>point.slice());
+   await p.locator('#x').fill(String(original[0]+5));
+   assert.equal(await p.evaluate(()=>point[0]),original[0]+5);
+   assert.ok(await p.evaluate(()=>Math.abs(planes.sagittal.position.x-physical(0))<1e-6));
+   await p.locator('#scan-axial').press('ArrowUp');
+   assert.equal(await p.evaluate(()=>point[1]),original[1]+1);
+   assert.ok(await p.evaluate(()=>Math.abs(planes.coronal.position.z+physical(1))<1e-6));
+   const before=await p.locator('#scan-coronal').evaluate(c=>c.toDataURL());
+   await p.locator('#contrast').fill('1.6');
+   assert.notEqual(await p.locator('#scan-coronal').evaluate(c=>c.toDataURL()),before);
+   await p.locator('#axial').uncheck();
+   assert.equal(await p.evaluate(()=>planes.axial.visible),false);
+   await p.locator('#reset').click();
+   assert.deepEqual(await p.evaluate(()=>point.slice()),original);
+   assert.equal(await p.evaluate(()=>planes.axial.visible),true);
+   assert.ok(await p.evaluate(()=>volume.length===shape.reduce((a,b)=>a*b,1)));
+}]);else console.log('MRI data generation not published yet; MRI is tested by its dedicated data workflow.');
 (async()=>{
  const browser=await chromium.launch({headless:true,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
  const failures=[];
@@ -53,7 +74,7 @@ const cases=[
    assert.equal(res.status(),200);
    await p.waitForFunction(()=>document.body.dataset.modelReady==='true',{},{timeout:90000});
    await p.waitForFunction(()=>typeof renderer!=='undefined'&&renderer.info.render.triangles>0,{},{timeout:30000});
-   assert.equal(await p.locator('#anatomy-module option').count(),8);
+   assert.equal(await p.locator('#anatomy-module option').count(),9);
    assert.equal(await p.locator('#anatomy-module').inputValue(),file);
    await p.locator('#anatomy-display summary').click();
    await p.locator('#anatomy-quality').selectOption('low');
