@@ -7,6 +7,9 @@ on:
       - 'brain-explorer/*.js'
       - 'brain-explorer/test-browser.cjs'
       - 'brain-explorer/release-audit.cjs'
+      - 'brain-explorer/unified-catalogue.json'
+      - 'brain-explorer/serve_brain.py'
+      - 'brain-explorer/START-UNIFIED.bat'
       - 'brain-explorer/web-assets/**'
       - '.github/workflows/brain-browser-smoke.yml'
   workflow_dispatch:
@@ -25,15 +28,19 @@ jobs:
         with:
           node-version: '22'
       - name: Validate complete anatomy release
+        env:
+          FINAL_RELEASE: '1'
+          REQUIRE_TRACTS: '1'
         run: node brain-explorer/release-audit.cjs
       - name: Install browser test dependencies
         run: |
           npm install --no-save --no-package-lock playwright@1.56.1 three@0.128.0
           npx playwright install --with-deps chromium
-      - name: Render all fourteen anatomy modules and exercise their controls
+      - name: Render all fourteen original modules and the unified workspace
         env:
           LOCAL_THREE: '1'
           REQUIRE_ALL: '1'
+          REQUIRE_TRACTS: '1'
           BRAIN_TEST_OUT: brain-smoke-results
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/brain-http.log 2>&1 &
