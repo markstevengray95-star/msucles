@@ -1,7 +1,7 @@
 {
   "source": "brain.blend; Brain for Blender by Anderson Winkler, https://brainder.org/brain-for-blender/",
   "license": "https://creativecommons.org/licenses/by-sa/3.0/",
-  "changes": "Baked illustrative vertex colours, PBR tissue materials, web decimation.",
+  "changes": "Baked illustrative vertex colours, packed tangent-space normal textures, tissue-specific PBR finish and web decimation.",
   "original_geometry_counts": {
     "internal_3rd-Ventricle": [
       1282,
@@ -414,6 +414,8 @@
   },
   "web_primitives": 102,
   "all_primitives_have_vertex_colour": true,
-  "glb_bytes": 24089488,
+  "surface_finish": "Phase 13",
+  "normal_mapped_materials": 98,
+  "glb_bytes": 37611068,
   "limitations": "No new anatomy or measured pigmentation; no cerebral vasculature added; source labels and alignment await review."
 }
