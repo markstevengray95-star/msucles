@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "phase": 39,
+  "phase": 41,
   "baseline": "8286bfeb6ae1bd39432c481526ebadb95e20005c",
   "assets": [
     {
@@ -89,7 +89,7 @@
         "terminals",
         "glia"
       ],
-      "notes": "Motor and cortical pyramidal teaching models, with revised morphology, enlarged pyramidal dendritic spines, hollow myelin segments and branched boutons in Phase 37. Signal paths and group metadata preserved; geometry not microscopy derived."
+      "notes": "280 illustrative motor and cortical pyramidal components, including 144 enlarged pyramidal dendritic spines, 14 hollow myelin segments and branched boutons. Signal paths and group metadata preserved; geometry not microscopy derived."
     },
     {
       "id": "synapse",
@@ -241,8 +241,8 @@
         "cerebellar",
         "other source bundles"
       ],
-      "notes": "HCP1065 average tract-volume surfaces derived from diffusion MRI tractography masks. Independent ICBM 2009a frame; no overlay with cortical atlas or MNI 2009c MRI. Surfaces represent tract envelopes, not individual streamlines. CC BY-SA 4.0 with HCP acknowledgment and data use terms.",
-      "publication": "pending-verified-build",
+      "notes": "87 HCP1065 average tract-volume surfaces derived from diffusion MRI tractography masks. Independent ICBM 2009a frame; no overlay with cortical atlas or MNI 2009c MRI. Surfaces represent tract envelopes, not individual streamlines. CC BY-SA 4.0 with HCP acknowledgment and data use terms.",
+      "publication": "verified",
       "source": "https://brain.labsolver.org/hcp_trk_atlas.html"
     }
   ],
@@ -450,5 +450,15 @@
     "rendering": "One renderer, main camera and independently controlled subview cameras; sequential lazy loading; never mount multiple legacy renderers for normal exploration.",
     "compatibility": "Preserve legacy routes until feature parity and browser verification.",
     "unavailable": "Show unavailable layers as disabled with a reason; never fabricate geometry."
-  }
+  },
+  "workspaceFeatures": [
+    "single-renderer",
+    "simultaneous-magnification-panels",
+    "searchable-multi-selection",
+    "reversible-explosion",
+    "eight-stop-scale-journey",
+    "restoreable-camera-and-layer-state",
+    "bounded-free-flight",
+    "reduced-motion"
+  ]
 }
