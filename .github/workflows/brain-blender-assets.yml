@@ -5,6 +5,7 @@ on:
     paths:
       - 'brain-explorer/build_*.py'
       - 'brain-explorer/upgrade_brain_materials.py'
+      - 'brain-explorer/tissue_finish.py'
       - 'brain-explorer/ci_generate.sh'
       - '.github/workflows/brain-blender-assets.yml'
   workflow_dispatch:
