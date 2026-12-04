@@ -81,7 +81,7 @@ class DetailMesh:
         for i in range(m):
             for j in range(n):
                 k=a+i*n+j;l=a+i*n+(j+1)%n
-                self.faces.append((k,l,l+n,k+n))
+                self.faces.append((k,k+n,l+n,l))
     def rod(self,p,q,r):
         from mathutils import Vector
         p,q=Vector(p),Vector(q);d=(q-p).normalized()
@@ -161,6 +161,8 @@ with temp.open("rb") as f:
     doc=json.loads(f.read(n))
 nodes=[n["extras"] for n in doc["nodes"] if "synapse_part" in n.get("extras",{})]
 if len(nodes)!=len(objects):raise RuntimeError("Missing anatomy metadata")
+required={"lipid_head","lipid_tail","snare","calcium_sensor","fusion_pore","ampa","gabaa","cristae"}
+if not required.issubset({n["synapse_part"] for n in nodes}) or sum(bool(n.get("molecular_detail")) for n in nodes)!=28:raise RuntimeError("Incomplete molecular geometry")
 temp.replace(OUT/"synapse.glb")
 (OUT/"synapse-manifest.json").write_text(json.dumps({"scope":"Illustrative, not microscopy or molecular scale","objects":len(objects),"molecular_detail":True,"parts":sorted(set(n["synapse_part"] for n in nodes))},indent=2))
 marker.write_text("Validated "+str(len(objects))+" synapse meshes.")
