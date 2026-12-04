@@ -107,6 +107,11 @@ def tube(edge):
     return obj
 objects=[tube(e) for e in edges]
 bpy.context.scene["scope"]="Illustrative teaching reconstruction, not MRI-registered. No measured flow rates."
+# Phase 13: add packed procedural surface detail, preserving anatomical geometry.
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from tissue_finish import apply_finish
+apply_finish(objects,lambda o:"vascular",10.0)
 bpy.ops.wm.save_as_mainfile(filepath=str(OUT/"circulation.blend"))
 bpy.ops.object.select_all(action="DESELECT")
 for o in objects:o.select_set(True)
