@@ -46,11 +46,12 @@ with zipfile.ZipFile(io.BytesIO(raw)) as z:
         if np.count_nonzero(mask)<8:continue
         coords=np.where(mask);lo=np.array([int(x.min()) for x in coords]);hi=np.array([int(x.max())+1 for x in coords])
         crop=np.pad(mask[tuple(slice(a,b) for a,b in zip(lo,hi))],1)
-        for step in (1,2,3,4):
+        v=f=None
+        for step in (1,2,3,4,5,6):
             try:v,f,_,_=marching_cubes(crop.astype(np.float32),level=.5,step_size=step,allow_degenerate=False)
             except ValueError:continue
             if len(f)<=18000:break
-        if len(f)>18000:raise RuntimeError("Mesh budget exceeded: "+item.filename)
+        if f is None or len(f)>18000:raise RuntimeError("Mesh budget exceeded: "+item.filename)
         # Retain exact source affine and a single RAS -> glTF rotation.
         ras=nib.affines.apply_affine(im.affine,v+lo-1)
         if np.abs(ras).max()>250:raise RuntimeError("Unexpected RAS bounds")
