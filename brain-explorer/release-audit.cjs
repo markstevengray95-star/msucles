@@ -129,3 +129,9 @@ if(fs.existsSync(path.join(base,detailFile))){
  assert.ok(read('web-assets/detailed-atlas/ATTRIBUTION.txt').length);
  console.log('Detailed atlas verified:',m.structures.length,'source-labelled meshes.');
 }
+
+require('./brain-region-info.js');
+assert.ok(BrainRegionInfo.tests(labels),'Educational description coverage for original atlas');
+assert.ok(unified.includes('src="brain-region-info.js"'));
+assert.ok(labels.every(label=>{const d=BrainRegionInfo.describe(label);return d.name&&d.location&&d.function&&d.category;}));
+console.log('Brain region information validated for all '+labels.length+' original atlas labels.');
