@@ -79,3 +79,5 @@ if(tissue.visual_revision===36){
  for(let i=0;i<centers.length;i++)for(let j=0;j<i;j++)assert.ok(Math.hypot(...centers[i].map((v,k)=>v-centers[j][k]))>=.71999);
 }
 console.log('Microscopic asset revision checks passed for any newly generated models.');
+
+if(syn.visual_revision===38){assert.equal(syn.hollow_vesicles,20);const detailedSyn=glb('web-assets/synapse/synapse.glb');assert.equal(detailedSyn.nodes.filter(n=>n.extras?.hollow_vesicle).length,20);assert.equal(detailedSyn.nodes.filter(n=>n.extras?.molecular_detail).length,28);}
