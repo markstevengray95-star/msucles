@@ -182,6 +182,31 @@ if(mriPublished||process.env.REQUIRE_MRI==='1'||process.env.BRAIN_TEST_URL)cases
    assert.ok(await p.evaluate(()=>volume.length===shape.reduce((a,b)=>a*b,1)));
 }]);else console.log('MRI data generation not published yet; MRI is tested by its dedicated data workflow.');
 if(process.env.REQUIRE_ALL==='1')assert.equal(cases.length,14,'All 14 modules must be exercised');
+cases.push(['OPEN-UNIFIED.html',async p=>{
+ await p.waitForFunction(()=>document.body.dataset.loadedViews==='4',{},{timeout:120000});
+ await p.waitForFunction(()=>[...document.querySelectorAll('.pane:not([hidden])')].every(e=>Number(e.dataset.triangles)>0),{},{timeout:60000});
+ assert.equal(await p.locator('#workspace>canvas').count(),1);
+ assert.equal(await p.locator('.pane:not([hidden])').count(),4);
+ await p.locator('#active').selectOption('neurons');
+ await p.locator('#structure').selectOption({index:1});
+ await p.locator('#isolate').click();
+ assert.equal(await p.evaluate(()=>views.get('neurons').records.filter(r=>r.o.visible).length),1);
+ await p.locator('#restore').click();
+ assert.ok(await p.evaluate(()=>views.get('neurons').records.every(r=>r.o.visible)));
+ await p.locator('#layer').selectOption('myelin');
+ await p.locator('#opacity').fill('40');
+ assert.ok(await p.evaluate(()=>views.get('neurons').records.filter(r=>r.layer==='myelin').every(r=>r.materials.every(m=>m.opacity===.4))));
+ await p.locator('#single').click();
+ assert.equal(await p.locator('.pane:not([hidden])').count(),1);
+ await p.locator('#compare').click();
+ assert.equal(await p.locator('.pane:not([hidden])').count(),4);
+ await p.locator('#extra').selectOption('circulation');await p.locator('#openExtra').click();
+ await p.waitForFunction(()=>document.querySelector('.pane[data-id=circulation]').dataset.ready==='true');
+ assert.equal(await p.locator('.pane:not([hidden])').count(),2);
+ assert.match(await p.locator('#scope').innerText(),/not MRI atlas|Not registered|Do not overlay/i);
+ await p.setViewportSize({width:450,height:850});
+ await p.waitForFunction(()=>document.body.dataset.visibleViews==='1');
+}]);
 (async()=>{
  const browser=await chromium.launch({headless:true,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
  const failures=[];
@@ -199,6 +224,7 @@ if(process.env.REQUIRE_ALL==='1')assert.equal(cases.length,14,'All 14 modules mu
    const res=await p.goto(new URL(file,base).href,{waitUntil:'domcontentloaded',timeout:60000});
    assert.equal(res.status(),200);
    await p.waitForFunction(()=>document.body.dataset.modelReady==='true',{},{timeout:90000});
+   if(file==='OPEN-UNIFIED.html'){await exercise(p);assert.equal(errors.length,0,errors.join(' | '));console.log('PASS',file);continue;}
    await p.waitForFunction(()=>typeof renderer!=='undefined'&&renderer.info.render.triangles>0,{},{timeout:30000});
    assert.equal(await p.locator('#anatomy-module option').count(),14);
    assert.equal(await p.locator('#anatomy-module').inputValue(),file);
